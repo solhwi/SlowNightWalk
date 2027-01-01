@@ -461,6 +461,9 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
     go1({}); go1({ use: true }); go1({}); if (W.parent) back.push(h);
   }
   check('골목에 들어서서 Z를 거듭 눌러도 나가지지 않음 ' + stay, !stay.length); check('골목에서 돌아오면 나갈 수 있음 ' + back, !back.length); }
+{ while ($modal) ui.close(); save = newSave(); save.done = ['g_moss', 'g_fern']; save.items = stageItems('g_moss'); startStage('s1'); ui.stages(0);   // F-01
+  const mark = n => { const i = $modal.e.querySelectorAll('.stage')[n].querySelector('i'); return !i ? '없음' : i.className || '빈 등'; };
+  check('길 고르기에서 다 찾은 길, 남은 길, 안 걸은 길이 구별됨', [0, 1, 2].map(mark).join() === 'lit,빈 등,없음'); ui.close(); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

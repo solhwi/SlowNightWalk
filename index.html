@@ -59,7 +59,7 @@
   .set{width:640px;max-height:526px;overflow-y:auto;padding:14px 24px} .set h2{margin-bottom:8px} .set .acts{margin-top:8px} .line{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0;font-size:15px}
   .line input{width:190px;accent-color:var(--moss)}
   kbd{font:inherit} .pick{width:912px} .tabs{display:flex;gap:6px;margin-bottom:12px} .tabs button{flex:1;padding:7px 4px;min-height:48px;background:none} .tabs .on{background:#2f4a2c;border-color:var(--moss)}
-  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .panel .stage{height:84px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all;line-height:1.15;font-size:17px} .stage b{font-weight:400;font-size:16px;color:var(--brass)} .stage.here{border:2.5px solid var(--moss);background:#2f4a2c}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .panel .stage{height:84px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all;line-height:1.15;font-size:17px} .stage b{font-weight:400;font-size:16px;color:var(--brass)} .stage{position:relative} .pick i{width:12px;height:12px;border-radius:50%;border:2px solid var(--brass);display:inline-block} .pick i.lit{background:#ffd98a;border-color:#ffd98a;box-shadow:0 0 8px #ffb84d} .stage i{position:absolute;right:7px;top:7px} .pick h2 small{font:14px "Malgun Gothic",sans-serif;color:#d8cfae;margin:0 16px 0 auto} .pick h2 small i{margin:0 6px 0 12px;vertical-align:-1px} .stage.here{border:2.5px solid var(--moss);background:#2f4a2c}
   .controls{font-size:13px;line-height:1.75;color:#d8cfae;border-top:1px solid #5b4629;margin-top:8px;padding-top:7px}
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .ask{width:400px} .ask p{line-height:1.65;font-size:15px;margin:0;white-space:pre-line;word-break:keep-all}
@@ -85,6 +85,7 @@
   .touch .slots button{width:72px;height:66px} .touch .tools button{font-size:19px;padding:0 20px;height:62px} .touch .tools{right:8px} .touch .keys{top:78px;font-size:18px} .touch kbd,.touch .slots i{display:none}
   .touch .toast{font-size:19px} .touch .caption{max-width:600px;font-size:19px;line-height:1.5;bottom:12px} .touch .ask{width:560px} .touch .ask p{font-size:19px} .touch .talk p{font-size:20px;line-height:1.5}
   .touch .panel button:not(.cell){min-height:62px;min-width:84px;font-size:19px} .touch .panel h2{margin-bottom:8px}
+  .touch .pick h2 small{font-size:17px}
   .touch .set{width:760px;display:flex;flex-direction:column} .touch .set>*{flex-shrink:0} .touch .controls{order:9} .touch .line{font-size:20px;margin:4px 0;min-height:62px} .touch .line .cloud,.touch .controls{font-size:17px} .touch .line input{width:320px;height:62px}
   .touch .bag{width:880px;grid-template-columns:1fr 270px;padding:12px 20px} .touch .row{grid-template-columns:56px repeat(6,66px)} .touch .cell.on::after{font-size:15px} .touch .detail p{font-size:17px;line-height:1.45}
   .touch .title{padding-top:30px} .touch .title p{font-size:18px;margin:6px 0 12px} .touch .title .menu{width:700px;gap:4px} .touch .title .menu button{min-height:62px;font-size:25px} .touch .title .menu small{font-size:17px}
@@ -5551,8 +5552,8 @@ const ui = {
 
   stages(ch = chapterOf(stepOf(W.id) < 0 ? 0 : stepOf(W.id))) {     // 장마다 한 화면. 샛길은 갈라지는 길 바로 뒤에 놓는다
     const from = CHAPTERS[ch][0], to = CHAPTERS[ch + 1]?.[0] ?? WALK.length;
-    const cell = (id, n) => { const open = isOpen(id), b = btn('', () => { ui.close(); startStage(id); }, { disabled: !open, className: 'stage' + (id === W.id ? ' here' : '') }); b.append(el('b', { textContent: n }), el('span', { textContent: open ? nameOf(id) : '아직 먼 길' })); if (id === W.id) b.dataset.focus = 1; return b; };
-    ui.open(el('div', { className: 'panel pick' }, el('h2', {}, '스테이지', btn('닫기', ui.close)),
+    const cell = (id, n) => { const open = isOpen(id), b = btn('', () => { ui.close(); startStage(id); }, { disabled: !open, className: 'stage' + (id === W.id ? ' here' : '') }); b.append(el('b', { textContent: n }), el('span', { textContent: open ? nameOf(id) : '아직 먼 길' })); if (save.done.includes(id)) { const all = stageItems(id).every(i => save.items.includes(i)); b.append(el('i', { className: all ? 'lit' : '' })); b.setAttribute('aria-label', `${n} ${nameOf(id)}, ${all ? '선물을 다 찾음' : '아직 선물이 있음'}`); } if (id === W.id) b.dataset.focus = 1; return b; };
+    ui.open(el('div', { className: 'panel pick' }, el('h2', {}, '스테이지', el('small', {}, el('i', { className: 'lit' }), '선물을 다 찾은 길 ', el('i'), '아직 선물이 있는 길'), btn('닫기', ui.close)),
       el('div', { className: 'tabs' }, ...CHAPTERS.map(([s, name], i) => btn(name, () => ui.stages(i), { className: i === ch ? 'on' : '', disabled: !isOpen(WALK[s][0]) }))),
       el('div', { className: 'grid' }, ...WALK.slice(from, to).flatMap(([id, ...sides], i) => [cell(id, from + i + 1), ...sides.map(r => cell(r, '샛길'))]))));
   },
