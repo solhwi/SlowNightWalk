@@ -73,14 +73,14 @@
   html{-webkit-text-size-adjust:100%} body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} canvas#game{touch-action:none} button{touch-action:manipulation}
   #touch{position:fixed;inset:0;pointer-events:none} #touch[hidden],#turn[hidden]{display:none}
   #touch>*{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(30,22,14,.36);border:1.5px solid rgba(201,164,106,.6);color:var(--moon);font-family:Jua,"Malgun Gothic",sans-serif;display:grid;place-items:center;place-content:center;font-size:13px;line-height:1.15}
-  #touch b{font-size:25px;font-weight:400} #touch .use b{font-size:34px} #touch .on{background:rgba(124,201,104,.5)!important}
-  #touch .zone{left:0;bottom:0;width:44%;height:min(62%,300px);border:0;border-radius:0;background:none;display:block}
-  #touch .pad{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(30,22,14,.3);border:1.5px solid rgba(201,164,106,.55)}
-  #touch .pad i{position:absolute;left:36px;top:36px;width:57px;height:57px;border-radius:50%;background:rgba(242,236,200,.4);border:1.5px solid rgba(242,236,200,.75)}
-  #touch .use{right:calc(14px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom));width:106px;height:106px;font-size:15px}
-  #touch .jump{right:calc(112px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:14px}
-  #touch .act{right:calc(106px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:72px;height:72px}
-  #touch .swap{right:calc(26px + env(safe-area-inset-right));bottom:calc(180px + env(safe-area-inset-bottom));width:64px;height:64px} #touch .swap[hidden]{display:none} #touch .swap b{font-size:20px}
+  #touch b{font-size:calc(25px*var(--k,1));font-weight:400} #touch .use b{font-size:calc(34px*var(--k,1))} #touch .on{background:rgba(124,201,104,.5)!important}
+  #touch .zone{left:0;bottom:0;width:44%;height:min(62%,calc(300px*var(--k,1)));border:0;border-radius:0;background:none;display:block}
+  #touch .pad{position:absolute;left:calc(calc(18px*var(--k,1)) + env(safe-area-inset-left));bottom:calc(calc(16px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(132px*var(--k,1));height:calc(132px*var(--k,1));border-radius:50%;background:rgba(30,22,14,.3);border:1.5px solid rgba(201,164,106,.55)}
+  #touch .pad i{position:absolute;left:calc(36px*var(--k,1));top:calc(36px*var(--k,1));width:calc(57px*var(--k,1));height:calc(57px*var(--k,1));border-radius:50%;background:rgba(242,236,200,.4);border:1.5px solid rgba(242,236,200,.75)}
+  #touch .use{right:calc(calc(14px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(62px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(106px*var(--k,1));height:calc(106px*var(--k,1));font-size:calc(15px*var(--k,1))}
+  #touch .jump{right:calc(calc(112px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(12px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(84px*var(--k,1));height:calc(84px*var(--k,1));font-size:calc(14px*var(--k,1))}
+  #touch .act{right:calc(calc(106px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(146px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(72px*var(--k,1));height:calc(72px*var(--k,1))}
+  #touch .swap{right:calc(calc(26px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(180px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(64px*var(--k,1));height:calc(64px*var(--k,1))} #touch .swap[hidden]{display:none} #touch .swap b{font-size:calc(20px*var(--k,1))}
   #touch .use,#touch .act{opacity:.55} #touch .ready{opacity:1} #touch .use.ready{border:2.5px solid var(--moss);background:rgba(47,74,44,.62)}
   /* 터치에서는 글자 12px, 누르는 곳 44px 이상(844×390 기준)이 되도록 키운다 */
   .touch .slots button{width:72px;height:66px} .touch .tools button{font-size:19px;padding:0 20px;height:62px} .touch .tools{right:8px} .touch .keys{top:78px;font-size:18px} .touch kbd,.touch .slots i{display:none}
@@ -4556,8 +4556,8 @@ function stepPlayer() {
 const BASIC = { S: 'start', '#': 'ground', '%': 'fake', '^': 'bush', '~': 'water', x: 'cracked' };
 const near = (p, label) => { P.near = { p, label }; };   // label은 "Z 하는 일". 터치의 Z 버튼에도 하는 일이 나온다
 const drawGround = c => {
-  const tx = c.x / TS, ty = c.y / TS, up = tileAt(tx, ty - 1);
-  art((THEMES[W.L.theme]?.tile || 'solid') + '_' + hash(tx, ty) % 4);
+  const tx = Math.max(0, Math.min(W.w - 1, c.x / TS)), ty = c.y / TS, up = tileAt(tx, ty - 1);
+  art((THEMES[W.L.theme]?.tile || 'solid') + '_' + hash(c.x / TS, ty) % 4);
   if (ty > 0 && (!up || up.gone || up.t.grass)) art(THEMES[W.L.theme]?.grass || 'grass');
   const dn = tileAt(tx, ty + 1);
   if (ty < W.h - 1 && (!dn || dn.gone)) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 28, 32, 4); }
@@ -4808,8 +4808,8 @@ function step() {
   W.ents = W.ents.filter(e => !e.t.step(e));
   for (const p of W.particles) { p.vy += 600 * STEP; p.x += p.vx * STEP; p.y += p.vy * STEP; p.life -= STEP; }
   W.particles = W.particles.filter(p => p.life > 0);
-  const clampCam = (v, view, size) => size <= view ? (size - view) / 2 : Math.max(0, Math.min(size - view, v));
-  const tx = clampCam(mid(P)[0] - VW * .45, VW, W.w * TS), ty = clampCam(mid(P)[1] - VH * .6, VH, W.h * TS);
+  const clampCam = (v, view, size, l = 0, r = 0) => size - view + r < -l ? (size - view) / 2 : size <= view && !l && !r ? (size - view) / 2 : Math.max(-l, Math.min(size - view + r, v));
+  const tx = clampCam(mid(P)[0] - VW * .45, VW, W.w * TS, ...touch.cover()), ty = clampCam(mid(P)[1] - VH * .6, VH, W.h * TS);
   if (W.camX === null) { W.camX = tx; W.camY = ty; }
   W.camX += (tx - W.camX) * .1; W.camY += (ty - W.camY) * .1;
 }
@@ -5328,6 +5328,8 @@ function drawWorld() {
     for (const p of W.pieces) if (!p.gone && p.t.draw && test(p))
       for (const c of p.cells) if (c.x > cx - 260 && c.x < cx + VW + 230 && c.y > cy - 100 && c.y < cy + VH + 100) at(c.x, c.y, () => p.t.draw(p, c));
   };
+  for (const [edge, from, to] of [[0, Math.floor(cx / TS), -1], [W.w - 1, W.w, Math.floor((cx + VW) / TS)]])            // 길 밖으로 이어지는 땅. 휴대폰에서는 화면이 길 끝을 조금 지나간다
+    for (let x = from; x <= to; x++) for (let y = Math.max(0, Math.floor(cy / TS)); y < W.h; y++) if (tileAt(edge, y)?.id === 'ground') at(x * TS, y * TS, () => drawGround({ x: x * TS, y: y * TS }));
   layer(p => p.t.back); layer(p => p.t.tile && !p.t.front); layer(p => !p.t.tile && !p.t.front && !p.t.back);
   for (const e of W.ents) at(e.x, e.y, () => e.t.draw(e));
   if (W.id === 'title' && save.finished) at(455, g0 - 260, () => art('sc_lighthouse_on'));   // 결말을 본 뒤에는 등대가 켜져 있다
@@ -5670,6 +5672,10 @@ const $touch = document.getElementById('touch'), $zone = $touch.querySelector('.
 const touch = {
   on: matchMedia('(hover:none) and (pointer:coarse)').matches,
   stick: null,                                                  // { id 손가락, x y 가운데 }
+  cover() {                                                     // 버튼이 덮는 게임 화면의 양옆 너비. 화면을 그만큼 더 밀어 길 끝의 친구와 상자가 보이게 한다
+    if (!touch.on) return [0, 0]; const s = Math.min(innerWidth / VW, innerHeight / VH), side = (innerWidth - VW * s) / 2, k = touch.size(); return [Math.max(0, (176 * k - side) / s), Math.max(0, (236 * k - side) / s)];
+  },
+  size: () => Math.max(1, Math.min(1.5, innerWidth / 844, innerHeight / 390)),                // 큰 화면에서는 버튼도 커진다
   show() {                                                      // 놀고 있을 때만 보인다. 사라지면 손가락도 놓은 것으로 친다
     document.documentElement.classList.toggle('touch', touch.on);
     const hide = !touch.on || mode !== 'play' && mode !== 'busy';
@@ -5694,7 +5700,7 @@ const touch = {
     $pad.style.transform = `translate(${s.x - x}px,${s.y - y}px)`;
   },
   tilt(e) {                                                     // 기울인 방향. 옆으로 걸을 때 조금 비스듬해도 아래로 치지 않는다
-    const x = e.clientX - touch.stick.x, y = e.clientY - touch.stick.y, far = Math.hypot(x, y), z = Math.min(1, 42 / (far || 1)), got = [];
+    const x = e.clientX - touch.stick.x, y = e.clientY - touch.stick.y, far = Math.hypot(x, y), z = Math.min(1, 42 * touch.size() / (far || 1)), got = [];
     $pad.firstChild.style.transform = `translate(${x * z}px,${y * z}px)`;
     if (Math.abs(x) > 12 && Math.abs(x) > Math.abs(y) * .45) got.push(x < 0 ? 'left' : 'right');
     if (Math.abs(y) > 24 && Math.abs(y) > Math.abs(x) * .6) got.push(y > 0 ? 'down' : 'up');
@@ -5718,6 +5724,7 @@ document.querySelector('#turn button').onclick = e => { e.target.parentNode.hidd
 const $root = document.getElementById('root');
 let pixel = 1;
 function fit() {
+  document.documentElement.style.setProperty('--k', touch.size());
   const s = Math.min(innerWidth / VW, innerHeight / VH);
   $root.style.transform = `scale(${s}) translate(-50%,-50%)`;
   pixel = Math.max(1, Math.min(3, s * devicePixelRatio)); cv.width = VW * pixel; cv.height = VH * pixel;
