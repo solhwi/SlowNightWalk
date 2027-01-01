@@ -489,6 +489,9 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   localStorage.setItem(SAVE_KEY, JSON.stringify(s)); showTitle(); const b = [...$title.querySelectorAll('.menu button')].find(b => b.textContent.startsWith('이어하기')); b.click(); const open = $modal?.e.querySelectorAll('.stage:not(:disabled)').length;
   check('결말 뒤 이어하기가 길 고르기로 이어짐', !b.disabled && open > 5 && save.finished); $modal.e.querySelector('.stage').click(); for (let i = 0; i < 60; i++) advance(); check('메인에서 고른 길이 시작됨', mode === 'play' && !$title && !$modal && !!P);
   localStorage.setItem(SAVE_KEY, JSON.stringify({ ...s, finished: false })); showTitle(); [...$title.querySelectorAll('.menu button')][0].click(); for (let i = 0; i < 60; i++) advance(); check('결말 전 이어하기는 그 길에서 바로 시작', W.id === s.stage && mode === 'play'); keep === null ? localStorage.removeItem(SAVE_KEY) : localStorage.setItem(SAVE_KEY, keep); }
+{ while ($modal) ui.close(); const walk = (h, forms) => { save = newSave(); save.forms = forms; startStage('g_moss'); enterStreet(h); const p = W.pieces.find(p => p.id === 'item'), z = u => { pressed.use = u; keys.use = u; placeFeet(p.x + 16, p.y + TS); advance(); pressed.use = keys.use = false; }; z(0); z(0); const label = P.near?.label; z(1); z(0); return [label, save.equip[SKINS[p.args[0]].form] === p.args[0], P.near?.label]; };   // I-01
+  const h = Object.keys(LEVELS).find(k => /^h\d/.test(k) && SKINS[words(k, 'item')[0]]?.form === 'bear'), a = walk(h, [...ORDER]), b = walk(h, ['turtle']);
+  check('얻은 자리에서 바로 입어 보기', a[0] === 'Z 입어 보기' && a[1] && !a[2]); check('아직 못 만난 친구의 스킨은 입어 보라고 하지 않음', !b[0] && !b[1]); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

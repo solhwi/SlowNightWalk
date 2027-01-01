@@ -4756,7 +4756,12 @@ const PIECES = {
   },
   item: {                                                       // 스킨 id
     init(p) { p.open = save.items.includes(p.args[0]); },
-    touch(p) { if (p.open) return; p.open = true; burst(p.x + 16, p.y + 8, 26, '#ffe27a'); gainItem(p.args[0]); },
+    touch(p, i) {
+      const id = p.args[0], s = SKINS[id];
+      if (!p.open) { p.open = p.fresh = true; burst(p.x + 16, p.y + 8, 26, '#ffe27a'); gainItem(id); return; }
+      if (!p.fresh || !save.forms.includes(s.form) || skinOf(s.form) === id) return;   // 방금 얻은 자리에서 바로 입어 본다
+      near(p, 'Z 입어 보기'); if (i.useP) { equip(s.form, id); ui.hud(); sfx('morph'); burst(...mid(P), 14, '#ffe27a'); toast(`${FORMS[s.form].name}: ${s.name}`); }
+    },
     draw: p => art(p.open ? 'chest_open' : 'chest'),
   },
   secret: {                                                     // 히든 스트리트 레벨 id
