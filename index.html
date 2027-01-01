@@ -4759,7 +4759,8 @@ const PIECES = {
     update(p) {
       const [dx, dy, sec, on] = p.args, T = +sec, rest = 1.3, total = 2 * (T + rest), ease = u => u * u * (3 - 2 * u);
       if (on && on !== '-' && !sig(on)) return;
-      const t = (p.time + STEP) % total, u = t < rest ? 0 : t < rest + T ? ease((t - rest) / T) : t < 2 * rest + T ? 1 : 1 - ease((t - 2 * rest - T) / T);
+      const now = p.time, moving = now > rest && now < rest + T || now > 2 * rest + T, empty = ![P, ...crates()].some(b => Math.abs(b.y + b.h - p.y) < 3 && b.x < p.x + p.w && b.x + b.w > p.x);
+      const t = (now + STEP * (moving && empty ? 1.7 : 1)) % total, u = t < rest ? 0 : t < rest + T ? ease((t - rest) / T) : t < 2 * rest + T ? 1 : 1 - ease((t - 2 * rest - T) / T);
       const mx = p.home[0] + dx * TS * u - p.x, my = p.home[1] + dy * TS * u - p.y, all = [P, ...crates()];
       const riders = all.filter(b => Math.abs(b.y + b.h - p.y) < 3 && b.x < p.x + p.w && b.x + b.w > p.x && !(b === P && (P.dead > 0 || P.vy < 0)));
       p.x += mx; p.y += my;
