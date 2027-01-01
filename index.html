@@ -84,6 +84,7 @@
   #touch .act{right:calc(calc(106px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(146px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(72px*var(--k,1));height:calc(72px*var(--k,1))}
   #touch .swap{right:calc(calc(26px*var(--k,1)) + env(safe-area-inset-right));bottom:calc(calc(180px*var(--k,1)) + env(safe-area-inset-bottom));width:calc(64px*var(--k,1));height:calc(64px*var(--k,1))} #touch .swap[hidden]{display:none} #touch .swap b{font-size:calc(20px*var(--k,1))}
   #touch .use,#touch .act{opacity:.55} #touch .ready{opacity:1} #touch .use.ready{border:2.5px solid var(--moss);background:rgba(47,74,44,.62)}
+  .lefty #touch .use{right:auto;left:calc(calc(14px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .jump{right:auto;left:calc(calc(112px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .act{right:auto;left:calc(calc(106px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .swap{right:auto;left:calc(calc(26px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .zone{left:auto;right:0} .lefty #touch .pad{left:auto;right:calc(calc(18px*var(--k,1)) + env(safe-area-inset-right))}
   /* 터치에서는 글자 12px, 누르는 곳 44px 이상(844×390 기준)이 되도록 키운다 */
   .touch .slots button{width:72px;height:66px} .touch .tools button{font-size:19px;padding:0 20px;height:62px} .touch .tools{right:8px} .touch .keys{top:78px;font-size:18px} .touch kbd,.touch .slots i{display:none}
   .touch .toast{font-size:19px} .touch .caption{max-width:600px;font-size:19px;line-height:1.5;bottom:12px} .touch .ask{width:560px} .touch .ask p{font-size:19px} .touch .talk p{font-size:20px;line-height:1.5}
@@ -1557,7 +1558,7 @@ s = sign 계단이 계단을 만나러 간다 | 만날 때까지 기다리자
 ####################....
 ####################....
 ..................##....
-....1..2..3.......##....
+......1..2..3.....##....
 ..................BB....
 .s.r...b........g.BB....
 ########################
@@ -5676,6 +5677,7 @@ const ui = {
     const leave = f => () => { ui.close(); f(); };
     ui.open(el('div', { className: 'panel set' }, el('h2', {}, ingame ? '설정' : '옵션', btn('닫기', ui.close)),
       slider('music', '배경음'), slider('volume', '효과음', () => sfx('item')), el('div', { className: 'line' }, '화면', full),
+      touch.on && el('div', { className: 'line' }, '버튼 자리', (() => { const label = () => options.lefty ? '왼손: 버튼이 왼쪽' : '오른손: 버튼이 오른쪽', b = btn(label(), () => { options.lefty = !options.lefty; store.write(OPT_KEY, options); b.textContent = label(); touch.show(); }); return b; })()),
       el('div', { className: 'line' }, '저장', cloud.note(), cloud.button()),
       ingame && el('div', { className: 'line' }, '스테이지', el('span', {}, btn('고르기', () => ui.stages()), ' ', btn('산책 수첩', () => ui.notes()))),
       el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' + (pad.seen ? '<br>게임패드: A 점프 · B 들어가기, 장치 · X 능력 · LB RB 친구 교체 · Start 설정' : '') }),
@@ -5814,11 +5816,11 @@ const touch = {
   on: matchMedia('(hover:none) and (pointer:coarse)').matches,
   stick: null,                                                  // { id 손가락, x y 가운데 }
   cover() {                                                     // 버튼이 덮는 게임 화면의 양옆 너비. 화면을 그만큼 더 밀어 길 끝의 친구와 상자가 보이게 한다
-    if (!touch.on) return [0, 0]; const s = Math.min(innerWidth / VW, innerHeight / VH), side = (innerWidth - VW * s) / 2, k = touch.size(); return [Math.max(0, (176 * k - side) / s), Math.max(0, (236 * k - side) / s)];
+    if (!touch.on) return [0, 0]; const s = Math.min(innerWidth / VW, innerHeight / VH), side = (innerWidth - VW * s) / 2, k = touch.size(); const a = Math.max(0, (176 * k - side) / s), b = Math.max(0, (236 * k - side) / s); return options.lefty ? [b, a] : [a, b];
   },
   size: () => Math.max(1, Math.min(1.5, innerWidth / 844, innerHeight / 390)),                // 큰 화면에서는 버튼도 커진다
   show() {                                                      // 놀고 있을 때만 보인다. 사라지면 손가락도 놓은 것으로 친다
-    document.documentElement.classList.toggle('touch', touch.on);
+    document.documentElement.classList.toggle('touch', touch.on); document.documentElement.classList.toggle('lefty', !!options.lefty);
     const hide = !touch.on || mode !== 'play' && mode !== 'busy';
     if (hide && fingers.size) { fingers.clear(); touch.apply(); }
     if ($touch.hidden !== hide) $touch.hidden = hide;
@@ -5837,7 +5839,7 @@ const touch = {
   grab(e) {                                                     // 원 안을 누르면 그대로, 바깥을 누르면 원이 손가락으로 온다
     const r = $pad.getBoundingClientRect(), R = r.width / 2, x = r.left + R, y = r.top + R, s = touch.stick = { id: e.pointerId, x, y };
     if (Math.hypot(e.clientX - x, e.clientY - y) <= R) return;
-    s.x = Math.max(R + 6, e.clientX); s.y = Math.min(innerHeight - R - 6, e.clientY);
+    s.x = Math.max(R + 6, Math.min(innerWidth - R - 6, e.clientX)); s.y = Math.min(innerHeight - R - 6, e.clientY);
     $pad.style.transform = `translate(${s.x - x}px,${s.y - y}px)`;
   },
   tilt(e) {                                                     // 기울인 방향. 옆으로 걸을 때 조금 비스듬해도 아래로 치지 않는다
