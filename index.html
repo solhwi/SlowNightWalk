@@ -5325,6 +5325,7 @@ function drawWorld() {
   };
   layer(p => p.t.back); layer(p => p.t.tile && !p.t.front); layer(p => !p.t.tile && !p.t.front && !p.t.back);
   for (const e of W.ents) at(e.x, e.y, () => e.t.draw(e));
+  if (W.id === 'title' && save.finished) at(455, g0 - 260, () => art('sc_lighthouse_on'));   // 결말을 본 뒤에는 등대가 켜져 있다
   if (W.id === 'title' || W.id === 'ending') save.forms.forEach((k, i) => at(590 + i * 88, g0 + cy, () => { ctx.scale(2.2, 2.2); drawChar(k, skinOf(k), sig('lit') && k === 'octopus' ? 'greet' : 'idle', clock + i * .7); }));
   else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h, () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
   layer(p => p.t.front); layer(p => p.id === 'lift');   // 배가 물 위에 보이게
@@ -5477,7 +5478,7 @@ const ui = {
     $hud?.remove(); $hud = null; $title?.remove();
     $title = el('div', { className: 'layer title' }, el('h1', { textContent: '등대까지 천천히' }), el('p', { textContent: '느린 거북이와 친구들의 밤 산책' }),
       el('div', { className: 'menu' },
-        (() => { const b = btn('이어하기', () => startGame(has), { disabled: !has }); if (has) b.append(el('small', { textContent: saveInfo(has).replace('\n', ' · ') })); return b; })(),
+        (() => { const end = has?.finished, b = btn('이어하기', () => { if (!end) return startGame(has); save = has; ui.stages(chapterOf(Math.max(0, stepOf(has.stage)))); }, { disabled: !has }); if (has) b.append(el('small', { textContent: end ? '등대에 불이 켜졌다 · 걷고 싶은 길을 고르기' : saveInfo(has).replace('\n', ' · ') })); return b; })(),
         btn('새로하기', () => has ? ui.ask('새로 시작할까요?', '지금까지 만난 친구와 모은 아이템이 모두 사라집니다.' + (cloud.user ? '\n클라우드의 저장도 함께 바뀝니다.' : ''), [['취소'], ['새로하기', () => startGame(newSave())]]) : startGame(newSave())),
         btn('옵션', ui.settings), btn('종료', quit)), cloud.panel());
     $ui.insertBefore($title, $toast);

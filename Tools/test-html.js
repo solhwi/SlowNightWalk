@@ -485,6 +485,10 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
       for (const d of ['left', 'right', 'jump']) keys[d] = pressed[d] = false; if (!out) stuck.push(s); } }
   check('탈것 밑 구덩이에 서도 갇히지 않음 (' + seen.length + '곳) ' + stuck, seen.length && !stuck.length); }
 check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 서면 \| 이어진 등이 빛난다/.test(LEVELS[WALK.map(w => w[0]).find(id => / = flip /.test(LEVELS[id]))]));
+{ while ($modal) ui.close(); const keep = localStorage.getItem(SAVE_KEY), s = { ...newSave(), forms: [...ORDER], done: WALK.flat(), stage: 'g_bell', finished: true }; if (!LEVELS.g_bell) s.stage = WALK[5][0];   // F-02
+  localStorage.setItem(SAVE_KEY, JSON.stringify(s)); showTitle(); const b = [...$title.querySelectorAll('.menu button')].find(b => b.textContent.startsWith('이어하기')); b.click(); const open = $modal?.e.querySelectorAll('.stage:not(:disabled)').length;
+  check('결말 뒤 이어하기가 길 고르기로 이어짐', !b.disabled && open > 5 && save.finished); $modal.e.querySelector('.stage').click(); for (let i = 0; i < 60; i++) advance(); check('메인에서 고른 길이 시작됨', mode === 'play' && !$title && !$modal && !!P);
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ ...s, finished: false })); showTitle(); [...$title.querySelectorAll('.menu button')][0].click(); for (let i = 0; i < 60; i++) advance(); check('결말 전 이어하기는 그 길에서 바로 시작', W.id === s.stage && mode === 'play'); keep === null ? localStorage.removeItem(SAVE_KEY) : localStorage.setItem(SAVE_KEY, keep); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
