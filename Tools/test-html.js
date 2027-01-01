@@ -231,6 +231,7 @@ Object.assign(PLAY, {
     { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+3.5); down(); smash(s+15.5); to(s+15.5); down(); on('go'); to(s+20.5); }
     { const n = 2, s = S(n), L = k => liftNo(n, k); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+12.5); ride(L(0),s+12.5,s+17.5); }
     { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+13.3); fly(s+16.5); sec(33); to(s+17.8); }
+    { const n = 4, s = S(n); land(); dive(s+7.5); on('key'); swim(s+12.5); to(s+17.5); }
     flag();
   },
   g_mural() {
@@ -514,6 +515,8 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   const x0 = P.x; run(g([], 1), 30); const x1 = P.x; run(g([0], 1), 6); const up = P.vy < 0 || !P.ground; run(g(), 60); const x2 = P.x; run(g(), 30); check('패드로 걷고 뛰고 멈춤', x1 > x0 + 20 && up && Math.abs(P.x - x2) < 1 && !keys.right);
   save.forms = [...ORDER]; run(g([5]), 30); run(g(), 2); const k = P.kind; run(g([9]), 1); run(g(), 2); const open = !!$modal; run(g([1]), 1); run(g(), 2); check('패드로 친구 바꾸기, 설정 열고 닫기', k === 'crow' && open && !$modal && mode === 'play'); run(g([0], 1), 3); run([], 2); check('패드가 빠지면 키가 풀림', !keys.right && !keys.jump && !pad.held.size);
   save = newSave(); startStage('g_moss'); keep === null ? localStorage.removeItem(SAVE_KEY) : localStorage.setItem(SAVE_KEY, keep); }
+{ while ($modal) ui.close(); const has = WALK.map(w => w[0]).filter(s => /= bench/.test(LEVELS[s])), ch = has.map(s => chapterOf(stepOf(s))); check('쉬는 자리가 장마다 하나 (S-03)', ch.join() === '0,1,2,3');   // S-03
+  save = newSave(); save.forms = [...ORDER]; startStage('g_lake'); const p = W.pieces.find(p => p.id === 'bench'), press = u => { pressed.use = u; keys.use = u; advance(); pressed.use = keys.use = false; }; placeFeet(p.x + 16, p.y + TS); press(0); const a = P.near?.label; press(1); for (let i = 0; i < 600; i++) advance(); render(); const sat = p.on && W.rest > 9 && P.near?.label; press(1); const up = !p.on; press(1); keys.right = true; for (let i = 0; i < 20; i++) advance(); keys.right = false; check('벤치에 앉고, 일어나고, 걸으면 바로 일어남', a === 'Z 앉기' && sat === 'Z 일어나기' && up && !p.on && !W.rest); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

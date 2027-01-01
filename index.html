@@ -61,6 +61,7 @@
   kbd{font:inherit} .pick{width:912px} .tabs{display:flex;gap:6px;margin-bottom:12px} .tabs button{flex:1;padding:7px 4px;min-height:48px;background:none} .tabs .on{background:#2f4a2c;border-color:var(--moss)}
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .panel .stage{height:84px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all;line-height:1.15;font-size:17px} .stage b{font-weight:400;font-size:16px;color:var(--brass)} .stage{position:relative} .pick i{width:12px;height:12px;border-radius:50%;border:2px solid var(--brass);display:inline-block} .pick i.lit{background:#ffd98a;border-color:#ffd98a;box-shadow:0 0 8px #ffb84d} .stage i{position:absolute;right:7px;top:7px} .pick h2 small{font:14px "Malgun Gothic",sans-serif;color:#d8cfae;margin:0 16px 0 auto} .pick h2 small i{margin:0 6px 0 12px;vertical-align:-1px} .stage.here{border:2.5px solid var(--moss);background:#2f4a2c}
   .pages{height:330px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;outline-offset:3px} .page{background:#2a2015;border-radius:8px;padding:10px 16px} .page b{font:17px Jua,"Malgun Gothic",sans-serif;color:var(--brass)} .page p{margin:6px 0 0;white-space:pre-line;word-break:keep-all;line-height:1.55;font-size:15px} .touch .page p{font-size:18px} .touch .page b{font-size:20px}
+  .hud{transition:opacity .8s} .resting .hud{opacity:.15} .resting #touch .jump,.resting #touch .act,.resting #touch .swap{opacity:.15}
   .controls{font-size:13px;line-height:1.75;color:#d8cfae;border-top:1px solid #5b4629;margin-top:8px;padding-top:7px}
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .ask{width:400px} .ask p{line-height:1.65;font-size:15px;margin:0;white-space:pre-line;word-break:keep-all}
@@ -1232,6 +1233,20 @@ s = sign 이삿짐을 올려 두면 | 사다리차가 움직인다
 C = crumble
 D = secret h33
 s = sign 지붕 기와는 | 고양이 무게만 기억한다
+--- 빗물 웅덩이
+................##
+................##
+................##
+................##
+................LL
+.s..............LL
+####~~~~~~~#######<
+####~~~~~~~#######
+####~~~k~~~#######
+##################
+k ~ = key
+L = door
+s = sign 비 온 뒤 골목에 물이 고였다 | 떠난 집 열쇠가 가라앉아 있다
 --- 깃발
 ..............
 ..............
@@ -2650,6 +2665,14 @@ m = memory 여기서부터는 퍼즐이 없다. | 그냥 같이 걷는 길이다
 q = memory 까마귀가 조용했다. 곰돌이가 떨지 않았다. | 문어가 등대에게 여덟 번 손을 흔들었다.
 J = scene piercat
 D % = secret h50
+--- 쉬는 자리
+..................
+..................
+..................
+.s.......N........
+##################
+N = bench
+s = sign 마지막 벤치다 | 나란히 앉아 바다를 보자
 --- 깃발
 ..............
 ..............
@@ -3024,6 +3047,14 @@ W = lever v
 A = gate v
 C = gate !v
 D % = secret h10
+--- 쉬는 자리
+..................
+..................
+..................
+.s.......N........
+##################
+N = bench
+s = sign 다리가 아프면 앉았다 가자 | 호수는 어디 가지 않는다
 --- 깃발
 ..............
 ..............
@@ -3212,6 +3243,14 @@ s = sign 떠오르지 않는 친구는 | 누구일까?
 W = lever fire
 V = steam 8 fire
 J = scene kiln
+--- 쉬는 자리
+..................
+..................
+..................
+.s.......N........
+##################
+N = bench
+s = sign 따뜻할 때 앉아 두자 | 다음 길은 조금 쌀쌀하다
 --- 깃발
 ..............
 ..............
@@ -3376,6 +3415,14 @@ D % = secret h16
 ################
 C = crumble
 s = sign 등 위에서는 | 오래 머무르지 말기
+--- 쉬는 자리
+..................
+..................
+..................
+.s.......N........
+##################
+N = bench
+s = sign 등이 올라가는 것을 | 앉아서 봐도 좋다
 --- 깃발
 ..............
 ..............
@@ -4762,6 +4809,17 @@ const PIECES = {
   },
   start: { init: p => { W.spawn = [p.x + 16, p.y + TS]; return false; } },
   goal: { box: [0, -64, 64, 96], touch: () => clearStage(), draw() { ctx.translate(-32, -64); art('goal'); } },
+  bench: {                                                      // 쉬는 자리. 앉으면 만난 친구들이 곁에 모이고 화면이 천천히 풍경을 훑는다. 움직이면 바로 일어난다
+    update(p) { if (!p.on) return; W.rest += STEP; if (Math.abs(P.vx) > 5 || !P.ground || P.dead > 0 || Math.abs(mid(P)[0] - p.x - 16) > 20) { p.on = false; W.rest = 0; } },
+    touch(p, i) {
+      near(p, p.on ? 'Z 일어나기' : 'Z 앉기'); if (!i.useP) return;
+      p.on = !p.on; W.rest = 0; if (p.on) { P.x = p.x + 16 - P.w / 2; P.vx = 0; sfx('pop'); burst(p.x + 16, p.y + 20, 10, '#f2ecc8', 60); }
+    },
+    draw(p) {
+      for (const x of [-56, 82]) { box('#54392b', x, -2, 5, 18); box('#54392b', x, 20, 6, 12); } round('#9c7350', -66, -6, 164, 6, 3); round('#8a6242', -66, 14, 164, 7, 3);
+      if (p.on) save.forms.filter(k => k !== P.kind).forEach((k, i) => { ctx.save(); ctx.globalAlpha = Math.min(1, W.rest * 1.5 - i * .4 < 0 ? 0 : W.rest * 1.5 - i * .4); ctx.translate([-20, 60, -52][i], 15); ctx.scale(i === 1 ? -1 : 1, 1); drawChar(k, skinOf(k), 'idle', clock + i * .7); ctx.restore(); });
+    },
+  },
   sign: {                                                       // 글 | 둘째 줄
     draw(p) {
       const [key, tap] = p.args.join(' ').split(' || '), lines = (touch.on && tap || key).split(' | '), z = touch.on ? 1.4 : 1;   // 휴대폰에서는 크게
@@ -4841,7 +4899,8 @@ function step() {
   const clampCam = (v, view, size, l = 0, r = 0) => size - view + r < -l ? (size - view) / 2 : size <= view && !l && !r ? (size - view) / 2 : Math.max(-l, Math.min(size - view + r, v));
   const tx = clampCam(mid(P)[0] - VW * .45, VW, W.w * TS, ...touch.cover()), ty = clampCam(mid(P)[1] - VH * .6, VH, W.h * TS);
   if (W.camX === null) { W.camX = tx; W.camY = ty; }
-  W.camX += (tx - W.camX) * .1; W.camY += (ty - W.camY) * .1;
+  const sway = W.rest ? Math.sin(W.rest * .3) * 110 * Math.min(1, W.rest / 4) : 0;   // 벤치에서 풍경 보기
+  W.camX += (tx - W.camX) * (W.rest ? .03 : .1) + sway * .03; W.camY += (ty - W.camY) * .1;
 }
 
 // ═══ 7. 그림 ════════════════════════════════════════════════════════════════
@@ -5366,7 +5425,7 @@ function drawWorld() {
   for (const e of W.ents) at(e.x, e.y, () => e.t.draw(e));
   if (W.id === 'title' && save.finished) at(455, g0 - 260, () => art('sc_lighthouse_on'));   // 결말을 본 뒤에는 등대가 켜져 있다
   if (W.id === 'title' || W.id === 'ending') save.forms.forEach((k, i) => at(590 + i * 88, g0 + cy, () => { ctx.scale(2.2, 2.2); drawChar(k, skinOf(k), sig('lit') && k === 'octopus' ? 'greet' : 'idle', clock + i * .7); }));
-  else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h, () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
+  else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h - Math.min(17, W.rest * 60 || 0), () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
   layer(p => p.t.front); layer(p => p.id === 'lift');   // 배가 물 위에 보이게
   if (W.id !== 'ending' && mode !== 'title' && P?.dead > 0) at(mid(P)[0], mid(P)[1], () => { ctx.save(); ctx.rotate(Math.sin(clock * 5) * .15); ctx.translate(0, P.h / 2); ctx.scale(P.face, 1); drawChar(P.kind, skinOf(P.kind), P.kind === 'bear' ? 'startle' : 'idle', clock); ctx.restore(); ctx.translate(-32, -32); art('bubble'); });
   if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) at(P.x + P.w / 2, P.y - (P.near ? 62 : 16), () => {
@@ -5376,7 +5435,7 @@ function drawWorld() {
   });
   for (const p of W.particles) { ctx.globalAlpha = Math.min(1, p.life * 2); box(p.col, p.x - cx, p.y - cy, p.size, p.size); }
   ctx.globalAlpha = 1;
-  if (mode !== 'title' && P?.near) at(P.near.p.x + 16, P.near.p.y - 16, () => { if (touch.on) ctx.scale(1.3, 1.3); ctx.font = '14px Jua,"Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; round('rgba(16,28,34,.92)', -44, -12, 88, 24, 12); ctx.fillStyle = '#f2ecc8'; ctx.fillText(P.near.label, 0, 1); });
+  if (mode !== 'title' && P?.near && !(W.rest > 3)) at(P.near.p.x + 16, P.near.p.y - 16, () => { if (touch.on) ctx.scale(1.3, 1.3); ctx.font = '14px Jua,"Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; round('rgba(16,28,34,.92)', -44, -12, 88, 24, 12); ctx.fillStyle = '#f2ecc8'; ctx.fillText(P.near.label, 0, 1); });
 }
 
 // ═══ 8. 소리 ════════════════════════════════════════════════════════════════
@@ -5800,6 +5859,7 @@ function advance() { step(); for (const k in pressed) pressed[k] = false; }
 function render() { ctx.setTransform(pixel, 0, 0, pixel, 0, 0); drawWorld(); }
 let last = 0, acc = 0;
 function frame(now) {
+  document.documentElement.classList.toggle('resting', W?.rest > 1.5 && mode === 'play');
   if (navigator.getGamepads) try { pad.read(navigator.getGamepads()); } catch { }
   acc = Math.min(.1, acc + (now - last) / 1000); last = now;
   while (acc >= STEP) { acc -= STEP; if (mode === 'play') advance(); else clock += STEP; }
