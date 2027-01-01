@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="description" content="느린 거북이와 친구들이 등대까지 걷는, 평화로운 밤 산책 퍼즐 게임">
+<meta name="theme-color" content="#101c24">
+<meta property="og:type" content="website"><meta property="og:title" content="등대까지 천천히"><meta property="og:description" content="느린 거북이와 친구들이 등대까지 걷는, 평화로운 밤 산책 퍼즐 게임"><meta property="og:url" content="https://slownightwalk.web.app/"><meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317293a'/%3E%3Ccircle cx='46' cy='17' r='8' fill='%23f2ecc8'/%3E%3Ccircle cx='49' cy='36' r='8' fill='%2386c06a'/%3E%3Cpath d='M8 48a19 19 0 0 1 38 0z' fill='%234c9a4f'/%3E%3Crect x='6' y='46' width='44' height='5' rx='2.5' fill='%23b6a06a'/%3E%3Ccircle cx='51' cy='34' r='1.8' fill='%2317293a'/%3E%3C/svg%3E">
 <title>등대까지 천천히</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -72,7 +75,7 @@
   .shade{z-index:2} .toast,.fade{z-index:3}
   .fade{background:#0b1519;opacity:0;transition:opacity .22s;pointer-events:none!important} .fade.on{opacity:1}
   /* 터치 조작: 화면 전체(#root 바깥 여백 포함)에 놓는다 */
-  html{-webkit-text-size-adjust:100%} body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} canvas#game{touch-action:none} button{touch-action:manipulation}
+  html{-webkit-text-size-adjust:100%} body{-webkit-user-select:none;overscroll-behavior:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} canvas#game{touch-action:none} button{touch-action:manipulation}
   #touch{position:fixed;inset:0;pointer-events:none} #touch[hidden],#turn[hidden]{display:none}
   #touch>*{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(30,22,14,.36);border:1.5px solid rgba(201,164,106,.6);color:var(--moon);font-family:Jua,"Malgun Gothic",sans-serif;display:grid;place-items:center;place-content:center;font-size:13px;line-height:1.15}
   #touch b{font-size:calc(25px*var(--k,1));font-weight:400} #touch .use b{font-size:calc(34px*var(--k,1))} #touch .on{background:rgba(124,201,104,.5)!important}
@@ -5834,6 +5837,23 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyR') restart();
 });
 addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
+// 걷는 동안에는 가만히 쉬거나 글을 읽어도 화면이 꺼지지 않는다. 3분 동안 손대지 않으면 놓아준다
+const awake = {
+  last: 0, lock: null, busy: false,
+  want: () => mode === 'play' && !document.hidden && performance.now() - awake.last < 180000,
+  async check() {
+    if (awake.busy || !navigator.wakeLock) return;
+    awake.busy = true;
+    try {
+      if (awake.want() && (!awake.lock || awake.lock.released)) awake.lock = await navigator.wakeLock.request('screen');
+      else if (!awake.want() && awake.lock) { const l = awake.lock; awake.lock = null; await l.release(); }
+    } catch { awake.lock = null; }                               // 배터리 절약 등으로 거절되면 그냥 둔다
+    awake.busy = false;
+  },
+};
+for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { awake.last = performance.now(); }, { passive: true, capture: true });
+setInterval(awake.check, 5000);
+
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; fingers.clear(); touch.apply(); });
 
 // 터치: 손가락마다 누른 것을 기억해 keys에 합친다. 왼쪽은 조이스틱, 오른쪽은 Z(상호작용) · 점프 · X(능력)

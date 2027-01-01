@@ -597,5 +597,8 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
     cloud.account(); await pick('클라우드 저장 삭제'); await pick('삭제'); check('클라우드 저장을 지우고 이 기기 저장은 남김', !docs.b && !cloud.user && here() === 1 && !store.read(LINK_KEY));
     say(null); clearTimeout(cloud.timer);
   } catch (e) { check('클라우드 저장 검사 ' + e.message + ' ' + e.stack.split('\n')[1], false); }
+  { const m = q => document.head.querySelector(q)?.content || '', icon = document.head.querySelector('link[rel=icon]')?.href || '', img = new Image(); const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = icon; setTimeout(() => r(false), 1500); }); check('링크 미리보기 글과 탭 아이콘이 있음 (P-09)', m('meta[property="og:title"]') === '등대까지 천천히' && m('meta[property="og:description"]').length > 10 && ok);
+  let held = 0; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { held++; return { released: false, release: async () => { held--; } }; } } }); while ($modal) ui.close(); startStage('g_moss'); mode = 'play'; awake.last = performance.now(); await awake.check(); const a = held; await awake.check(); const b = held; awake.last = performance.now() - 200000; await awake.check(); const c = held; awake.last = performance.now(); await awake.check(); mode = 'title'; await awake.check(); const d = held;
+  Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { throw new Error('no'); } } }); mode = 'play'; await awake.check(); delete navigator.wakeLock; check('걷는 동안만 화면을 켜 두고, 오래 비우면 놓아줌 (P-10)', a === 1 && b === 1 && c === 0 && d === 0 && !awake.busy); }
   check('클라우드 검사를 끝까지 함', true);
 })();
