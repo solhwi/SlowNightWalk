@@ -4440,7 +4440,7 @@ function morph(kind) {
     if (solidsIn(b).length) continue;
     Object.assign(P, b, { kind, morph: .3, mem: {} });
     burst(...mid(P), 16, '#f2ecc8'); sfx('morph'); ui.hud();
-    P.say = P.react = null; if (f.enter) react(f.enter, 1); if (Math.random() < .35) { f.said = pick(f.says.filter(s => s !== f.said)); say(f.said); }   // 같은 말을 연달아 하지 않는다
+    P.say = P.react = null; if (f.enter) react(f.enter, 1); if (Math.random() < .35) { const wear = WEAR[skinOf(kind)]; f.said = wear && f.said !== wear && Math.random() < .5 ? wear : pick(f.says.filter(s => s !== f.said)); say(f.said); }   // 같은 말을 연달아 하지 않는다
     return;
   }
   toast('공간이 좁아 바꿀 수 없다');
@@ -4459,6 +4459,13 @@ function floatBack() {
   P.x = x0 + (x1 - x0) * e - P.w / 2; P.y = y0 + (y1 - y0) * e - Math.sin(t * Math.PI) * 56 - P.h;
 }
 
+// 입은 스킨에 따라 가끔 하는 말. 한 줄 더하면 된다
+const WEAR = {
+  turtle_straw: '그늘을 쓰고 다니는 기분이야.', turtle_maple: '가을은 천천히 걸어도 따라와 주네.', turtle_flower: '꽃이 떨어질까 봐 더 천천히 걷는 중이야.', turtle_rail: '조금 늦어도, 기차는 옵니다.', turtle_lotus: '뒤에서 오리 소리가 들리는 것 같은데.',
+  crow_cap: '호외요! 어… 무슨 소식이었더라?', crow_wizard: '길 찾는 마법은… 다음 시간에 배운대.', crow_pirate: '저 달도 내 보물로 할까?', crow_shades: '하나도 안 보이지만 멋있지?', crow_azalea: '아니, 마음에 들어서 쓴 건 아니고.',
+  bear_ski: '귀가 따뜻하니까 조금 용감해졌어.', bear_conductor: '표, 표 확인할게요… 미안해요…', bear_egg: '쉿, 달걀 떨어져…', bear_gat: '에헴… 아, 내 목소리에 놀랐어.', bear_muff: '응? 뭐라고? 안 들려서 안 무서워!',
+  octopus_chef: '주문은 여덟 개까지 한 번에 받아요!', octopus_mask: '나 누군지 모르겠지? 안녕!', octopus_crystal: '안녕! …안녕! 봐, 울리지?', octopus_captain: '이 물길, 외워 뒀어.', octopus_tea: '알갱이는 모두 서른두 개야.',
+};
 // 혼잣말: says 교체할 때 가끔, notice 구조물 근처에서 한 번 [말, 확률=1], smash 벽을 부쉈을 때 가끔
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const say = text => { P.say = { text, until: clock + 1.6 + text.length * .07 }; };
@@ -4782,7 +4789,7 @@ const PIECES = {
       const id = p.args[0], s = SKINS[id];
       if (!p.open) { p.open = p.fresh = true; burst(p.x + 16, p.y + 8, 26, '#ffe27a'); gainItem(id); return; }
       if (!p.fresh || !save.forms.includes(s.form) || skinOf(s.form) === id) return;   // 방금 얻은 자리에서 바로 입어 본다
-      near(p, 'Z 입어 보기'); if (i.useP) { equip(s.form, id); ui.hud(); sfx('morph'); burst(...mid(P), 14, '#ffe27a'); toast(`${FORMS[s.form].name}: ${s.name}`); }
+      near(p, 'Z 입어 보기'); if (i.useP) { equip(s.form, id); ui.hud(); sfx('morph'); burst(...mid(P), 14, '#ffe27a'); toast(`${FORMS[s.form].name}: ${s.name}`); if (WEAR[id] && P.kind === s.form) say(WEAR[id]); }
     },
     draw: p => art(p.open ? 'chest_open' : 'chest'),
   },
