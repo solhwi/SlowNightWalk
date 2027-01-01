@@ -11,8 +11,18 @@
 | `index.html` `privacy.html` | 게임과 개인정보 처리방침. 웹에 올라가는 것은 이 둘뿐 |
 | `CONCEPT.md` `STAGES.md` | 정해진 것과 분위기 기준 / 스테이지별 풀이와 장치 |
 | `docs/` | 기획서와 개발 계획. 03~05의 표는 `bash Tools/make-docs.sh`로 다시 채운다 |
-| `Tools/` | 검사(`test-html.sh`), 로컬 서버(`serve.ps1`), 게시 준비(`build-site.sh`) |
+| `Tools/` | 검사(`test-html.sh`), 스테이지 테스트(`stage-report.sh`), 한 판 이어 하기(`playthrough.sh`), 로컬 서버(`serve.ps1`), 게시(`publish.sh`) |
 | `site/` | 게시할 사본. 직접 고치지 않는다 |
+
+## 작업하면 기획서도 고친다 (사용자 결정)
+**게임을 바꾸면 말하지 않아도 같은 작업에서 기획서에 반영한다.** 맞는 문서가 없으면 `docs/`에 번호를 이어 새로 만들고 `docs/README.md`에 넣는다. 마지막에 어떤 문서를 고쳤는지 알린다.
+| 바꾼 것 | 고칠 문서 |
+|---|---|
+| 로그인 / 저장 항목 | `01` / `02`, `privacy.html`, `firestore.rules` |
+| 캐릭터·배경 / 스테이지 / 스킨 | `03` / `04`, `STAGES.md` / `05` → `bash Tools/make-docs.sh`로 표 갱신 |
+| 휴대폰 화면 / 조작 | `06` / `08` |
+| 계획을 마쳤거나 바꿈 | `07` |
+| 분위기나 사용자 결정 | `CONCEPT.md` |
 
 ## 추가하는 법
 파일 전체를 읽지 말 것. `grep -n "═══" index.html`로 구역을 찾아 그 부분만 읽는다.
@@ -32,6 +42,9 @@
 - 고치면 `bash Tools/test-html.sh`(약 5초). 새 레벨은 `Tools/test-html.js`의 `PLAY`에 푸는 순서를 한 줄 적는다. 봇이 진짜 물리로 깨 본다.
 - 친구별 높이·거리와 구멍·물의 너비 규칙은 `make-stage` 스킬의 밸런스 표. 검사가 같은 숫자를 확인한다.
 - 저장: localStorage `raisingTurtle.save` / `.options`. 항목을 바꾸면 `loadSave`에서 옛 저장을 걸러 준다.
-- 터치 조작: `index.html`의 `touch`(`#touch`). 놀고 있을 때만 보이고 `keys`·`pressed`에 합친다. 새 조작 키를 만들면 터치 버튼도 만든다.
+- 조작: 상호작용 Z(`use`), 능력 X(`act`), 잠수 ↓(`down`). 터치는 `index.html`의 `touch`(`#touch`): 왼쪽 조이스틱, 오른쪽 Z·점프·X. 새 조작 키를 만들면 터치 버튼도 만들고 `docs/08`을 고친다.
+- "스테이지 테스트"라고 하면 `stage-test` 스킬을 따른다.
+- "플레이 리뷰"라고 하거나 의견 번호(`U-01` 등)로 개발을 시키면 `play-review` 스킬을 따른다.
+- "리뷰하고 게시까지"라고 하면 `review-ship` 스킬을 따른다(리뷰 → 수정 → 커밋 → 푸시 → 게시. 푸시는 항상 한다).
 - 개인정보 처리방침은 `privacy.html`. 저장하거나 보내는 정보가 바뀌면 함께 고친다.
-- 구글 로그인·클라우드 저장: `index.html`의 `cloud`. 브라우저 저장이 원본이고 Firestore `saves/<구글 이메일>`와 맞춘다(`FIREBASE`가 null이면 꺼짐). 보안 규칙은 `firestore.rules`. 로컬 주소는 `.claude/launch.json`의 `game`(http://localhost:8123). 저장 항목을 바꾸면 `saveText`도 고친다. 웹 게시: `bash Tools/build-site.sh`(검사 후 `site/`에 두 파일을 모음) → `~/bin/fb.cmd deploy --only hosting`. 주소는 https://slownightwalk.web.app. 올리는 것은 사용자가 요청할 때만.
+- 구글 로그인·클라우드 저장: `index.html`의 `cloud`. 브라우저 저장이 원본이고 Firestore `saves/<구글 이메일>`와 맞춘다(`FIREBASE`가 null이면 꺼짐). 보안 규칙은 `firestore.rules`. 로컬 주소는 `.claude/launch.json`의 `game`(http://localhost:8123). 저장 항목을 바꾸면 `saveText`도 고친다. 웹 게시: 커밋한 뒤 `bash Tools/publish.sh`(검사, `site/` 만들기, 게시, 비교. `--check`는 확인만). 주소는 https://slownightwalk.web.app. 올리는 것은 사용자가 요청할 때만.
