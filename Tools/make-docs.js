@@ -13,7 +13,7 @@ const skyOf = t => { const back = ctx; ctx = cv2.getContext('2d'); ART[THEMES[t]
 for (const t in THEMES) { const use = STAGES.filter(s => parseLevel(s).theme === t).map(s => (s.startsWith('r_') ? '샛길 ' : stepOf(s) + 1 + '. ') + nameOf(s)); out('bg', `| \`${t}\` | ${use.join(', ') || (t === 'street' ? '히든 스트리트 공용' : '-')} | ${skyOf(t)} | ${AIRKO[THEMES[t].air] || '-'} | ${MUS[THEMES[t].music] || '산책'} |`); }
 // 캐릭터
 out('ch', '| 친구 | 크기(칸) | 빠르기(칸/초) | 능력 | 몸짓 | 대표 색 |'); out('ch', '|---|---|---|---|---|---|');
-const POSE = { idle: '서 있기', walk: '걷기', shell: '웅크리기', nod: '끄덕임', air: '날갯짓', glide: '활공', flash: '번뜩임', push: '밀기', smash: '부수기', startle: '놀람', climb: '벽 타기', ink: '먹물', greet: '인사' };
+const POSE = { idle: '서 있기', walk: '걷기', shell: '웅크리기', nod: '끄덕임', air: '날갯짓', glide: '활공', flash: '번뜩임', wary: '물 앞에서 떨기', sneak: '물가 살금살금', panic: '물 위에서 허둥대기', push: '밀기', smash: '부수기', startle: '놀람', climb: '벽 타기', ink: '먹물', greet: '인사' };
 for (const k of ORDER) { const f = FORMS[k]; out('ch', `| ${f.name} | ${(f.w / 32).toFixed(1)}×${(f.h / 32).toFixed(1)} | ${(f.speed / 32).toFixed(1)} | ${f.desc} | ${Object.keys(f.poses).map(p => POSE[p] || p).join(', ')} | ${Object.values(f.pal).slice(0, 3).map(c => '`' + c + '`').join(' ')} |`); }
 // 스테이지
 let last = 0;

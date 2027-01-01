@@ -112,14 +112,18 @@
 // 캐릭터 추가 = FORMS 한 항목 + BODY 그리기 함수 하나. 순서가 곧 숫자 키.
 const FORMS = {
   turtle: { name: '거북이', desc: '헤엄 · X 웅크리기', w: 30, h: 24, speed: 95, jump: 400, traits: ['swim'], skills: ['shell'],
+    calm: ['무서우면 쉬고 있어. 물은 내가 건널게.', '괜찮아. 여기는 내 길이야.'],                          // 물가에서 겁먹은 친구와 바꿨을 때
     pal: { skin: '#86c06a', shell: '#4c9a4f', rim: '#b6a06a', scarf: '#d98a4a' }, step: 8, poses: { idle: 8, walk: 4, shell: 1, nod: 4 }, enter: 'nod', head: [14, -21],
     story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛이 끝까지 기다려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
-    says: ['서두르지 말자.', '음… 천천히 생각해 볼게.', '가기로 했으니까, 가야지.', '달이 참 밝네.', '늦어도 괜찮아. 길은 안 도망가.', '잠깐 쉬었다 갈까?', '한 걸음, 또 한 걸음.', '등껍질에 이슬이 앉았네.'],
-    notice: { tide: ['물은 나갔다가도 꼭 돌아와.'], pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['빛도 거울 앞에서는 잠깐 쉬어 가네.'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 와. 늘 그랬어.'], wind: ['서두르는 바람이네. 나는 천천히 갈게.'], flow: ['물살도 제 갈 길이 있구나. 나는 내 걸음으로 갈게.'], ice: ['웅크리고 있으면 미끄러져 갈 수 있겠어.'], acorns: ['기다리면 지나갈 틈이 보여.'], door: ['남의 문이니까, 열쇠로 열자.'] } },
-  crow: { name: '까마귀', desc: '이중 점프 · 활공', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
-    pal: { body: '#2a2c3c', wing: '#4a4e6b', beak: '#f0a030', gem: '#ffd84a' }, step: 18, poses: { idle: 8, walk: 4, air: 4, glide: 1, flash: 2 }, head: [7, -22.5],
+    says: ['등대에 고맙다고 말하러 가는 길이야.', '막히면 팻말을 다시 읽어 보자.', '가기로 했으니까, 끝까지 가자.', '물은 나한테 맡겨. 헤엄은 자신 있어.', '늦어도 괜찮아. 길은 안 도망가.', '길이 안 보이면 다른 친구로 바꿔 볼까?', '가끔 반짝이는 벽이 있지? 그 안으로 걸어갈 수 있어.', '위에서 뭐가 떨어지면 웅크리면 돼. (X)'],
+    notice: { tide: p => sig(p.args[0]) ? ['손잡이를 당기면 물이 빠져. 그러면 바닥을 걸을 수 있어.'] : ['물이 빠졌네. 손잡이로 다시 채우면 헤엄칠 수 있어.'], pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['거울을 돌리면 달빛이 꺾여. 꽃까지 이어 보자. (Z)'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 이쪽으로 와. 오면 올라타자.'], wind: () => save.forms.includes('bear') ? ['나는 웅크려야 안 밀려. 바람 속은 곰돌이가 잘 걸어.'] : ['웅크리고 있으면 바람에 안 밀려. (X)'], flow: ['물살이 한쪽으로 밀어. 흐르는 쪽을 보고 헤엄치자.'], ice: ['달리다가 웅크리면 그대로 미끄러져. (X)'], acorns: ['떨어질 때 웅크리면 괜찮아. (X)'], door: ['잠긴 문이네. 이 길 어딘가에 열쇠가 있을 거야.'] } },
+  crow: { name: '까마귀', desc: '이중 점프 · 활공 · 물은 무서움', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
+    pal: { body: '#2a2c3c', wing: '#4a4e6b', beak: '#f0a030', gem: '#ffd84a' }, step: 18, poses: { idle: 8, walk: 4, air: 4, glide: 1, flash: 2, wary: 4, sneak: 4, panic: 4 }, head: [7, -22.5],
+    wary: {                                                     // 물을 무서워한다(사용자 결정). 몸은 떨고 말로는 아닌 척한다
+      near: ['무, 물? 안 무서워! 깃털이 젖는 게 싫을 뿐이야.', '이 몸은 여기서 망을 볼게. 물가에서 조금 떨어져서!', '저거… 깊어? 아니, 그냥 궁금해서.', '떠는 거 아니야. 바람이 차서 그래!', '물은 보기만 할래. 보기만!', '무, 물이 지금 나 쳐다봤지?'],
+      slip: '까, 까아악! …소리 지른 거 아니야. 물은 다른 친구에게!', mist: '물이 무서워 날갯짓이 헝클어진다. 물은 헤엄치는 친구에게' },
     join: ['까악! 등대? 거기 내가 아주 잘 알지! …어느 쪽이더라?', '아무튼 이 몸만 믿어! 점프를 두 번, 그다음엔 꾹 누르고 있으면 구멍쯤은 훌쩍이야.'],
-    story: ['반짝이는 것을 모은다. 왜 모으냐고 물으면 까먹었다며 딴 얘기를 한다.', '사실은 떠난 무리가 돌아올 길을 표시하는 것. 다른 건 다 잊어도 그것만은 잊지 않았다.'],
+    story: ['반짝이는 것을 모은다. 왜 모으냐고 물으면 까먹었다며 딴 얘기를 한다. 물을 무서워하는데, 들키면 깃털 핑계를 댄다.', '사실은 떠난 무리가 돌아올 길을 표시하는 것. 다른 건 다 잊어도 그것만은 잊지 않았다.'],
     says: ['역시 이 몸이 나설 차례군!', '어… 우리 어디 가던 길이더라?', '아까 뭐라고 하려 했는데. 까먹었다!', '저 별, 내가 찜했어!', '별로 안 걱정했거든? 진짜로.', '나만 믿어! …아마도!', '이 냄새… 어디서 맡았더라?', '조용하네. 내가 좀 떠들어 줄까?'],
     notice: { tide: p => sig(p.args[0]) ? ['이 물, 집에 갈 생각이 없나 봐?'] : ['물이 어디 갔지? 내가 마신 건 아니야!'], pulley: ['깃털은 원래 가벼운 법이지! 이건 내 일이 아니야.'], mirror: ['저 멋진 까마귀는 누구… 아, 거울이구나!'], secret: ['잠깐! 기억났어. 이 근처에 샛길이 있었어!', .6], flip: ['이 스위치, 내가 아까 눌렀나? 안 눌렀나?'], wind: ['이 몸의 날개로도… 저건 좀 세다.'], flow: ['헤엄은 너희한테 양보할게. 무서운 건 아니고!'], warp: ['이 그림 본 적 있어! …아닌가? 처음인가?'], beat: ['이 노래 알아! …다음 가사가 뭐더라.'], plate: ['저거 밟으면 뭐였더라… 아무튼 밟자!'] } },
   bear: { name: '곰돌이', desc: '상자 밀기 · X 부수기', w: 30, h: 42, speed: 150, jump: 560, traits: ['heavy'], skills: ['smash'],
@@ -129,6 +133,7 @@ const FORMS = {
     says: ['나, 나 여기 있어!', '손 잡고 가면 안 될까…?', '살살 할게. 살살…', '어두운 건 아직 조금 무서워…', '같이 있으니까 괜찮아.', '발소리가 너무 컸나?', '꿀 냄새… 아닌가?', '조, 조심조심…'], smash: ['으악! …어, 내가 한 거야?', '깜짝이야! 나 이렇게 셌나?', '미, 미안! 벽아, 괜찮아?'],
     notice: { tide: p => sig(p.args[0]) ? ['물이 가득해… 빠지는 때도 있을까?'] : ['바, 바닥이 보여! 이제 나도 걸을 수 있어!'], pulley: ['내, 내가 올라가면 내려가는 거 아니야?'], mirror: ['거, 거울 속에 누가 있어! …나였구나.'], wind: ['어? 나는 안 밀려. 내, 내가 무거워서 그런가?'], flow: ['무, 물이 막 움직여… 누가 먼저 가 볼래?'], steam: ['나, 나는 무거워서 안 떠오를 거야…'], crumble: ['이거 밟아도 안 부서져? 진짜?'], cracked: ['이 벽… 내가 살살 밀어 볼까? (X)'], acorns: ['위, 위에서 뭐가 떨어져!'] } },
   octopus: { name: '문어', desc: '벽 타기 · 헤엄 · X 먹물', w: 26, h: 26, speed: 130, jump: 430, traits: ['swim'], skills: ['climb', 'ink'],
+    calm: ['안 무섭게 내가 먼저 인사해 둘게. 안녕, 물아!', '떨고 있었지? 비밀로 해 줄게.'],
     pal: { body: '#d9667b', dark: '#b04a62', sucker: '#f3b6bf' }, step: 10, poses: { idle: 8, walk: 4, climb: 4, ink: 1, greet: 4 }, enter: 'greet', head: [-1, -28],
     join: ['안녕! 저 위 간판 문어한테 백 번쯤 인사했는데 대답이 없더라. 넌 해 주는구나!', '등대라면 내가 길을 다 외우고 있어. 벽 쪽으로 계속 걸으면 기어오를 수 있어. 먼 과녁은 각도를 재서 X로 먹물을 쏘면 되고. 간단하지?'],
     story: ['등대 아래 바위틈에 살았다. 누군가에게 인사하는 걸 아주 좋아한다.', '등대 켜는 법은 어깨너머로 한 번 보고 외웠다. 그래도 제일 또렷한 기억은 밤마다 나누던 인사다.'],
@@ -3054,7 +3059,7 @@ J = scene bench
 ##################
 T ~ = lift 6 0 3 - boat
 J = scene bowbridge
-s = sign 까마귀는 물이 싫다 | 배를 타거나, 헤엄칠 친구로
+s = sign 까마귀는 물이 무섭다 | 배를 타거나, 헤엄칠 친구로
 --- 엇갈린 문
 ......##........##
 ......##....W...D#
@@ -4562,9 +4567,10 @@ function morph(kind) {
   for (const dx of [0, 5, -5, 10, -10]) {
     const b = { x: cx - f.w / 2 + dx, y: P.y + P.h - f.h, w: f.w, h: f.h };
     if (solidsIn(b).length) continue;
-    Object.assign(P, b, { kind, morph: .3, mem: {} });
+    const scared = P.wary; Object.assign(P, b, { kind, morph: .3, mem: {}, wary: false });
     burst(...mid(P), 16, '#f2ecc8'); sfx('morph'); ui.hud();
     P.say = P.react = null; if (f.enter) react(f.enter, 1); if (Math.random() < .35) { const wear = WEAR[skinOf(kind)]; f.said = wear && f.said !== wear && Math.random() < .5 ? wear : pick(f.says.filter(s => s !== f.said)); say(f.said); }   // 같은 말을 연달아 하지 않는다
+    if (scared && f.calm && Math.random() < .6) say(pick(f.calm)); else if (f.wary && nearWater()) say(afraid());
     return;
   }
   toast('공간이 좁아 바꿀 수 없다');
@@ -4591,14 +4597,14 @@ function snowfall() {
   for (let i = 0; i < 70; i++) { const s = .5 + i * 37 % 10 / 10, x = (i * .7548777 % 1 * (VW + 20) + Math.sin(clock * .6 + i) * 14 + clock * 6 * s) % (VW + 20) - 10; disc(`rgba(244,248,252,${.35 + s * .35})`, x, (i * .5698403 % 1 * (VH + 20) + clock * 26 * s) % (VH + 20) - 10, 1 + s * 1.3); }
 }
 const WEAR = {
-  turtle_star: '등에 별을 지고 걷네. 하나도 안 무거워.', turtle_berry: '까마귀야, 이건 먹는 게 아니야.', turtle_firefly: '내가 느려서, 반딧불도 쉬기 좋대.', turtle_swim: '멋을 냈으니 천천히 헤엄쳐야지.',
-  turtle_snow: '눈이 안 녹네. 나처럼 느긋한가 봐.', turtle_school: '지각이어도 끝까지 가면 출석이야.', turtle_wizard: '느려지는 마법을… 이미 걸었나?',
+  turtle_star: '등에 별을 지고 걷네. 하나도 안 무거워.', turtle_berry: '까마귀야, 이건 먹는 게 아니야.', turtle_firefly: '내가 느려서, 반딧불도 쉬기 좋대.', turtle_swim: '물놀이하기 좋은 밤이네.',
+  turtle_snow: '눈이 안 녹네. 나처럼 느긋한가 봐.', turtle_school: '지각이어도 끝까지 가면 출석이야.', turtle_wizard: '마법 학교 학생이 된 기분이야.',
   crow_snow: '하얗다고 얌전해진 건 아니거든!', crow_headphone: '이 노래! 가사가… 가사가… 라라라!', crow_post: '편지 왔습니다! 받는 분이… 누구더라?', crow_beret: '봉주르! 배고프다는 뜻이야. 아마도.', crow_cat: '야옹. …회의 때는 이렇게 말하는 거야.',
   crow_paint: '기댄 게 아니라 내가 작품이 된 거지!', crow_book: '여기까지 읽었어. 어… 처음부터였나?', crow_traveler: '떠도는 거 아니야. 기다리는 중인 거지.',
   bear_panda: '대, 대나무는 무슨 맛일까…?', bear_towel: '따끈따끈… 아직 안 졸려. 진짜야.', bear_honey: '아직 조금 남았나…? 킁킁.', bear_sheep: '매, 매애… 들켰나?', bear_band: '다, 다들 힘내! 내가 응원할게!', bear_yuzu: '떨어질까 봐 고개를 못 숙이겠어…', bear_sprout: '살살 걸을게. 새싹이 놀라면 안 되니까.',
   octopus_festival: '안녕, 간판아! 우리 똑같지?', octopus_lantern: '안녕! 어두워도 내가 먼저 보이지?', octopus_night: '안녕, 별들아. 오늘은 내 머리에서 쉬어.', octopus_whale: '안녕, 하고 길게 부르면 고래 말이 돼.', octopus_frog: '개굴. 낮은 음은 내 담당이야.',
   octopus_light: '안녕, 다리야! 나도 다리가 많아.', octopus_meteor: '소원은 삼 초 안에. 내가 세어 줄게!', octopus_keeper: '할아버지, 모자 잘 쓰고 있어요. 안녕!',
-  turtle_straw: '그늘을 쓰고 다니는 기분이야.', turtle_maple: '가을은 천천히 걸어도 따라와 주네.', turtle_flower: '꽃이 떨어질까 봐 더 천천히 걷는 중이야.', turtle_rail: '조금 늦어도, 기차는 옵니다.', turtle_lotus: '뒤에서 오리 소리가 들리는 것 같은데.',
+  turtle_straw: '그늘을 쓰고 다니는 기분이야.', turtle_maple: '가을은 천천히 걸어도 따라와 주네.', turtle_flower: '꽃이 안 떨어지게 잘 얹었어.', turtle_rail: '조금 늦어도, 기차는 옵니다.', turtle_lotus: '머리에 얹으니 연못에 온 것 같아.',
   crow_cap: '호외요! 어… 무슨 소식이었더라?', crow_wizard: '길 찾는 마법은… 다음 시간에 배운대.', crow_pirate: '저 달도 내 보물로 할까?', crow_shades: '하나도 안 보이지만 멋있지?', crow_azalea: '아니, 마음에 들어서 쓴 건 아니고.',
   bear_ski: '귀가 따뜻하니까 조금 용감해졌어.', bear_conductor: '표, 표 확인할게요… 미안해요…', bear_egg: '쉿, 달걀 떨어져…', bear_gat: '에헴… 아, 내 목소리에 놀랐어.', bear_muff: '응? 뭐라고? 안 들려서 안 무서워!',
   octopus_chef: '주문은 여덟 개까지 한 번에 받아요!', octopus_mask: '나 누군지 모르겠지? 안녕!', octopus_crystal: '안녕! …안녕! 봐, 울리지?', octopus_captain: '이 물길, 외워 뒀어.', octopus_tea: '알갱이는 모두 서른두 개야.',
@@ -4606,6 +4612,7 @@ const WEAR = {
 // 혼잣말: says 교체할 때 가끔, notice 구조물 근처에서 한 번 [말, 확률=1], smash 벽을 부쉈을 때 가끔
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const say = text => { P.say = { text, until: clock + 1.6 + text.length * .07 }; };
+const afraid = () => { const w = FORMS[P.kind].wary; return w.said = pick(w.near.filter(s => s !== w.said)); };   // 연달아 같은 핑계를 대지 않는다
 const react = (pose, sec) => { P.react = { pose, from: clock, until: clock + sec }; };   // 잠깐 짓는 몸짓
 // 혼잣말이 사실인지 실제 장치를 보고 고른다. notice의 값은 [말, 확률] 또는 장치를 받아 그것을 돌려주는 함수
 const wetAt = p => inWater(p.x, p.y);
@@ -4614,6 +4621,7 @@ const servesGate = (p, not) => W.pieces.some(q => /^(gate|lift|steam|wind|bridge
 const keyInWater = p => W.pieces.some(q => q.id === 'key' && (q.args[0] || 'key') === (p.args[0] || 'key') && wetAt(q));
 const noticeKey = p => p.id === 'wind' && wetAt(p) ? 'flow' : p.id;   // 물속의 바람은 물살
 function lookAround() {
+  if (P.wary) { const w = W.afraid ||= {}, c = W.L.chunks.findLastIndex(c => mid(P)[0] >= c.x * TS); if (!w[c]) { w[c] = true; return say(afraid()); } }   // 물가마다 한 번
   for (const p of W.pieces) {
     const said = FORMS[P.kind].notice?.[noticeKey(p)], line = typeof said === 'function' ? said(p) : said, seen = p.seen ||= {};
     if (!line || p.gone || seen[P.kind] || Math.hypot(p.x - P.x, p.y - P.y) > 6 * TS) continue;
@@ -4626,11 +4634,11 @@ function lookAround() {
 // 스킬 추가 = 항목 하나. before: 이동 전 보정(locked/speed/maxFall/pose/status), after: 이동 후, air: 공중 점프(처리하면 true)
 // 밸런스: 까마귀는 평지에서 8칸까지 난다(WING초 활공). 물 위에서는 헤엄치는 친구만 지나간다(물안개).
 const WING = .32;
-function overWater() {                                           // 발밑으로 처음 만나는 것이 물인가
-  const tx = Math.floor(mid(P)[0] / TS);
-  for (let ty = Math.floor((P.y + P.h - 2) / TS), n = 0; n < 14; ty++, n++) { if (wetTile(tx, ty)) return true; if (solidTile(tx, ty)) return false; }
+function overWater(tx = Math.floor(mid(P)[0] / TS), deep = 14) {   // 발밑으로 처음 만나는 것이 물인가
+  for (let ty = Math.floor((P.y + P.h - 2) / TS), n = 0; n < deep; ty++, n++) { if (wetTile(tx, ty)) return true; if (solidTile(tx, ty)) return false; }
   return false;
 }
+const nearWater = () => [0, -1, 1, -2, 2].some(d => overWater(Math.floor(mid(P)[0] / TS) + d, 4));   // 두 칸 안, 세 칸 아래까지
 const SKILLS = {
   shell: { before(i) { if (i.act && P.ground && !P.water) { P.locked = true; P.status = 'shield'; P.pose = 'shell'; } } },
   airjump: {
@@ -4680,13 +4688,13 @@ function stepPlayer() {
   const f = FORMS[P.kind];
   P.anim += STEP; P.morph = Math.max(0, P.morph - STEP);
   P.water = inWater(...mid(P));
-  if (P.water && !has('swim')) return slip('앗, 차가워! 물은 헤엄치는 친구에게 맡기자');
+  if (P.water && !has('swim')) return slip(f.wary?.slip || '앗, 차가워! 물은 헤엄치는 친구에게 맡기자');
   P.coyote = P.ground ? .09 : P.coyote - STEP;
   P.buf = i.jumpP ? .12 : P.buf - STEP;
   P.speed = f.speed * (P.pushing ? .55 : 1); P.maxFall = 900; P.locked = false; P.climb = 0; P.status = ''; P.pose = P.pushing ? 'push' : '';
   P.pushing = false;
   P.mist = !P.ground && !has('swim') && overWater();
-  if (P.mist) { P.speed *= .35; if (Math.random() < .25) W.particles.push({ x: P.x + Math.random() * P.w, y: P.y + P.h, vx: 0, vy: -20, life: .5, col: '#cfe9f2', size: 3 }); if (!W.misted) { W.misted = true; toast('물안개에 몸이 젖어 무거워졌다. 물은 헤엄치는 친구에게'); } }
+  if (P.mist) { P.speed *= .35; if (Math.random() < .25) W.particles.push({ x: P.x + Math.random() * P.w, y: P.y + P.h, vx: 0, vy: -20, life: .5, col: '#cfe9f2', size: 3 }); if (!W.misted) { W.misted = true; toast(f.wary?.mist || '물안개에 몸이 젖어 무거워졌다. 물은 헤엄치는 친구에게'); } }
   for (const s of f.skills) SKILLS[s].before?.(i);
   if (P.locked) { i.move = 0; P.buf = 0; }
   if (i.move) P.face = i.move;
@@ -4705,6 +4713,8 @@ function stepPlayer() {
   moveX(P, P.vx * STEP); moveY(P, P.vy * STEP);
   for (const s of f.skills) SKILLS[s].after?.(i);
   P.pose ||= !P.ground && !P.water && f.poses.air ? 'air' : i.move || P.water ? 'walk' : 'idle';
+  P.wary = !!f.wary && nearWater();
+  if (P.wary) P.pose = P.mist ? 'panic' : { idle: 'wary', walk: 'sneak' }[P.pose] || P.pose;
   if (P.react?.until > clock && /^(idle|walk|push)$/.test(P.pose)) P.pose = P.react.pose;
 
   const chunk = W.L.chunks.findLastIndex(c => mid(P)[0] >= c.x * TS);
@@ -5261,6 +5271,22 @@ const BODY = {
   },
   // 자신만만하지만 잘 잊는다: 내민 가슴, 뻗친 머리깃, 날개 밑에 숨긴 반짝이. 고개를 톡톡 꺾으며 두리번거린다
   crow(c, pose, t, s) {
+    if (pose === 'wary' || pose === 'sneak' || pose === 'panic') {   // 물이 무섭다: 깃을 부풀리고 뒤로 몸을 빼며 떤다. 물 위에서는 두 날개로 허둥댄다
+      const wild = pose === 'panic', q = Math.sin(t * 44) * .7, h = [-2.5 + q, 1, -.1], beat = Math.sin(t * 34) * .6;
+      line('#d98a2b', 2, -2, -4, -3 + s * 2, 0); line('#d98a2b', 2, 3, -4, 2 - s * 2, 0);
+      ctx.save(); ctx.translate(q - 1, 0);
+      if (wild) { ctx.save(); ctx.translate(4, -15); ctx.rotate(.7 - beat); disc(c.wing, 0, -8, 3.6, 11); ctx.restore(); }
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (.62 + i * .17), x = -1 + Math.cos(a) * 11, y = -11 + Math.sin(a) * 9; poly(c.body, x - 3, y + 2, x + Math.cos(a) * 5, y + Math.sin(a) * 5, x + 3, y - 2); }
+      poly(c.body, -8, -9, -17, -6, -15, -12, -7, -14); disc(c.body, -1, -11, 11.5, 8.5); disc(c.body, 4, -11, 7.5, 7);
+      turn(7, -17, h, () => {
+        for (const [x, y] of [[-1, -27], [3, -29.5], [8, -28]]) poly(c.body, x - 1, y + 7, x, y, x + 4, y + 6);
+        disc(c.body, 7, -18, 6); poly(c.beak, 11.5, -18.5, 17.5, -17, 11.5, -15.5); if (wild) poly(c.beak, 11.5, -15.5, 16.5, -12.5, 10.5, -13);
+        disc('#fff', 9, -19.5, 3.3); disc('#1a1a24', 9.9, -18.9, 1.2); line(c.wing, 1.3, 5.8, -23.4, 10.6, -24.6);
+      });
+      const u = t * .9 % 1; ctx.globalAlpha *= 1 - u; disc('#bfe3f2', 1, -28 + u * 9, 1.7, 2.5); ctx.globalAlpha /= Math.max(.001, 1 - u);
+      if (wild) { ctx.save(); ctx.translate(-4, -14); ctx.rotate(-.8 + beat); disc(c.wing, 0, -8, 4, 11); ctx.restore(); } else disc(c.wing, 2, -10, 7.5, 5, -.35);
+      ctx.restore(); return h;
+    }
     const k = t % 4, back = pose === 'idle' && k > 2.2 && k < 3.3, flash = pose === 'flash';
     const h = flash ? [0, -2.5, -.18] : pose === 'idle' ? (back ? [-3, 0, 0] : [0, 0, [0, .3, 0, -.28][Math.floor(k * 2) % 4]]) : pose === 'walk' ? [Math.abs(s) * 2.4, 0, 0] : [0, 0, 0];
     line('#d98a2b', 2, -2, -4, -2 + s * 3, 0); line('#d98a2b', 2, 3, -4, 3 - s * 3, 0);
@@ -5655,7 +5681,7 @@ const DECO = {
 };
 function drawChar(kind, skin, pose, t) {
   const f = FORMS[kind], k = SKINS[skin] || {};
-  const s = pose === 'walk' || pose === 'push' ? Math.sin(t * f.step) : 0;
+  const s = pose === 'walk' || pose === 'push' || pose === 'sneak' ? Math.sin(t * f.step) : 0;
   const [hx, hy, hr] = BODY[kind]({ ...f.pal, ...k.pal }, pose, t, s);
   if (k.back) DECO[k.back]();
   if (k.deco) {
@@ -5692,7 +5718,7 @@ function drawWorld() {
   else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h - Math.min(17, W.rest * 60 || 0), () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
   if ((W.id === 'title' || W.id === 'ending') && isWinter()) at(cx, cy, snowfall);
   layer(p => p.t.front); layer(p => p.id === 'lift' || p.id === 'pulley');   // 배가 물 위에 보이게
-  if (W.id !== 'ending' && mode !== 'title' && P?.dead > 0) at(mid(P)[0], mid(P)[1], () => { ctx.save(); ctx.rotate(Math.sin(clock * 5) * .15); ctx.translate(0, P.h / 2); ctx.scale(P.face, 1); drawChar(P.kind, skinOf(P.kind), P.kind === 'bear' ? 'startle' : 'idle', clock); ctx.restore(); ctx.translate(-32, -32); art('bubble'); });
+  if (W.id !== 'ending' && mode !== 'title' && P?.dead > 0) at(mid(P)[0], mid(P)[1], () => { ctx.save(); ctx.rotate(Math.sin(clock * 5) * .15); ctx.translate(0, P.h / 2); ctx.scale(P.face, 1); drawChar(P.kind, skinOf(P.kind), P.kind === 'bear' ? 'startle' : FORMS[P.kind].wary ? 'panic' : 'idle', clock); ctx.restore(); ctx.translate(-32, -32); art('bubble'); });
   const balloon = (wx, wy, words) => at(wx, wy, () => {
     ctx.font = (touch.on ? 18 : 14) + 'px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const [w, dx] = balloonAt(wx - cx, words);
