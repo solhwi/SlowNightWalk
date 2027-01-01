@@ -502,6 +502,7 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   check('휴대폰에서 깃발·상자·출구가 버튼에 가리지 않음 ' + bad, !bad.length); check('휴대폰 크기에서는 버튼이 그대로', touch.size() === 1);
   Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: 768, configurable: true }); check('태블릿에서는 버튼이 커짐 (P-04)', touch.size() > 1.2); 
   Object.defineProperty(window, 'innerWidth', { value: W0, configurable: true, writable: true }); Object.defineProperty(window, 'innerHeight', { value: H0, configurable: true, writable: true }); touch.on = false; loadWorld('h9'); makePlayer(); mode = 'play'; placeFeet(W.w * TS - 60, P.y + P.h); W.camX = null; step(); check('PC 화면은 길 끝에서 멈춤', W.camX <= Math.max(0, W.w * TS - VW) + 1 || W.w * TS <= VW); touch.on = was; }
+{ const m = WALK.map(w => moonAt(w[0])); check('달이 길마다 조금씩 지고 보름달 그대로 (K-02)', m.every((p, i) => !i || p[1] >= m[i - 1][1] && p[0] > m[i - 1][0]) && m.at(-1)[1] - m[0][1] > 100 && moonAt('ending')[1] < 300); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
