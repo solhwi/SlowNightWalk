@@ -477,6 +477,13 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
     placeFeet(...feet); enterStreet(h); leaveStreet(); for (let i = 0; i < 40; i++) { placeFeet(...feet); go1(i % 8 < 4); } if (W.parent) { again.push(h); continue; }
     placeFeet(...W.spawn); go1(0); placeFeet(...feet); go1(0); go1(1); if (!W.parent) shut.push(h); }
   check('골목에서 나와 Z를 거듭 눌러도 다시 들어가지지 않음 ' + again, !again.length); check('벗어났다 돌아오면 다시 들어갈 수 있음 ' + shut, !shut.length); }
+{ const stuck = [], seen = []; for (const s of Object.keys(LEVELS).filter(k => / = lift 0 -/.test(LEVELS[k]))) { const count = () => W.pieces.filter(p => p.id === 'lift' && p.args[0] === '0' && +p.args[1] < 0);   // U-06: 탈것 밑에 갇히지 않는다
+    while ($modal) ui.close(); save = newSave(); startStage(s); const n = count().length;
+    for (let k = 0; k < n; k++) { while ($modal) ui.close(); save = newSave(); startStage(s); mode = 'play'; const u = count()[k], [hx, hy] = u.home; if (!solidsIn({ x: hx + 40, y: hy + TS + 4, w: 10, h: 10 }, P).length || !solidsIn({ x: hx - 20, y: hy + 4, w: 10, h: 10 }, P).length || !solidsIn({ x: hx + u.w + 10, y: hy + 4, w: 10, h: 10 }, P).length) continue;
+      if (u.args[3] && u.args[3] !== '-') u.args[3] = '-'; for (let i = 0; i < 900 && u.at < 1; i++) advance(); placeFeet(hx + u.w / 2, hy + TS); let out = false; seen.push(s);
+      for (let i = 0; i < 1500 && !out; i++) { const dx = i > 700 ? (i % 400 < 200 ? 'right' : 'left') : ''; for (const d of ['left', 'right']) keys[d] = d === dx; const j = i > 700 && i % 40 < 20; pressed.jump = j && !keys.jump; keys.jump = j; advance(); out = P.y + P.h <= hy + 2; }
+      for (const d of ['left', 'right', 'jump']) keys[d] = pressed[d] = false; if (!out) stuck.push(s); } }
+  check('탈것 밑 구덩이에 서도 갇히지 않음 (' + seen.length + '곳) ' + stuck, seen.length && !stuck.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

@@ -4618,6 +4618,7 @@ const PIECES = {
       const riders = all.filter(b => Math.abs(b.y + b.h - p.y) < 3 && b.x < p.x + p.w && b.x + b.w > p.x && !(b === P && (P.dead > 0 || P.vy < 0)));
       p.x += mx; p.y += my;
       for (const b of riders) { b.x += mx; b.y = p.y - b.h - .01; }
+      if (my > 0 && P.dead <= 0 && !riders.includes(P) && overlap(P, p)) { p.x -= mx; p.y -= my; for (const b of riders) { b.x -= mx; b.y -= my; } p.time = t < rest + T ? 2 * rest + T + (rest + T - t) : rest + total - t; return; }   // 밑에 있으면 다시 올라가 비켜 준다
       if (all.some(b => !(b === P && P.dead > 0) && (riders.includes(b) ? solidsIn(b, b).length : overlap(b, p)))) { p.x -= mx; p.y -= my; for (const b of riders) { b.x -= mx; b.y -= my; } return; }   // 누가 끼면 기다려 준다
       p.time = t; p.at = u;
     },
