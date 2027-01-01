@@ -542,6 +542,12 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   ui.bag({ kind: 'bear', skin: 'bear_ski' }); const b = find(), before = isWinter(); b?.click(); const worn = ORDER.every(k => save.equip[k] === WINTER[k] && SKINS[WINTER[k]].form === k), gone = !find(); ui.close();
   save.items.pop(); save.equip = {}; ui.bag({ kind: 'bear', skin: 'bear_ski' }); const hidden = !find(); ui.close();
   save.items = Object.values(WINTER); save.equip = { ...WINTER }; loadWorld('title'); let err = ''; try { render(); } catch (e) { err = e.message; } save.forms.pop(); check('겨울 차림 네 벌을 한 번에 입고 메인 화면에 눈이 내림 ' + err, b && !before && worn && gone && hidden && !err && !isWinter()); }
+{ while ($modal) ui.close(); const bad = []; let n = 0;   // U-10: 반딧불을 따라가면 모든 등 퍼즐이 풀리고, 열 번 전에는 나오지 않는다
+  for (const id of [...STAGES, ...Object.keys(LEVELS).filter(k => /^h\d/.test(k))]) for (const k of parseLevel(id).cells.filter(c => c.id === 'all').map(c => c.chunk)) { loadWorld(id); const a = W.pieces.find(p => p.id === 'all' && p.chunk === k), fl = W.pieces.filter(p => p.id === 'flip' && p.chunk === k); if (!fl.length) continue; n++; makePlayer(); placeFeet(fl[0].x, fl[0].y + TS);
+    const hit = f => { for (const s of f.args) setSig(s, !sig(s)); W.flips = (W.flips || 0) + 1; firefly(); }, done = () => a.args.slice(1).every(s => sig(s)), lit = () => fl.filter(f => f.hint); let early = false; for (let i = 0; i < 9; i++) { hit(fl[0]); early ||= lit().length > 0; } if (done()) hit(fl[0]); else hit(fl[0]);
+    if (!a.args.slice(1).every(s => fl.some(f => f.args.includes(s.replace('!', ''))))) { while (W.flips < 14) hit(fl[0]); if (lit().length) bad.push(id + ' 못 푸는데 나옴'); continue; }
+    if (done()) hit(fl[1]); while (W.flips < 12) hit(fl[0]); let steps = 0; while (!done() && steps++ < 6 && lit().length === 1) hit(lit()[0]); if (early || !done() || lit().length) bad.push(`${id}/${k}${early ? ' 이름' : ''}`); }
+  check(`등 퍼즐 ${n}곳에서 반딧불을 따라가면 풀림 ` + bad, n >= 8 && !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

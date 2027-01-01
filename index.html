@@ -4648,6 +4648,18 @@ function openWayBack(chest) {
     const b = { x: x * TS, y: y * TS, w: TS, h: TS }; W.pieces.push({ t: PIECES.exit, id: 'exit', args: [], chunk: chest.chunk, ...b, cells: [b] }); burst(b.x + 16, b.y + 16, 16, '#d9c2ff', 80); return;
   }
 }
+// 등 퍼즐에서 오래 헤매면(열 번 넘게 뒤집으면) 반딧불 한 마리가 다음에 누를 스위치에 앉는다
+function firefly() {
+  for (const p of W.pieces) if (p.id === 'flip') p.hint = false;
+  for (const a of W.pieces) if (a.id === 'all') {
+    const need = a.args.slice(1), flips = W.pieces.filter(p => p.id === 'flip' && p.chunk === a.chunk), on = m => need.every(n => { const s = n.replace(/^!/, ''); return flips.reduce((v, f, i) => m >> i & 1 && f.args.includes(s) ? !v : v, sig(s)) !== (n[0] === '!'); });
+    if (!flips.length || on(0)) { if (flips.length && on(0)) a.from = W.flips; continue; }
+    if (flips.every(f => Math.abs(f.x - P.x) > VW)) continue;
+    if (W.flips - (a.from ??= 0) < 10) continue;
+    let best = 0, count = 99; for (let m = 1; m < 1 << flips.length; m++) { const c = m.toString(2).replace(/0/g, '').length; if (c < count && on(m)) { best = m; count = c; } }
+    const next = flips.find((f, i) => best >> i & 1); if (next) next.hint = true;
+  }
+}
 const near = (p, label) => { P.near = { p, label }; };   // label은 "Z 하는 일". 터치의 Z 버튼에도 하는 일이 나온다
 const drawGround = c => {
   const tx = Math.max(0, Math.min(W.w - 1, c.x / TS)), ty = c.y / TS, up = tileAt(tx, ty - 1);
@@ -4680,8 +4692,12 @@ const PIECES = {
   bridge: { tile: true, merge: true, solid: p => sig(p.args[0]), draw: p => art(isSolid(p) ? 'bridge' : 'bridge_ghost') },   // 신호
   // ── 불 뒤집기 · 바람 ──
   flip: {                                                       // 신호들 : Z 로 적힌 신호를 모두 뒤집는다
-    touch(p, i) { near(p, 'Z 누르기'); if (i.useP) { for (const s of p.args) setSig(s, !sig(s)); p.hit = clock; sfx('switch'); } },
-    draw: p => art(clock - (p.hit ?? -9) < .25 ? 'flip_on' : 'flip'),
+    touch(p, i) { near(p, 'Z 누르기'); if (i.useP) { for (const s of p.args) setSig(s, !sig(s)); p.hit = clock; sfx('switch'); W.flips = (W.flips || 0) + 1; firefly(); } },
+    draw(p) {
+      art(clock - (p.hit ?? -9) < .25 ? 'flip_on' : 'flip'); if (!p.hint) return;
+      const x = 16 + Math.sin(clock * .9) * 9, y = -12 + Math.sin(clock * 1.7) * 4, k = .7 + Math.sin(clock * 2.3) * .25;      // 다음에 누를 스위치에 앉은 반딧불
+      disc(`rgba(255,226,122,${k * .28})`, x, y, 17); disc(`rgba(255,226,122,${k * .5})`, x, y, 9); disc('#fff3c4', x, y, 3.6);
+    },
   },
   glim: {                                                       // 신호 : 켜져 있으면 빛나는 등. 가까운 스위치와 이어진 등은 테두리가 빛난다
     draw(p) { const q = P?.near?.p, s = p.args[0]; art(sig(s) ? 'glim_on' : 'glim'); if (q?.id === 'flip' && q.args.includes(s.replace('!', ''))) { ctx.strokeStyle = '#f2ecc8'; ctx.lineWidth = 2; ctx.globalAlpha = .6 + .4 * Math.sin(clock * 5); ctx.strokeRect(-1, -1, 34, 34); } },
