@@ -4249,15 +4249,20 @@ const store = {
   write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { toast('저장할 수 없는 환경입니다'); } },
 };
 let save = newSave(), options = { volume: 0.5, music: 0.5, ...store.read(OPT_KEY) };
+for (const k of ['volume', 'music']) if (!(options[k] >= 0 && options[k] <= 1)) options[k] = .5;
 const SPOT_KEY = 'raisingTurtle.spot';   // 걷던 길의 마지막 체크포인트. 이 브라우저에만 둔다
 const persist = () => { store.write(SAVE_KEY, save); cloud.later(); };
 const loadSave = () => cleanSave(store.read(SAVE_KEY));
 function cleanSave(s) {                                         // 깨졌거나 사라진 id는 걸러 낸다
   if (!s || s.v !== 1) return null;
-  const r = { ...newSave(), ...s };
+  const r = { ...newSave(), ...s }, list = v => Array.isArray(v) ? [...new Set(v)] : [];
+  for (const k of ['forms', 'items', 'seen']) r[k] = list(r[k]);     // 망가진 항목만 비우고 나머지 진행은 살린다
+  if (typeof r.stage !== 'number') r.done = list(r.done);
+  r.equip = r.equip && typeof r.equip === 'object' && !Array.isArray(r.equip) ? { ...r.equip } : {};
   r.forms = ORDER.filter(f => f === START_FORM || r.forms.includes(f));
   r.items = r.items.filter(i => SKINS[i]);
-  for (const f in r.equip) if (!r.items.includes(r.equip[f])) delete r.equip[f];
+  r.seen = r.seen.filter(i => SKINS[i]);
+  for (const f in r.equip) if (!r.items.includes(r.equip[f]) || SKINS[r.equip[f]].form !== f) delete r.equip[f];
   if (typeof r.stage === 'number') {                            // 샛길이 생기기 전의 저장
     const old = ['s1', 's2', 's3', 's4']; r.done = old.slice(0, r.finished ? 4 : r.unlocked || 0); r.stage = old[r.stage];
   }
