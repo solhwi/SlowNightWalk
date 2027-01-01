@@ -622,6 +622,13 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   loadWorld('g_moss'); makePlayer(); mode = 'play'; morph('crow'); P.morph = 0; placeFeet(4 * TS, W.L.floor * TS); for (let i = 0; i < 30; i++) step(); if (P.wary) bad.push('마른 땅에서도 떪'); mode = was; check('까마귀만 물가에서 떨며 핑계를 댐 (C-09) ' + n + ' ' + bad.slice(0, 6), n > 8 && !bad.length);
   const t = FORMS.turtle, all = [...t.says, ...t.calm, ...Object.keys(WEAR).filter(k => SKINS[k]?.form === 'turtle').map(k => WEAR[k])], talk = k => { const v = t.notice[k], p = W.pieces[0]; return (typeof v === 'function' ? v(p) : v)[0]; };
   check('거북이의 말이 사실과 어긋나지 않음 (C-10)', !all.some(s => /더 천천히|느려지는|쉬었다 갈까/.test(s)) && /웅크리면/.test(talk('acorns')) && /돌리면/.test(talk('mirror'))); }
+{ const bad = [], was = mode, wt = touch.on; while ($modal) ui.close();   // C-11
+  for (const k of ORDER) { const c = CHAT[k]; if (c.length !== 100) bad.push(k + ' ' + c.length); if (new Set(c).size !== c.length) bad.push(k + ' 겹침 ' + c.filter((x, i) => c.indexOf(x) !== i)); c.forEach(t => { if (!t.trim() || t !== t.trim() || t.length > 36) bad.push(t); }); }
+  save = newSave(); save.forms = [...ORDER]; startStage('g_lake'); mode = 'play'; for (const k of ORDER) { P.morph = 0; if (P.kind !== k) morph(k); heard[k] = null; const got = new Set(); for (let i = 0; i < 100; i++) { chat(); got.add(P.say.text); } if (got.size !== 100) bad.push(k + ' 되풀이 ' + got.size); }
+  save.forms = ['turtle', 'crow']; P.morph = 0; morph('crow'); heard.crow = null; for (let i = 0; i < 250; i++) { chat(); if (/곰돌이|문어/.test(P.say.text)) { bad.push('못 만난 친구: ' + P.say.text); break; } }
+  const tap = (el, dx, drag = 0) => { P.say = null; step(); const r = $root.getBoundingClientRect(), s = r.height / VH, [x, y] = mid(P), o = { pointerId: 5, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + (x - W.camX) * s + dx, clientY: r.top + (y - W.camY) * s }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: o.clientX + drag })); return !!P.say && CHAT[P.kind].includes(P.say.text); };
+  for (let i = 0; i < 90; i++) step(); if (!tap(cv, 0)) bad.push('눌러도 말 안 함'); if (tap(cv, 200)) bad.push('빈 곳을 눌러도 말함'); if (!tap($zone, 0)) bad.push('조이스틱 자리'); if (tap($zone, 0, 60)) bad.push('끌었는데 말함'); mode = 'pause'; if (tap(cv, 0)) bad.push('멈췄는데 말함');
+  fingers.clear(); touch.apply(); touch.on = wt; mode = was; check('친구를 누르면 400마디로 말을 건넴 (C-11) ' + bad.slice(0, 8).join(' / '), !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
