@@ -4244,6 +4244,7 @@ const store = {
   write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { toast('저장할 수 없는 환경입니다'); } },
 };
 let save = newSave(), options = { volume: 0.5, music: 0.5, ...store.read(OPT_KEY) };
+const SPOT_KEY = 'raisingTurtle.spot';   // 걷던 길의 마지막 체크포인트. 이 브라우저에만 둔다
 const persist = () => { store.write(SAVE_KEY, save); cloud.later(); };
 const loadSave = () => cleanSave(store.read(SAVE_KEY));
 function cleanSave(s) {                                         // 깨졌거나 사라진 id는 걸러 낸다
@@ -4610,7 +4611,7 @@ function stepPlayer() {
   if (P.react?.until > clock && /^(idle|walk|push)$/.test(P.pose)) P.pose = P.react.pose;
 
   const chunk = W.L.chunks.findLastIndex(c => mid(P)[0] >= c.x * TS);
-  if (P.ground && chunk > W.cpChunk && solidTile(Math.floor(mid(P)[0] / TS), Math.floor((P.y + P.h + 2) / TS))) { W.cpChunk = chunk; W.cp = [mid(P)[0], P.y + P.h]; }
+  if (P.ground && chunk > W.cpChunk && solidTile(Math.floor(mid(P)[0] / TS), Math.floor((P.y + P.h + 2) / TS))) { W.cpChunk = chunk; W.cp = [mid(P)[0], P.y + P.h]; if (!W.parent && STAGES.includes(W.id)) store.write(SPOT_KEY, { id: W.id, chunk, at: W.cp }); }
 
   P.near = P.memo = null;
   const world = W;
@@ -5701,9 +5702,21 @@ const ui = {
 // ═══ 10. 진행 ═══════════════════════════════════════════════════════════════
 function showTitle() { save = loadSave() || newSave(); P = null; loadWorld('title'); W.camX = W.camY = 0; mode = 'title'; ui.title(); }
 function toTitle() { go(showTitle); }
-function startGame(s) { save = s; P = null; persist(); startStage(save.stage); }
-function startStage(id) {
-  go(() => { save.stage = id; persist(); loadWorld(id); makePlayer(); mode = 'play'; ui.hud(); banner(`${id.startsWith('r_') ? '샛길 ·' : stepOf(id) + 1 + '.'} ${W.L.name}`); });
+function startGame(s) { const spot = store.read(SPOT_KEY); save = s; P = null; persist(); startStage(save.stage, spot); }
+// 중간부터 시작해도 풀리는가: 남은 구간이 쓰는 신호와 열쇠가 모두 남은 구간에서 나와야 한다
+const MAKES = { key: a => [a[0] || 'key'], lever: a => [a[0]], plate: a => [a[0]], hold: a => [a[0]], target: a => [a[0]], bell: a => [a[0]], all: a => [a[0]], flip: a => a };
+function canResume(c) {
+  const made = new Set(), early = new Set(); for (const p of W.pieces) for (const s of MAKES[p.id]?.(p.args) || []) (p.chunk >= c ? made : early).add(s);
+  return !W.pieces.some(p => p.chunk >= c && !/^(sign|memory|scene|friend|secret)$/.test(p.id) && (p.id === 'door' ? [p.args[0] || 'key'] : p.args).some(a => { const s = String(a).replace(/^!/, ''); return early.has(s) && !made.has(s); }));
+}
+function resumeAt(spot) {
+  const { chunk, at } = spot || {}; if (spot?.id !== W.id || !(chunk > 0) || !Array.isArray(at) || !at.every(Number.isFinite)) return false;
+  if (W.L.chunks.findLastIndex(c => at[0] >= c.x * TS) !== chunk || tileAt(Math.floor(at[0] / TS), Math.floor((at[1] + 2) / TS))?.id !== 'ground' || !canResume(chunk)) return false;
+  placeFeet(...at); if (solidsIn(P).length) { placeFeet(...W.spawn); return false; }
+  W.cpChunk = chunk; W.cp = at; return true;
+}
+function startStage(id, spot) {
+  go(() => { save.stage = id; persist(); loadWorld(id); makePlayer(); if (!resumeAt(spot)) store.write(SPOT_KEY, null); mode = 'play'; ui.hud(); banner(`${id.startsWith('r_') ? '샛길 ·' : stepOf(id) + 1 + '.'} ${W.L.name}`); });
 }
 function restart() { go(() => { const up = W.parent; loadWorld(W.id); W.parent = up; makePlayer(); mode = 'play'; ui.hud(); }); }
 function enterStreet(id) {

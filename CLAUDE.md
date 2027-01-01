@@ -39,9 +39,9 @@
 | 배경 | `THEMES` 한 항목(하늘, 흐르는 층, 떠다니는 것, 땅 tile·grass, music, 장치 모습 pad·spring·bell) → 레벨에 `theme <이름>` |
 | 배경 장면 / 이야기 | `ART`의 `sc_<이름>` → 레벨에 `H = scene <이름>` / `m = memory 글 | 둘째 줄` |
 
-- 고치면 `bash Tools/test-html.sh`(약 5초). 새 레벨은 `Tools/test-html.js`의 `PLAY`에 푸는 순서를 한 줄 적는다. 봇이 진짜 물리로 깨 본다.
+- 고치면 `bash Tools/test-html.sh`(약 10초). 새 레벨은 `Tools/test-html.js`의 `PLAY`에 푸는 순서를 한 줄 적는다. 봇이 진짜 물리로 깨 본다.
 - 친구별 높이·거리와 구멍·물의 너비 규칙은 `make-stage` 스킬의 밸런스 표. 검사가 같은 숫자를 확인한다.
-- 저장: localStorage `raisingTurtle.save` / `.options`. 항목을 바꾸면 `loadSave`에서 옛 저장을 걸러 준다.
+- 저장: localStorage `raisingTurtle.save` / `.spot`(마지막 체크포인트, 클라우드에 안 올림) / `.options`. 항목을 바꾸면 `loadSave`에서 옛 저장을 걸러 준다.
 - 조작: 상호작용 Z(`use`), 능력 X(`act`), 잠수 ↓(`down`). 터치는 `index.html`의 `touch`(`#touch`): 왼쪽 조이스틱, 오른쪽 Z·점프·X. 새 조작 키를 만들면 터치 버튼과 게임패드(`PAD`)에도 넣고 `docs/08`을 고친다.
 - "스테이지 테스트"라고 하면 `stage-test` 스킬을 따른다.
 - "플레이 리뷰"라고 하거나 의견 번호(`U-01` 등)로 개발을 시키면 `play-review` 스킬을 따른다.

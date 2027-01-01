@@ -521,6 +521,18 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
     while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); loadWorld(id); makePlayer(); mode = 'play'; const c = W.pieces.filter(p => p.id === 'crate')[k]; if (!c) break; for (let i = 0; i < 60; i++) advance(); const hx = c.x, holds = W.pieces.filter(p => p.id === 'hold' && p.chunk === c.chunk); if (!holds.length) continue;
     morph('bear'); placeFeet(c.x - 18, c.y + TS); let gone = 0, came = false; for (let i = 0; i < 1000 && !$modal; i++) { keys.right = i < 600; advance(); if (Math.abs(c.x - hx) > 60) gone = 1; else if (gone && Math.abs(c.x - hx) < 2) came = true; } keys.right = false; n++; if (!(came || Math.abs(c.x - hx) < 2 || holds.some(h => Math.abs(c.x - h.x) < 20 && Math.abs(c.y - h.y) < 40))) lost.push(id + '#' + k); }
   check('상자를 끝까지 밀어도 받침 위나 제자리에 있음 (' + n + '개) ' + lost, n > 10 && !lost.length); }
+{ while ($modal) ui.close(); const keep = localStorage.getItem(SPOT_KEY), bad = []; let yes = 0, no = [], runs = 0;   // P-05: 중간부터 이어 해도 끝까지 풀린다
+  for (const [id] of WALK) { save = newSave(); save.forms = [...ORDER]; startStage(id); const L = W.L; for (let c = 1; c < L.chunks.length; c++) {
+      let at = null; const x0 = L.chunks[c].x; for (let x = x0; x < x0 + 4 && !at; x++) for (let y = 3; y < W.h && !at; y++) if (tileAt(x, y)?.id === 'ground' && !solidTile(x, y - 1) && !solidTile(x, y - 2) && y >= L.floor) at = [(x + .5) * TS, y * TS];
+      if (!at) continue; while ($modal) ui.close(); startStage(id, { id, chunk: c, at }); if (W.cpChunk !== c) { no.push(stepOf(id) + 1 + '-' + c); continue; } yes++;
+      const lines = PLAY[id].toString().split('\n').filter(l => /^\s*\{ const n = \d/.test(l)); if (lines.length !== L.chunks.length - 2) continue; runs++;
+      const body = lines.filter(l => +/const n = (\d)/.exec(l)[1] >= c).join('\n') + '\nflag();';
+      for (let tryNo = 0; tryNo < 3; tryNo++) try { if (tryNo) { while ($modal) ui.close(); startStage(id, { id, chunk: c, at }); tick({}, 40 * tryNo); } eval(body); if (!$modal) bad.push(id + c); break; } catch (e) { for (const k in keys) keys[k] = false; while ($modal) ui.close(); if (!/^실수/.test(e.message) || tryNo === 2) { bad.push(id + c + ' ' + e.message.slice(0, 50)); break; } }   // 도토리에 맞은 것은 때를 바꿔 다시
+  } }
+  print(`이어 하기: 되는 구간 ${yes}, 처음부터 하는 구간 ${no.length} (${no}), 봇이 끝까지 걸은 것 ${runs}`); check('중간부터 이어 해도 깃발에 닿음 ' + bad, yes > 120 && runs > 60 && !bad.length);
+  while ($modal) ui.close(); save = newSave(); save.done = ['g_moss']; startStage('g_fern'); const c = W.L.chunks[3], at = [(c.x + 1.5) * TS, W.L.floor * TS]; placeFeet(...at); for (let i = 0; i < 20; i++) advance(); const s = JSON.parse(localStorage.getItem(SPOT_KEY)); save.stage = 'g_fern'; startGame(save); const here = W.cpChunk === 3 && Math.abs(mid(P)[0] - at[0]) < 40; startStage('g_fern'); const fresh = W.cpChunk < 1;
+  startStage('g_fern', { id: 'g_moss', chunk: 2, at }); const other = W.cpChunk < 1; startStage('g_fern', { id: 'g_fern', chunk: 2, at: ['x', null] }); const broken = W.cpChunk < 1;
+  check('이어하기는 마지막 체크포인트, 길 고르기는 처음부터, 깨진 기록은 무시', s.chunk === 3 && here && fresh && other && broken); check('자리는 클라우드에 올리지 않음', !/spot|chunk/.test(saveText(save))); keep === null ? localStorage.removeItem(SPOT_KEY) : localStorage.setItem(SPOT_KEY, keep); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
