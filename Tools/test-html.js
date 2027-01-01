@@ -484,6 +484,7 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
       for (let i = 0; i < 1500 && !out; i++) { const dx = i > 700 ? (i % 400 < 200 ? 'right' : 'left') : ''; for (const d of ['left', 'right']) keys[d] = d === dx; const j = i > 700 && i % 40 < 20; pressed.jump = j && !keys.jump; keys.jump = j; advance(); out = P.y + P.h <= hy + 2; }
       for (const d of ['left', 'right', 'jump']) keys[d] = pressed[d] = false; if (!out) stuck.push(s); } }
   check('탈것 밑 구덩이에 서도 갇히지 않음 (' + seen.length + '곳) ' + stuck, seen.length && !stuck.length); }
+check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 서면 \| 이어진 등이 빛난다/.test(LEVELS[WALK.map(w => w[0]).find(id => / = flip /.test(LEVELS[id]))]));
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
