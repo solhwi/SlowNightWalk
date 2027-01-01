@@ -32,7 +32,7 @@ function smash(x) { use('bear'); let n = 0; until('벽 부수기 ' + x, () => X(
 function climb(x) { use('octopus'); const d = dir(x), s = Math.sign(x - X()); until('벽 타기 ' + x, () => (x - X()) * s <= 0, d); until('착지', () => P.ground, {}); }
 const flag = () => until('깃발', () => $modal || W.id === 'ending', { right: true });
 const on = s => { if (!sig(s)) fail('신호 꺼짐 ' + s); };
-function street(item, play) { const from = W; tick({ use: true }); tick({}); if (W === from) fail('비밀 입구에 못 들어감'); play(); if (!save.items.includes(item)) fail('아이템 없음 ' + item); W.pieces.find(p => p.id === 'exit') || fail('출구 없음'); leaveStreet(); tick({}, 5); }
+function street(item, play) { const from = W; tick({ use: true }); tick({}); if (W === from) fail('비밀 입구에 못 들어감'); play(); if (!save.items.includes(item)) fail('아이템 없음 ' + item); const gift = W.pieces.find(p => p.id === 'item'), door = W.pieces.filter(p => p.id === 'exit').sort((a, b) => Math.abs(a.x - gift.x) - Math.abs(b.x - gift.x))[0]; if (!door || Math.abs(door.x - gift.x) > 3.1 * TS) fail('선물 옆에 돌아가는 문이 없음'); to(gift.x / TS + .5); to(door.x / TS + .5); tick({ use: true }); tick({}); if (W !== from) fail('골목에서 걸어 나오지 못함'); tick({}, 5); }
 
 const S = n => W.L.chunks[n].x;                                  // 청크 시작 칸
 const PLAY = {
@@ -533,6 +533,9 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   while ($modal) ui.close(); save = newSave(); save.done = ['g_moss']; startStage('g_fern'); const c = W.L.chunks[3], at = [(c.x + 1.5) * TS, W.L.floor * TS]; placeFeet(...at); for (let i = 0; i < 20; i++) advance(); const s = JSON.parse(localStorage.getItem(SPOT_KEY)); save.stage = 'g_fern'; startGame(save); const here = W.cpChunk === 3 && Math.abs(mid(P)[0] - at[0]) < 40; startStage('g_fern'); const fresh = W.cpChunk < 1;
   startStage('g_fern', { id: 'g_moss', chunk: 2, at }); const other = W.cpChunk < 1; startStage('g_fern', { id: 'g_fern', chunk: 2, at: ['x', null] }); const broken = W.cpChunk < 1;
   check('이어하기는 마지막 체크포인트, 길 고르기는 처음부터, 깨진 기록은 무시', s.chunk === 3 && here && fresh && other && broken); check('자리는 클라우드에 올리지 않음', !/spot|chunk/.test(saveText(save))); keep === null ? localStorage.removeItem(SPOT_KEY) : localStorage.setItem(SPOT_KEY, keep); }
+{ const top = []; for (const id of Object.keys(LEVELS)) for (const c of parseLevel(id).chunks) if (c.rows && [...c.rows[0]].some(ch => c.legend[ch]?.[0] === 'acorns' || c.legend[ch]?.id === 'acorns')) top.push(id); check('도토리 잎이 천장 위로 겹쳐 쌓이지 않음 ' + top, !top.length);   // U-08
+  while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; const none = []; for (const s of STAGES) for (const h of words(s, 'secret')) for (const own of [0, 1]) { while ($modal) ui.close(); save.items = own ? Object.keys(SKINS) : []; startStage(s); enterStreet(h); const g = W.pieces.find(p => p.id === 'item'); for (const p of W.pieces) { if (p.id === 'gate') p.shut = false, p.t = { ...p.t, update() {} }; if (p.id === 'door') p.gone = true; } placeFeet(g.x + 16, g.y + TS); advance(); if (!W.pieces.some(p => p.id === 'exit' && Math.abs(p.x - g.x) <= 3 * TS)) none.push(h + own); }
+  check('선물 옆에 늘 돌아가는 문이 열림 ' + none, !none.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
