@@ -116,25 +116,25 @@ const FORMS = {
     pal: { skin: '#86c06a', shell: '#4c9a4f', rim: '#b6a06a', scarf: '#d98a4a' }, step: 8, poses: { idle: 8, walk: 4, shell: 1, nod: 4 }, enter: 'nod', head: [14, -21],
     story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛이 끝까지 기다려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
     says: ['서두르지 말자.', '음… 천천히 생각해 볼게.', '가기로 했으니까, 가야지.', '달이 참 밝네.', '늦어도 괜찮아. 길은 안 도망가.', '잠깐 쉬었다 갈까?', '한 걸음, 또 한 걸음.', '등껍질에 이슬이 앉았네.'],
-    notice: { pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['빛도 거울 앞에서는 잠깐 쉬어 가네.'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 와. 늘 그랬어.'], wind: ['서두르는 바람이네. 나는 천천히 갈게.'], flow: ['물살도 제 갈 길이 있구나. 나는 내 걸음으로 갈게.'], ice: ['웅크리고 있으면 미끄러져 갈 수 있겠어.'], acorns: ['기다리면 지나갈 틈이 보여.'], door: ['남의 문이니까, 열쇠로 열자.'] } },
+    notice: { tide: ['물은 나갔다가도 꼭 돌아와.'], pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['빛도 거울 앞에서는 잠깐 쉬어 가네.'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 와. 늘 그랬어.'], wind: ['서두르는 바람이네. 나는 천천히 갈게.'], flow: ['물살도 제 갈 길이 있구나. 나는 내 걸음으로 갈게.'], ice: ['웅크리고 있으면 미끄러져 갈 수 있겠어.'], acorns: ['기다리면 지나갈 틈이 보여.'], door: ['남의 문이니까, 열쇠로 열자.'] } },
   crow: { name: '까마귀', desc: '이중 점프 · 활공', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
     pal: { body: '#2a2c3c', wing: '#4a4e6b', beak: '#f0a030', gem: '#ffd84a' }, step: 18, poses: { idle: 8, walk: 4, air: 4, glide: 1, flash: 2 }, head: [7, -22.5],
     join: ['까악! 등대? 거기 내가 아주 잘 알지! …어느 쪽이더라?', '아무튼 이 몸만 믿어! 점프를 두 번, 그다음엔 꾹 누르고 있으면 구멍쯤은 훌쩍이야.'],
     story: ['반짝이는 것을 모은다. 왜 모으냐고 물으면 까먹었다며 딴 얘기를 한다.', '사실은 떠난 무리가 돌아올 길을 표시하는 것. 다른 건 다 잊어도 그것만은 잊지 않았다.'],
     says: ['역시 이 몸이 나설 차례군!', '어… 우리 어디 가던 길이더라?', '아까 뭐라고 하려 했는데. 까먹었다!', '저 별, 내가 찜했어!', '별로 안 걱정했거든? 진짜로.', '나만 믿어! …아마도!', '이 냄새… 어디서 맡았더라?', '조용하네. 내가 좀 떠들어 줄까?'],
-    notice: { pulley: ['깃털은 원래 가벼운 법이지! 이건 내 일이 아니야.'], mirror: ['저 멋진 까마귀는 누구… 아, 거울이구나!'], secret: ['잠깐! 기억났어. 이 근처에 샛길이 있었어!', .6], flip: ['이 스위치, 내가 아까 눌렀나? 안 눌렀나?'], wind: ['이 몸의 날개로도… 저건 좀 세다.'], flow: ['헤엄은 너희한테 양보할게. 무서운 건 아니고!'], warp: ['이 그림 본 적 있어! …아닌가? 처음인가?'], beat: ['이 노래 알아! …다음 가사가 뭐더라.'], plate: ['저거 밟으면 뭐였더라… 아무튼 밟자!'] } },
+    notice: { tide: p => sig(p.args[0]) ? ['이 물, 집에 갈 생각이 없나 봐?'] : ['물이 어디 갔지? 내가 마신 건 아니야!'], pulley: ['깃털은 원래 가벼운 법이지! 이건 내 일이 아니야.'], mirror: ['저 멋진 까마귀는 누구… 아, 거울이구나!'], secret: ['잠깐! 기억났어. 이 근처에 샛길이 있었어!', .6], flip: ['이 스위치, 내가 아까 눌렀나? 안 눌렀나?'], wind: ['이 몸의 날개로도… 저건 좀 세다.'], flow: ['헤엄은 너희한테 양보할게. 무서운 건 아니고!'], warp: ['이 그림 본 적 있어! …아닌가? 처음인가?'], beat: ['이 노래 알아! …다음 가사가 뭐더라.'], plate: ['저거 밟으면 뭐였더라… 아무튼 밟자!'] } },
   bear: { name: '곰돌이', desc: '상자 밀기 · X 부수기', w: 30, h: 42, speed: 150, jump: 560, traits: ['heavy'], skills: ['smash'],
     pal: { body: '#8b5e3c', limb: '#6f4829', belly: '#b98a62', ear: '#8b5e3c', snout: '#d2a679' }, step: 12, poses: { idle: 8, walk: 4, push: 4, smash: 3, startle: 1 }, head: [3, -42.5],
     join: ['리프트 소리에 겨울잠에서 혼자 깼어. 밤이 이렇게 길고 깜깜한 줄 몰랐어…', '같이 가도 돼? 금 간 벽은 내가 X로 쾅 열어 줄게. …소리가 커서 나도 좀 놀라지만.'],
     story: ['겨울잠에서 혼자 깨어 버렸다. 깜깜한 밤이 조금 무섭다.', '밤하늘에도 곰이 있다는 걸 알고부터는, 친구와 함께라면 밤도 좋다.'],
     says: ['나, 나 여기 있어!', '손 잡고 가면 안 될까…?', '살살 할게. 살살…', '어두운 건 아직 조금 무서워…', '같이 있으니까 괜찮아.', '발소리가 너무 컸나?', '꿀 냄새… 아닌가?', '조, 조심조심…'], smash: ['으악! …어, 내가 한 거야?', '깜짝이야! 나 이렇게 셌나?', '미, 미안! 벽아, 괜찮아?'],
-    notice: { pulley: ['내, 내가 올라가면 내려가는 거 아니야?'], mirror: ['거, 거울 속에 누가 있어! …나였구나.'], wind: ['어? 나는 안 밀려. 내, 내가 무거워서 그런가?'], flow: ['무, 물이 막 움직여… 누가 먼저 가 볼래?'], steam: ['나, 나는 무거워서 안 떠오를 거야…'], crumble: ['이거 밟아도 안 부서져? 진짜?'], cracked: ['이 벽… 내가 살살 밀어 볼까? (X)'], acorns: ['위, 위에서 뭐가 떨어져!'] } },
+    notice: { tide: p => sig(p.args[0]) ? ['물이 가득해… 빠지는 때도 있을까?'] : ['바, 바닥이 보여! 이제 나도 걸을 수 있어!'], pulley: ['내, 내가 올라가면 내려가는 거 아니야?'], mirror: ['거, 거울 속에 누가 있어! …나였구나.'], wind: ['어? 나는 안 밀려. 내, 내가 무거워서 그런가?'], flow: ['무, 물이 막 움직여… 누가 먼저 가 볼래?'], steam: ['나, 나는 무거워서 안 떠오를 거야…'], crumble: ['이거 밟아도 안 부서져? 진짜?'], cracked: ['이 벽… 내가 살살 밀어 볼까? (X)'], acorns: ['위, 위에서 뭐가 떨어져!'] } },
   octopus: { name: '문어', desc: '벽 타기 · 헤엄 · X 먹물', w: 26, h: 26, speed: 130, jump: 430, traits: ['swim'], skills: ['climb', 'ink'],
     pal: { body: '#d9667b', dark: '#b04a62', sucker: '#f3b6bf' }, step: 10, poses: { idle: 8, walk: 4, climb: 4, ink: 1, greet: 4 }, enter: 'greet', head: [-1, -28],
     join: ['안녕! 저 위 간판 문어한테 백 번쯤 인사했는데 대답이 없더라. 넌 해 주는구나!', '등대라면 내가 길을 다 외우고 있어. 벽 쪽으로 계속 걸으면 기어오를 수 있어. 먼 과녁은 각도를 재서 X로 먹물을 쏘면 되고. 간단하지?'],
     story: ['등대 아래 바위틈에 살았다. 누군가에게 인사하는 걸 아주 좋아한다.', '등대 켜는 법은 어깨너머로 한 번 보고 외웠다. 그래도 제일 또렷한 기억은 밤마다 나누던 인사다.'],
     says: ['안녕! 또 만났네!', '안녕, 나무야. 안녕, 돌아.', '흠, 이 길은 계산해 둔 대로야.', '안녕, 달님!', '팔이 여덟이라 인사도 여덟 번!', '이 길의 답은… 이미 알지만 비밀!', '안녕, 바람아. 어디 가니?', '생각할 땐 먹물 한 방울이면 돼.'],
-    notice: { pulley: ['한쪽이 내려가면 한쪽이 올라가. 무게를 견줘 보자.'], mirror: ['빛은 거울이 기운 쪽으로 꺾여. 차례로 따라가 보자.'], flow: ['물살아, 안녕! 흐르는 쪽을 먼저 보고 타면 쉬워.'], flip: ['스위치마다 이어진 등이 달라. 겹치는 등을 먼저 보자.'], bell: ['크기 순서가 힌트야. 눈으로 먼저 재 보자.'], lever: p => servesGate(p, '!') ? ['하나가 열리면 하나가 닫히는 구조네.'] : ['당기면 뭔가 달라져. 뭐가 바뀌는지 잘 봐 두자.'], target: p => servesGate(p, '') ? ['과녁이랑 문이 이어져 있네. 먹물로 맞히면 열려. (X)'] : ['과녁이네. 먹물로 맞히고 뭐가 바뀌는지 보자. (X)'], hold: ['누르는 동안만 열리는 구조야. 상자를 올려 두자.'], door: p => keyInWater(p) ? ['열쇠 구멍이 있네. 물속부터 찾아보자.'] : ['열쇠 구멍이 있네. 이번 열쇠는 물 밖에 있겠어.'] } },
+    notice: { tide: ['밀물과 썰물이야. 둘 다 쓸모가 있을 거야.'], pulley: ['한쪽이 내려가면 한쪽이 올라가. 무게를 견줘 보자.'], mirror: ['빛은 거울이 기운 쪽으로 꺾여. 차례로 따라가 보자.'], flow: ['물살아, 안녕! 흐르는 쪽을 먼저 보고 타면 쉬워.'], flip: ['스위치마다 이어진 등이 달라. 겹치는 등을 먼저 보자.'], bell: ['크기 순서가 힌트야. 눈으로 먼저 재 보자.'], lever: p => W.pieces.some(q => q.id === 'tide' && q.args[0] === '!' + p.args[0]) ? ['당기면 물때가 바뀌는 손잡이야. 바닥과 물 위를 번갈아 보자.'] : servesGate(p, '!') ? ['하나가 열리면 하나가 닫히는 구조네.'] : ['당기면 뭔가 달라져. 뭐가 바뀌는지 잘 봐 두자.'], target: p => servesGate(p, '') ? ['과녁이랑 문이 이어져 있네. 먹물로 맞히면 열려. (X)'] : ['과녁이네. 먹물로 맞히고 뭐가 바뀌는지 보자. (X)'], hold: ['누르는 동안만 열리는 구조야. 상자를 올려 두자.'], door: p => keyInWater(p) ? ['열쇠 구멍이 있네. 물속부터 찾아보자.'] : ['열쇠 구멍이 있네. 이번 열쇠는 물 밖에 있겠어.'] } },
 };
 const ORDER = Object.keys(FORMS), START_FORM = 'turtle';
 
@@ -2421,16 +2421,24 @@ s = sign 작은 것부터 큰 것까지 넷 | 바다에 떨어진 음도 있다
 T = lift 8 0 4 - boat
 U = lift 7 0 3 - boat
 s = sign 밤배는 정해진 길로만 다닌다 | 기다리면 꼭 온다
---- 부두 판자
-...............
-...............
-...............
-.s.............
-###CCCCCCCCC###<
-###^^^^^^^^^###
-###############
-C = crumble
-s = sign 오래된 판자는 | 발소리를 좋아한다
+--- 썰물 길
+...........######........
+...........######........
+...........######........
+...........######........
+...........######........
+.s..t......######........
+######TTTTT######TTTT####<
+######TTTTT######TTTT####
+######TTTTT######TTTT####
+######TTTTTTTYYTTTTTT####
+######TTTTTTTYYTTTTuT####
+#########################
+T = tide !ebb
+t = lever ebb
+u T = lever ebb
+Y T = cracked
+s = sign 나갈 때는 바닥이 길이고 | 들어올 때는 물이 계단이다
 --- 깃발
 ..............
 ..............
@@ -3569,6 +3577,22 @@ V = lever v
 W ~ = lever v
 A = gate v
 C = gate !v
+--- 물이 빠지는 시간
+....................##
+....................##
+....................##
+....................BB
+.s..t...............BB
+######TTTTTTTTTT######<
+######TTTTTTTTTT######
+######TTcTTTThTT######
+######################
+T = tide !ebb
+t = lever ebb
+c T = crate
+h T = hold g1
+B = gate g1
+s = sign 바다는 나갔다가 돌아온다 | 손잡이로 물때를 고르자
 --- 깃발
 ..............
 ..............
@@ -4267,7 +4291,7 @@ function parseLevel(id) {
       if (ch === '.') continue;
       if (BASIC[ch]) { add(BASIC[ch], []); continue; }
       const g = c.legend[ch] || bad(`'${ch}' 뜻이 정해지지 않음`);
-      if (g.under) add(BASIC[g.under], []);
+      if (g.under) { const u = c.legend[g.under]?.words; u ? add(u[0], u.slice(1)) : add(BASIC[g.under], []); }
       add(g.words[0], g.words.slice(1));
     }
     ox += c.w;
@@ -4453,10 +4477,10 @@ function loadWorld(id) {
   W = { L, id, w: L.w, h: L.h, tiles: new Map(), pieces: [], ents: [], particles: [], signals: {}, keys: 0, spawn: [3 * TS, L.floor * TS], cp: null, cpChunk: -1, camX: null, camY: 0, parent: null, t: 0 };
   const groups = new Map(), at = (x, y) => x + y * W.w;
   const key = c => c.id + ' ' + c.args.join(' ');
-  const byPos = new Map(L.cells.filter(c => PIECES[c.id].merge).map(c => [at(c.x, c.y), c]));
+  const byPos = new Map(L.cells.filter(c => PIECES[c.id].merge).map(c => [at(c.x, c.y) + c.id, c]));   // 밀물 밑의 금 간 벽처럼 한 칸에 둘이 겹칠 수 있다
   for (const c of L.cells) {
     const t = PIECES[c.id], k = at(c.x, c.y);
-    if (t.merge && groups.has(k)) continue;
+    if (t.merge && groups.has(k + c.id)) continue;
     const p = { t, id: c.id, args: c.args, chunk: c.chunk, x: c.x * TS, y: c.y * TS, w: TS, h: TS, cells: [] };
     const stack = [c];
     while (stack.length) {                                      // 붙어 있는 같은 구조물은 한 덩어리
@@ -4464,10 +4488,10 @@ function loadWorld(id) {
       p.cells.push({ x: q.x * TS, y: q.y * TS, w: TS, h: TS });
       if (t.tile) W.tiles.set(at(q.x, q.y), p);
       if (!t.merge) break;
-      groups.set(at(q.x, q.y), p);
+      groups.set(at(q.x, q.y) + q.id, p);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = q.x + dx, n = nx >= 0 && nx < W.w && byPos.get(at(nx, q.y + dy));
-        if (n && key(n) === key(q) && !groups.has(at(n.x, n.y))) { groups.set(at(n.x, n.y), p); stack.push(n); }
+        const nx = q.x + dx, n = nx >= 0 && nx < W.w && byPos.get(at(nx, q.y + dy) + q.id);
+        if (n && key(n) === key(q) && !groups.has(at(n.x, n.y) + n.id)) { groups.set(at(n.x, n.y) + n.id, p); stack.push(n); }
       }
     }
     if (t.init && t.init(p) === false) continue;
@@ -4478,7 +4502,8 @@ function loadWorld(id) {
 const tileAt = (tx, ty) => tx < 0 || tx >= W.w ? undefined : W.tiles.get(tx + ty * W.w);
 const isSolid = p => p && !p.gone && (typeof p.t.solid === 'function' ? p.t.solid(p) : p.t.solid);
 const solidTile = (tx, ty) => tx < 0 || tx >= W.w || ty >= W.h || isSolid(tileAt(tx, ty));
-const inWater = (x, y) => tileAt(Math.floor(x / TS), Math.floor(y / TS))?.id === 'water';
+const wetTile = (tx, ty, y = ty * TS + TS - 1) => { const sea = W.sea?.get(tx + ty * W.w); return tileAt(tx, ty)?.id === 'water' || !!sea && y >= sea.level && !solidTile(tx, ty); };   // 늘 있는 물과, 지금 차 있는 밀물
+const inWater = (x, y) => wetTile(Math.floor(x / TS), Math.floor(y / TS), y);
 const bodies = () => W.bodies ||= W.pieces.filter(p => p.t.body);
 const crates = () => W.pieces.filter(p => p.id === 'crate');
 
@@ -4604,7 +4629,7 @@ function lookAround() {
 const WING = .32;
 function overWater() {                                           // 발밑으로 처음 만나는 것이 물인가
   const tx = Math.floor(mid(P)[0] / TS);
-  for (let ty = Math.floor((P.y + P.h - 2) / TS), n = 0; n < 14; ty++, n++) { const t = tileAt(tx, ty); if (t?.id === 'water') return true; if (solidTile(tx, ty)) return false; }
+  for (let ty = Math.floor((P.y + P.h - 2) / TS), n = 0; n < 14; ty++, n++) { if (wetTile(tx, ty)) return true; if (solidTile(tx, ty)) return false; }
   return false;
 }
 const SKILLS = {
@@ -4950,6 +4975,17 @@ const PIECES = {
       if (lone) { const y = top + 30 + p.at * p.d * TS * .6; line(rope, 2.5, c, top, c + 26, top, c + 26, y); round('#8a6a3c', c + 14, y, 24, 20, 4); round('#a98450', c + 17, y + 4, 18, 4, 2); round('#a98450', c + 17, y + 11, 18, 4, 2); }   // 짝이 없으면 장작 묶음이 오르내린다
       disc('#54606a', c, top, 9); disc('#8c98a4', c, top, 4);
       round('#8a6a3c', 0, 0, p.w, 12, 4); box('#a98450', 4, 3, p.w - 8, 3);
+    },
+  },
+  tide: {                                                       // 신호 : 켜져 있는 동안 밀물이 차고 꺼지면 빠진다(보통 !ebb로 써서 처음에 차 있다). 다른 구조물 밑에 깔 수 있다 (S-09)
+    merge: true, front: true,
+    init(p) { W.sea ||= new Map(); for (const c of p.cells) W.sea.set(c.x / TS + c.y / TS * W.w, p); p.top = Math.min(...p.cells.map(c => c.y)); p.low = Math.max(...p.cells.map(c => c.y)) + TS; p.level = sig(p.args[0]) ? p.top : p.low; },
+    update(p) { const to = sig(p.args[0]) ? p.top : p.low; p.level += Math.sign(to - p.level) * Math.min(Math.abs(to - p.level), 52 * STEP); },
+    draw(p, c) {
+      if (solidTile(c.x / TS, c.y / TS)) return;
+      if (c.y === p.top && p.level > p.top + 6) { ctx.globalAlpha = .35; box('#bfe3f2', 4, 2, 10, 2); box('#bfe3f2', 20, 2, 8, 2); ctx.globalAlpha = 1; }   // 물이 찼던 자리
+      const y = p.level - c.y; if (y >= TS) return; if (y < 0) return art('water');
+      ctx.beginPath(); ctx.rect(0, -8, TS, TS + 8); ctx.clip(); ctx.translate(0, y); art('water_top');
     },
   },
   plate: {                                                      // 신호 : 한 번 밟으면 계속 켜짐
