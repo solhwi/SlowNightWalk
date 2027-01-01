@@ -69,13 +69,13 @@
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .ask{width:400px} .ask p{line-height:1.65;font-size:15px;margin:0;white-space:pre-line;word-break:keep-all}
   .talk{align-items:flex-end;padding-bottom:22px} .talk .panel{width:760px;display:flex;gap:20px;align-items:center;min-height:130px}
-  .talk canvas{width:110px;height:110px;flex:none} .talk p{margin:6px 0 0;font-size:17px;line-height:1.6} .talk small{color:var(--dim)}
+  .talk canvas{width:110px;height:110px;flex:none} .talk p{margin:6px 0 0;font-size:17px;line-height:1.6} .talk p,.detail p{text-wrap:pretty} .talk small{color:var(--dim)}
   .caption{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:780px;padding:11px 26px;border-radius:14px;background:rgba(16,28,34,.9);border:1px solid rgba(255,217,138,.45);font-size:16px;line-height:1.65;text-align:center;white-space:pre-line;opacity:0;transition:opacity .4s;pointer-events:none!important}
   .caption.on{opacity:1} .talk.top{align-items:flex-start;padding:20px 0 0;background:none}
   .shade{z-index:2} .toast,.fade{z-index:3}
   .fade{background:#0b1519;opacity:0;transition:opacity .22s;pointer-events:none!important} .fade.on{opacity:1}
   /* 터치 조작: 화면 전체(#root 바깥 여백 포함)에 놓는다 */
-  html{-webkit-text-size-adjust:100%} body{-webkit-user-select:none;overscroll-behavior:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} canvas#game{touch-action:none} button{touch-action:manipulation}
+  html{-webkit-text-size-adjust:100%} body{-webkit-user-select:none;word-break:keep-all;overflow-wrap:break-word;overscroll-behavior:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent} canvas#game{touch-action:none} button{touch-action:manipulation}
   #touch{position:fixed;inset:0;pointer-events:none} #touch[hidden],#turn[hidden]{display:none}
   #touch>*{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(30,22,14,.36);border:1.5px solid rgba(201,164,106,.6);color:var(--moon);font-family:Jua,"Malgun Gothic",sans-serif;display:grid;place-items:center;place-content:center;font-size:13px;line-height:1.15}
   #touch b{font-size:calc(25px*var(--k,1));font-weight:400} #touch .use b{font-size:calc(34px*var(--k,1))} #touch .on{background:rgba(124,201,104,.5)!important}
@@ -5582,10 +5582,19 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const btn = (label, onclick, props = {}) => el('button', { textContent: label, onclick: () => { sfx('ui'); onclick(); }, ...props });
+const fits = new Map();
+function fitOf(kind, skin) {                                    // 모자와 장식까지 64칸 안에 들어오는 크기와 자리. 스킨마다 한 번만 잰다
+  const key = kind + (skin || ''); if (fits.has(key)) return fits.get(key);
+  const N = 128, c = el('canvas', { width: N, height: N }), back = ctx, z = kind === 'bear' ? 1 : 1.5;
+  ctx = c.getContext('2d', { willReadFrequently: true }); ctx.translate(64, 96); ctx.scale(z, z); drawChar(kind, skin, '', 0);
+  const d = ctx.getImageData(0, 0, N, N).data; ctx = back;
+  let l = N, r = 0, t = N, b = 0; for (let i = 3, n = 0; i < d.length; i += 4, n++) if (d[i] > 60) { const x = n % N, y = n / N | 0; l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
+  const k = Math.min(1, 60 / (r - l), 60 / (b - t)), x0 = (l - 64) * k, x1 = (r - 64) * k, y0 = (t - 96) * k, y1 = (b - 96) * k;
+  const fit = [Math.min(62 - x1, Math.max(2 - x0, 31)), Math.min(62 - y1, Math.max(2 - y0, 58)), z * k]; fits.set(key, fit); return fit;
+}
 function portrait(kind, skin, locked) {                         // 64x64 캐릭터 그림
   const c = el('canvas', { width: 192, height: 192 }), back = ctx;
-  ctx = c.getContext('2d'); ctx.scale(3, 3); ctx.translate(31, 58);
-  const z = kind === "bear" ? 1 : 1.5; ctx.scale(z, z);
+  ctx = c.getContext('2d'); ctx.scale(3, 3); const [x, y, z] = fitOf(kind, skin); ctx.translate(x, y); ctx.scale(z, z);
   drawChar(kind, skin, '', 0);
   if (locked) { ctx.globalCompositeOperation = 'source-in'; ctx.setTransform(1, 0, 0, 1, 0, 0); box('#5b4629', 0, 0, 192, 192); }
   ctx = back;
