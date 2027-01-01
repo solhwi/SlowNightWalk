@@ -5704,7 +5704,7 @@ const ui = {
     if (mode !== 'title') mode = 'pause';
     const e = el('div', { className: 'layer shade ' + cls }, content);
     $modal = { e, onclose, back }; $ui.insertBefore(e, $toast);
-    e.querySelector('[data-focus]')?.focus() ?? e.querySelector('button')?.focus();
+    (e.querySelector('.stage.here:not(:disabled)') || e.querySelector('button'))?.focus();
   },
   close() {
     if (!$modal) return;
@@ -5902,6 +5902,7 @@ function quit() {
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'down', KeyS: 'down', KeyX: 'act', KeyK: 'act', KeyZ: 'use', KeyJ: 'use' };
 addEventListener('keydown', e => {
   if ($modal || mode === 'title') {
+    if (e.code === 'Enter' && e.repeat) return e.preventDefault();   // 길게 누른 Enter가 새로 열린 창의 단추까지 누르지 않게
     if (e.code === 'Escape' && $modal && !$modal.e.querySelector('.ask')) return ui.close();
     if (e.code === 'KeyI' && $modal?.e.querySelector('.bag')) return ui.close();
     if (/^Key[XZ]$/.test(e.code) && $modal?.e.matches('.talk') && !e.repeat) return $modal.e.querySelector('button').click();
@@ -5909,10 +5910,13 @@ addEventListener('keydown', e => {
     if (!d || document.activeElement?.type === 'range' && /Left|Right/.test(e.code)) return;
     const pages = $modal?.e.querySelector('.pages'); if (pages && /Up|Down/.test(e.code)) { pages.scrollBy({ top: d * 120 }); e.preventDefault(); return; }   // 수첩은 위아래로 넘긴다
     const list = [...($modal?.e || $title).querySelectorAll('button:not(:disabled),input,a[href]')], i = list.indexOf(document.activeElement);
-    if (document.activeElement?.matches('.cell') && /Up|Down/.test(e.code)) {   // 가방: 바로 위아래 줄에서 가장 가까운 칸
+    const grid = document.activeElement?.matches('.cell') ? '.cell' : document.activeElement?.matches('.stage') ? '.stage' : '';
+    if (grid && /Up|Down/.test(e.code)) {                      // 가방과 길 고르기: 바로 위아래 줄에서 가장 가까운 칸
       const at = b => b.getBoundingClientRect(), me = at(list[i]), far = b => { const r = at(b); return (r.top - me.top) * d * 10 + Math.abs(r.left - me.left); };
-      list.filter(b => b.matches('.cell') && (at(b).top - me.top) * d > 4).sort((a, b) => far(a) - far(b))[0]?.focus(); e.preventDefault(); return;
+      const to = list.filter(b => b.matches(grid) && (at(b).top - me.top) * d > 4).sort((a, b) => far(a) - far(b))[0];
+      (to || d < 0 && grid === '.stage' && $modal.e.querySelector('.tabs .on'))?.focus(); e.preventDefault(); return;
     }
+    if (e.code === 'ArrowDown' && document.activeElement?.matches('.tabs button')) { ($modal.e.querySelector('.stage.here:not(:disabled)') || $modal.e.querySelector('.stage:not(:disabled)'))?.focus(); e.preventDefault(); return; }
     list[Math.max(0, Math.min(list.length - 1, i + d))]?.focus(); e.preventDefault(); return;
   }
   if (mode !== 'play') return;
