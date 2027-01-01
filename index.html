@@ -4673,6 +4673,20 @@ const drawGround = c => {
   const dn = tileAt(tx, ty + 1);
   if (ty < W.h - 1 && (!dn || dn.gone)) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 28, 32, 4); }
 };
+// 벤치에서 나누는 이야기. 앉고 3초 뒤부터 한 마디씩 나오고, 일어나면 끝난다. 아직 못 만난 친구가 있으면 그 말은 건너뛴다
+const BENCH_TALK = {
+  g_lake: [['crow', '다리가 아픈 건 아니고, 네가 쉬고 싶어 보여서.'], ['turtle', '응. 고마워.'], ['crow', '…호수에 달이 두 개네. 하나는 내가 먼저 봤다.']],
+  g_spa: [['bear', '여, 여기 따뜻하다… 또 잠들면 어떡하지?'], ['turtle', '깨워 줄게. 천천히.'], ['crow', '난 하나도 안 졸려! …방금 무슨 얘기 중이었지?']],
+  g_lantern: [['octopus', '안녕, 등불아! 너도 안녕! 모두 스물일곱 개야.'], ['bear', '그, 그걸 다 셌어?'], ['crow', '스물여덟 개야. 이 몸은 반짝이는 건 안 틀려.'], ['octopus', '앗, 하나는 네 눈에 비친 거였어.']],
+  g_break: [['crow', '거의 다 왔네. …조금만 더 앉아 있을까?'], ['bear', '나, 이제 밤이 별로 안 무서워.'], ['octopus', '할아버지도 이 파도 소리를 좋아하셨어.'], ['turtle', '등대는 기다려 줄 거야. 예전에도 그랬으니까.']],
+};
+const SEATS = [-20, 60, -52];                                    // 앉은 친구 셋의 자리
+function benchLine() {                                           // 지금 말하는 친구와 말, 그 친구의 자리
+  const t = W.rest - 3, all = (BENCH_TALK[W.id] || []).filter(([k]) => save.forms.includes(k)), i = Math.floor(t / 4.2);
+  if (t < 0 || !all[i] || t % 4.2 > 3.8) return null;
+  const [kind, text] = all[i], seat = save.forms.filter(k => k !== P.kind).indexOf(kind); return { kind, text, x: seat < 0 ? 16 : SEATS[seat] };
+}
+
 const PIECES = {
   ground: { tile: true, merge: true, solid: true, draw: (p, c) => drawGround(c) },
   // 땅처럼 보이지만 지나갈 수 있다. 안에 들어가면 비치고, 밖에서는 가끔 반짝여 힌트를 준다
@@ -4868,11 +4882,12 @@ const PIECES = {
     },
     draw(p) {
       for (const x of [-56, 82]) { box('#54392b', x, -2, 5, 18); box('#54392b', x, 20, 6, 12); } round('#9c7350', -66, -6, 164, 6, 3); round('#8a6242', -66, 14, 164, 7, 3);
-      if (p.on) save.forms.filter(k => k !== P.kind).forEach((k, i) => { ctx.save(); ctx.globalAlpha = Math.min(1, W.rest * 1.5 - i * .4 < 0 ? 0 : W.rest * 1.5 - i * .4); ctx.translate([-20, 60, -52][i], 15); ctx.scale(i === 1 ? -1 : 1, 1); drawChar(k, skinOf(k), 'idle', clock + i * .7); ctx.restore(); });
+      if (p.on) save.forms.filter(k => k !== P.kind).forEach((k, i) => { ctx.save(); ctx.globalAlpha = Math.min(1, W.rest * 1.5 - i * .4 < 0 ? 0 : W.rest * 1.5 - i * .4); ctx.translate(SEATS[i], 15); ctx.scale(i === 1 ? -1 : 1, 1); drawChar(k, skinOf(k), 'idle', clock + i * .7); ctx.restore(); });
     },
   },
   sign: {                                                       // 글 | 둘째 줄
     draw(p) {
+      if (W.rest > 1) ctx.globalAlpha = Math.max(.12, 1 - (W.rest - 1) / 1.5);      // 벤치에서 쉬는 동안은 옅어진다
       const [key, tap] = p.args.join(' ').split(' || '), lines = (touch.on && tap || key).split(' | '), z = touch.on ? 1.4 : 1;   // 휴대폰에서는 크게
       ctx.font = '12.5px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 20, h = 10 + lines.length * 17;
@@ -5488,11 +5503,14 @@ function drawWorld() {
   if ((W.id === 'title' || W.id === 'ending') && isWinter()) at(cx, cy, snowfall);
   layer(p => p.t.front); layer(p => p.id === 'lift');   // 배가 물 위에 보이게
   if (W.id !== 'ending' && mode !== 'title' && P?.dead > 0) at(mid(P)[0], mid(P)[1], () => { ctx.save(); ctx.rotate(Math.sin(clock * 5) * .15); ctx.translate(0, P.h / 2); ctx.scale(P.face, 1); drawChar(P.kind, skinOf(P.kind), P.kind === 'bear' ? 'startle' : 'idle', clock); ctx.restore(); ctx.translate(-32, -32); art('bubble'); });
-  if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) at(P.x + P.w / 2, P.y - (P.near ? 62 : 16), () => {
+  const balloon = (wx, wy, words) => at(wx, wy, () => {
     ctx.font = (touch.on ? 18 : 14) + 'px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const w = ctx.measureText(P.say.text).width + 24, sx = P.x + P.w / 2 - cx, dx = Math.max(w / 2 + 8 - sx, Math.min(0, VW - 8 - w / 2 - sx));
-    poly('#f2ecc8', -5, -4, 5, -4, 0, 4); round('#f2ecc8', dx - w / 2, -30, w, 27, 11); ctx.fillStyle = '#1e160e'; ctx.fillText(P.say.text, dx, -16);
+    const w = ctx.measureText(words).width + 24, sx = wx - cx, dx = Math.max(w / 2 + 8 - sx, Math.min(0, VW - 8 - w / 2 - sx));
+    poly('#f2ecc8', -5, -4, 5, -4, 0, 4); round('#f2ecc8', dx - w / 2, -30, w, 27, 11); ctx.fillStyle = '#1e160e'; ctx.fillText(words, dx, -16);
   });
+  const seat = W.rest > 3 && W.pieces.find(p => p.id === 'bench' && p.on), line = seat && benchLine();
+  if (line) balloon(seat.x + line.x, seat.y + 1 - Math.max(...save.forms.map(k => FORMS[k].h)), line.text);
+  else if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) balloon(P.x + P.w / 2, P.y - (P.near ? 62 : 16), P.say.text);
   for (const p of W.particles) { ctx.globalAlpha = Math.min(1, p.life * 2); box(p.col, p.x - cx, p.y - cy, p.size, p.size); }
   ctx.globalAlpha = 1;
   if (mode !== 'title' && P?.near && !(W.rest > 3)) at(P.near.p.x + 16, P.near.p.y - 16, () => { if (touch.on) ctx.scale(1.3, 1.3); ctx.font = '14px Jua,"Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; round('rgba(16,28,34,.92)', -44, -12, 88, 24, 12); ctx.fillStyle = '#f2ecc8'; ctx.fillText(P.near.label, 0, 1); });
@@ -5834,7 +5852,7 @@ addEventListener('keydown', e => {
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.code];
     if (!d || document.activeElement?.type === 'range' && /Left|Right/.test(e.code)) return;
     const pages = $modal?.e.querySelector('.pages'); if (pages && /Up|Down/.test(e.code)) { pages.scrollBy({ top: d * 120 }); e.preventDefault(); return; }   // 수첩은 위아래로 넘긴다
-    const list = [...($modal?.e || $title).querySelectorAll('button:not(:disabled),input')], i = list.indexOf(document.activeElement);
+    const list = [...($modal?.e || $title).querySelectorAll('button:not(:disabled),input,a[href]')], i = list.indexOf(document.activeElement);
     if (document.activeElement?.matches('.cell') && /Up|Down/.test(e.code)) {   // 가방: 바로 위아래 줄에서 가장 가까운 칸
       const at = b => b.getBoundingClientRect(), me = at(list[i]), far = b => { const r = at(b); return (r.top - me.top) * d * 10 + Math.abs(r.left - me.left); };
       list.filter(b => b.matches('.cell') && (at(b).top - me.top) * d > 4).sort((a, b) => far(a) - far(b))[0]?.focus(); e.preventDefault(); return;
