@@ -211,14 +211,14 @@ Object.assign(PLAY, {
   },
   g_ranch() {
     { const n = 1, s = S(n), L = k => liftNo(n, k); use('bear'); to(s+11.5); down(); fly(s+29); }
-    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+12.5); ride(L(0),s+12.5,s+17.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); until('건초',()=>W.pieces.find(p=>p.id==='pulley'&&p.chunk===n&&p.d>0).at>0,{right:true}); tick({left:true},15); until('도르래',()=>W.pieces.find(p=>p.id==='pulley'&&p.chunk===n&&p.d>0).at===1,{}); fly(s+13); fly(s+15.5,true); fly(s+19.5,true); }
     { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+8); rise(s+13.6); to(s+14.5); sec(30); to(s+16.5); }
     flag();
   },
   g_kiln() {
     { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+2); rise(s+6); to(s+9.5); down(); rise(s+13.5); }
     { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+13); fly(s+18); sec(31); to(s+20.9); }
-    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('bear'); hop(s+5.6); smash(s+8.5); hop(s+1.5); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+13.5); to(s+19.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('bear'); to(s+5.5); until('내려가기',()=>W.pieces.find(p=>p.id==='pulley'&&p.chunk===n).at===1,{}); to(s+14.5); hop(s+16.8); hop(s+19); to(s+20.5); }
     flag();
   },
   g_onsen() {
@@ -599,6 +599,11 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
     if (good !== 1) bad.push(id + ' 답 ' + good + '개'); loadWorld(id); makePlayer(); for (let i = 0; i < 4; i++) step(); if (sig(f.args[0])) bad.push(id + ' 처음부터 피어 있음');
     for (const p of W.pieces.filter(p => p.id === 'mirror')) { const t = p.turn; placeFeet(p.x + 16, p.y + TS); P.near = null; pressed.use = true; step(); pressed.use = false; if (p.turn === t) bad.push(id + ' 안 돌아감'); } }
   mode = was; check('달빛 거울은 답이 하나이고 꽃이 지면 문도 닫힘 (S-04) ' + n + ' ' + bad, n === 2 && !bad.length); }
+{ const bad = [], was = mode; while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; let n = 0;   // S-08
+  for (const id of STAGES) { loadWorld(id); const a = W.pieces.find(p => p.id === 'pulley' && p.d > 0); if (!a) continue; n++; makePlayer(); mode = 'play'; const b = W.pieces.find(p => p.id === 'pulley' && p.d < 0), run = s => { for (let i = 0; i < s * 60; i++) step(); };
+    for (const k of ORDER) { placeFeet(a.x + a.w / 2, a.y); P.morph = 0; morph(k); if (P.kind !== k) bad.push(id + ' 교체 ' + k); run(4); if (a.at !== (k === 'bear' ? 1 : 0)) bad.push(id + ' ' + k + ' ' + a.at); if (b && Math.abs(b.y - b.home - b.d * TS * a.at) > 1) bad.push(id + ' 짝');
+      if (k === 'bear') { morph('crow'); run(4); if (a.at !== 0 || Math.abs(P.y + P.h - a.y) > 3) bad.push(id + ' 가벼워지면 올라와야 함'); } } }
+  mode = was; check('도르래는 묵직할 때만 내려가고 가벼워지면 태워 올라옴 (S-08) ' + n + ' ' + bad, n === 2 && !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

@@ -27,7 +27,7 @@ function walk(id) {
   catch (e) { const c = W.parent ? '히든 스트리트' : W.L.chunks[W.L.chunks.findLastIndex(c => mid(P)[0] >= c.x * TS)]?.name; bad = `${c || '?'}: ${e.message}`; }
   const m = M; M = null; m.bad = bad; m.name = i => parseLevel(id).chunks[i]?.name || i; return m;
 }
-const KO = { lift: '탈것', beat: '박자 발판', crumble: '내려앉는 발판', ice: '얼음', spring: '튀는 발판', steam: '김', lever: '손잡이', bell: '종', warp: '그림 문', flip: '뒤집기 스위치', glim: '등', wind: '바람', plate: '발판', hold: '무거운 발판', target: '먹물 과녁', key: '열쇠', door: '잠긴 문', acorns: '도토리', crate: '상자', cracked: '금 간 벽', gate: '신호 문', mirror: '달빛 거울', bridge: '다리' };
+const KO = { lift: '탈것', beat: '박자 발판', crumble: '내려앉는 발판', ice: '얼음', spring: '튀는 발판', steam: '김', lever: '손잡이', bell: '종', warp: '그림 문', flip: '뒤집기 스위치', glim: '등', wind: '바람', plate: '발판', hold: '무거운 발판', target: '먹물 과녁', key: '열쇠', door: '잠긴 문', acorns: '도토리', crate: '상자', cracked: '금 간 벽', gate: '신호 문', mirror: '달빛 거울', pulley: '도르래 발판', bridge: '다리' };
 const dev = id => [...new Set(parseLevel(id).cells.map(c => c.id))].filter(i => KO[i]), main = WALK.map(w => w[0]);
 const gapsOf = id => LEVELS[id].split('\n---').slice(1).flatMap(t => /= (lift|beat|crumble|wind|bridge)/.test(t) ? [] : [...t.split('\n').slice(1).filter(l => !l.includes(' = ')).join('\n').matchAll(/\^+/g)].map(m => m[0].length));
 function signs(id) {                                            // 휴대폰 크기에서 겹치는 팻말
