@@ -4660,6 +4660,8 @@ function firefly() {
     const next = flips.find((f, i) => best >> i & 1); if (next) next.hint = true;
   }
 }
+// 장치의 떨림. 기기에서 "동작 줄이기"를 켠 사람에게는 떨지 않는다. 밝기를 빠르게 깜빡이는 그림은 쓰지 않는다
+const still = matchMedia('(prefers-reduced-motion: reduce)'), shake = (fast, size) => still.matches ? 0 : Math.sin(clock * fast) * size;
 const near = (p, label) => { P.near = { p, label }; };   // label은 "Z 하는 일". 터치의 Z 버튼에도 하는 일이 나온다
 const drawGround = c => {
   const tx = Math.max(0, Math.min(W.w - 1, c.x / TS)), ty = c.y / TS, up = tileAt(tx, ty - 1);
@@ -4738,7 +4740,7 @@ const PIECES = {
       p.left = want ? T * .7 - t : 0;
       if (!want || p.on || !p.cells.some(c => overlap(c, P))) p.on = want;
     },
-    draw(p) { if (p.on && p.left < .6) ctx.globalAlpha = .55 + .4 * Math.sin(clock * 22); art(p.on ? 'beat_' + p.args[0] : 'beat_off'); },
+    draw(p) { const k = p.on ? Math.min(1, p.left / .9) : 1; if (k < 1) { art('beat_off'); ctx.globalAlpha = .3 + .7 * k; ctx.translate(0, (1 - k) * 3); } art(p.on ? 'beat_' + p.args[0] : 'beat_off'); },
   },
   crumble: {                                                    // 밟으면 잠시 뒤 내려앉았다가 돌아온다
     tile: true, solid: p => !p.off,
@@ -4747,7 +4749,7 @@ const PIECES = {
       if (p.off) { p.n += STEP; if (p.n > 2.6 && !overlap(p, P)) { p.off = false; p.n = 0; } return; }
       if (p.n > 0 || P.dead <= 0 && P.ground && overlap({ x: p.x, y: p.y - 4, w: TS, h: 4 }, P)) { p.n += STEP; if (p.n > .7) { p.off = true; p.n = 0; burst(p.x + 16, p.y + 8, 4, '#f0c080', 60); } }
     },
-    draw(p) { if (p.off) { ctx.globalAlpha = .12; } else if (p.n > 0) ctx.translate(Math.sin(clock * 40) * 1.5, p.n * 5); art(THEMES[W.L.theme]?.pad || 'pad_lantern'); },
+    draw(p) { if (p.off) { ctx.globalAlpha = .12; } else if (p.n > 0) ctx.translate(shake(40, 1.5), p.n * 5); art(THEMES[W.L.theme]?.pad || 'pad_lantern'); },
   },
   ice: { tile: true, merge: true, solid: true, draw(p, c) { drawGround(c); art('ice_top'); } },   // 미끄럽다. 웅크리면 멈추지 않는다
   spring: {                                                     // 높이(칸) : 튀어 오른다
@@ -4780,7 +4782,7 @@ const PIECES = {
     },
     draw(p) {
       const k = THEMES[W.L.theme]?.bell || 'lamp', z = p.args[2] === 'big' ? 1.45 - p.args[1] * .28 : .42 + p.args[1] * .28;
-      ctx.translate(16, 32); ctx.rotate(Math.max(0, .5 - (clock - (p.ring ?? -9))) * Math.sin(clock * 30) * .4); ctx.scale(z, z); ctx.translate(-16, -32); art('bell_' + k + (p.rung ? '_on' : ''));
+      ctx.translate(16, 32); ctx.rotate(Math.max(0, .5 - (clock - (p.ring ?? -9))) * shake(30, .4)); ctx.scale(z, z); ctx.translate(-16, -32); art('bell_' + k + (p.rung ? '_on' : ''));
     },
   },
   warp: {                                                       // 이름 : Z 로 같은 이름의 그림으로 건너간다
@@ -4831,7 +4833,7 @@ const PIECES = {
       drawGround(p);
       if (p.warn > 0) {
         const g = ctx.createLinearGradient(0, 32, 0, 104); g.addColorStop(0, `rgba(242,236,200,${.3 * p.warn})`); g.addColorStop(1, 'rgba(242,236,200,0)');
-        ctx.fillStyle = g; ctx.fillRect(7, 32, 18, 72); ctx.translate(Math.sin(clock * 38) * 1.6 * p.warn, 0);
+        ctx.fillStyle = g; ctx.fillRect(7, 32, 18, 72); ctx.translate(shake(38, 1.6) * p.warn, 0);
       }
       art('acorn_leaves');
     },
