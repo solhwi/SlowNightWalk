@@ -5595,7 +5595,7 @@ const ui = {
       slider('music', '배경음'), slider('volume', '효과음', () => sfx('item')), el('div', { className: 'line' }, '화면', full),
       el('div', { className: 'line' }, '저장', cloud.note(), cloud.button()),
       ingame && el('div', { className: 'line' }, '스테이지', el('span', {}, btn('고르기', () => ui.stages()), ' ', btn('산책 수첩', () => ui.notes()))),
-      el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' }),
+      el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' + (pad.seen ? '<br>게임패드: A 점프 · B 들어가기, 장치 · X 능력 · LB RB 친구 교체 · Start 설정' : '') }),
       ingame && el('div', { className: 'acts' }, btn('다시 시작', leave(restart)), btn('메인 화면으로', leave(toTitle)))));
   },
 
@@ -5767,6 +5767,25 @@ addEventListener('keydown', e => { if (KEYMAP[e.code]) touch.on = false; }, true
 addEventListener('contextmenu', e => { if (touch.on) e.preventDefault(); });
 document.querySelector('#turn button').onclick = e => { e.target.parentNode.hidden = true; };
 
+// 게임패드(표준 배치): 누른 버튼을 키보드 키로 바꿔 보낸다. 메뉴에서는 A가 고르기, B가 닫기
+const PAD = { 0: 'Space', 1: 'KeyZ', 2: 'KeyX', 3: 'KeyZ', 4: 'KeyQ', 5: 'KeyE', 8: 'KeyI', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+const pad = {
+  held: new Map(),                                              // 누르고 있는 것 → 보낸 키
+  read(list) {
+    const g = [...list || []].find(g => g?.connected && g.mapping === 'standard'), now = new Set(), menu = !!$modal || mode === 'title';
+    if (g) {
+      pad.seen = true;
+      g.buttons.forEach((b, i) => { if (b.pressed && PAD[i]) now.add(i); });
+      const [x, y] = g.axes; if (x < -.45) now.add(14); if (x > .45) now.add(15); if (y > .6) now.add(13); if (y < -.6) now.add(12);
+    }
+    for (const [i, code] of pad.held) if (!now.has(i)) { pad.held.delete(i); if (![...pad.held.values()].includes(code)) dispatchEvent(new KeyboardEvent('keyup', { code })); }
+    for (const i of now) if (!pad.held.has(i)) {
+      const code = menu && i === 1 ? 'Escape' : PAD[i]; pad.held.set(i, code);
+      if (menu && (i === 0 || i === 2 || i === 3)) { if (document.activeElement?.matches('button')) document.activeElement.click(); } else if (i !== 12 || menu || P?.water || P?.kind === 'octopus' && !P.ground) dispatchEvent(new KeyboardEvent('keydown', { code, cancelable: true }));   // 걸을 때 스틱을 올려도 뛰지 않는다. 헤엄과 벽 타기에만 쓴다
+    }
+  },
+};
+
 const $root = document.getElementById('root');
 let pixel = 1;
 function fit() {
@@ -5781,6 +5800,7 @@ function advance() { step(); for (const k in pressed) pressed[k] = false; }
 function render() { ctx.setTransform(pixel, 0, 0, pixel, 0, 0); drawWorld(); }
 let last = 0, acc = 0;
 function frame(now) {
+  if (navigator.getGamepads) try { pad.read(navigator.getGamepads()); } catch { }
   acc = Math.min(.1, acc + (now - last) / 1000); last = now;
   while (acc >= STEP) { acc -= STEP; if (mode === 'play') advance(); else clock += STEP; }
   requestAnimationFrame(frame); touch.show(); render();                      // 그리다 오류가 나도 다음 화면은 계속 그린다
