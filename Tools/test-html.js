@@ -47,11 +47,11 @@ const PLAY = {
     to(S(1) + 1); fly(S(1) + 4.5); on('g1'); to(S(2) + 2); dive(S(2) + 6.5); on('key'); swim(S(3) - 2.5); to(S(3) + 1);
     fly(S(3) + 9); to(S(3) + 11.5); fly(S(3) + 17, true); to(S(3) + 19.3); fly(S(3) + 13.5, true); street('crow_snow', () => { to(5.5); fly(9, true); to(11.3); fly(15, true); to(17.3); fly(23, true); to(27.5); });
     to(S(3) + 18.5); until('땅', () => P.ground, {}); fly(S(4) + 1); to(S(4) + 5); use('bear'); to(S(5) + .5);
-    to(S(5) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); smash(S(5) + 8.5); to(S(5) + 9.4); street('crow_pirate', () => smash(27.5));
+    to(S(5) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); smash(S(5) + 8.5); to(S(5) + 9.4); street('crow_pinwheel', () => smash(27.5));
     to(S(5) + 2); tick({}, 30); to(S(6) + 2); smash(S(6) + 8);
   },
   s3() {
-    to(1.5); street('bear_panda', () => { use('bear'); to(8); until('상자', () => sig('a'), { right: true }); hop(20); to(27.5); });
+    to(1.5); street('bear_helmet', () => { use('bear'); to(8); until('상자', () => sig('a'), { right: true }); hop(20); to(27.5); });
     use('bear'); to(S(1) + 4); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(1) + 12); to(S(2) + .5);
     acorns(S(2) + 14); smash(S(3) + 1); use('turtle'); dive(S(3) + 6.5); use('octopus'); swim(S(4) + 1); 
     climb(S(4) + 11); climb(S(4) + 7.9); street('bear_honey', () => { dive(12.5); on('key'); until('나오기', () => !P.water && X() > 17.5, { right: true, jump: true }); tick({}, 30); to(27.5); });
@@ -151,7 +151,7 @@ const HID = {
   h44: ['octopus_frog', () => { use('octopus'); to(4.5); down(); climb(10.5); down(); to(13); land(); dive(15.5); down(); on('g'); swim(18); to(23.5); }],
   h45: ['bear_sprout', () => { use('bear'); until('상자',()=>sig('g'),{right:true}); tick({left:true},15); hop(13.5); use('octopus'); climb(18.5); to(21.5); }],
   h46: ['octopus_light', () => { use('octopus'); to(4.5); ink(1); on('a'); to(25.5); }],
-  h47: ['bear_gat', () => { use('bear'); smash(8); use('octopus'); to(9.5); down(); climb(15.5); down(); to(18); land(); to(25.5); }],
+  h47: ['bear_score', () => { use('bear'); smash(8); use('octopus'); to(9.5); down(); climb(15.5); down(); to(18); land(); to(25.5); }],
   h48: ['crow_traveler', () => { ride(0,4,14); to(20.5); }],
   h49: ['octopus_meteor', () => { use('octopus'); to(4.5); ink(1); on('t'); use('crow'); to(12); rise(18); to(21.5); }],
   h50: ['octopus_keeper', () => { dive(7); swim(11.5); climb(17); to(21.5); }],
@@ -629,6 +629,17 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   const tap = (el, dx, drag = 0) => { P.say = null; step(); const r = $root.getBoundingClientRect(), s = r.height / VH, [x, y] = mid(P), o = { pointerId: 5, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + (x - W.camX) * s + dx, clientY: r.top + (y - W.camY) * s }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: o.clientX + drag })); return !!P.say && CHAT[P.kind].includes(P.say.text); };
   for (let i = 0; i < 90; i++) step(); if (!tap(cv, 0)) bad.push('눌러도 말 안 함'); if (tap(cv, 200)) bad.push('빈 곳을 눌러도 말함'); if (!tap($zone, 0)) bad.push('조이스틱 자리'); if (tap($zone, 0, 60)) bad.push('끌었는데 말함'); mode = 'pause'; if (tap(cv, 0)) bad.push('멈췄는데 말함');
   fingers.clear(); touch.apply(); touch.on = wt; mode = was; check('친구를 누르면 400마디로 말을 건넴 (C-11) ' + bad.slice(0, 8).join(' / '), !bad.length); }
+{ while ($modal) ui.close(); const ids = Object.keys(SKINS), bad = ids.filter(i => !TALE[i] || TALE[i].split(' | ').length !== 2 || TALE[i].split(' | ').some(l => l.length > 46));   // I-06
+  check('모든 아이템에 두 줄 서사가 있음 (I-06) ' + bad, !bad.length && Object.keys(TALE).every(i => SKINS[i]) && new Set(Object.values(TALE)).size === ids.length);
+  const r = cleanSave({ ...newSave(), forms: [...ORDER], items: ['crow_pirate', 'bear_panda', 'bear_gat', 'bear_score', 'bear_egg'], seen: ['bear_gat'], equip: { crow: 'crow_pirate', bear: 'bear_panda' } });
+  check('바뀐 아이템은 옛 저장에서 새것으로 옮겨짐 (I-06)', r.items.join() === 'crow_pinwheel,bear_helmet,bear_score,bear_egg' && r.seen.join() === 'bear_score' && r.equip.crow === 'crow_pinwheel' && r.equip.bear === 'bear_helmet');
+  save = newSave(); save.forms = [...ORDER]; startStage('h5'); mode = 'play'; const c = W.pieces.find(p => p.id === 'item'); placeFeet(c.x + 16, c.y + 32); for (let i = 0; i < 4; i++) step(); check('아이템을 얻으면 서사가 보임 (I-06)', $cap.textContent === TALE.bear_helmet.replace(' | ', '\n') && $cap.classList.contains('on'));
+  ui.bag(); const b = $modal.e.querySelector('[data-id="bearbear_helmet"]'); b.focus(); b.dispatchEvent(new MouseEvent('mouseenter')); b.click(); check('가방에서도 서사가 보임 (I-06)', !!$modal.e.querySelector('.tale')?.textContent.includes('안전모')); ui.close(); save = newSave(); startStage('g_moss'); mode = 'play'; }
+{ const bad = [], use = WALK.flat().map(id => [id, THEMES[/\ntheme (.*)/.exec(LEVELS[id])[1].trim()]]);   // K-05
+  for (const [id, t] of use) if (!t.music || !TRACKS[t.music]) bad.push(id + ' 곡 없음');
+  let run = 1, longest = 1; WALK.forEach((w, i) => { const m = k => THEMES[/\ntheme (.*)/.exec(LEVELS[WALK[k][0]])[1].trim()].music; run = i && m(i) === m(i - 1) ? run + 1 : 1; longest = Math.max(longest, run); });
+  for (const [k, t] of Object.entries(TRACKS)) t.tune.forEach((b, i) => { const ch = t.chords[i % t.chords.length].split(' ').map(n => (+n % 12 + 12) % 12); b.split(' ').forEach((n, j) => { if (n !== '.' && j % 4 === 0 && !ch.includes((+n % 12 + 12) % 12) && ch.some(c => c === ((+n % 12 + 12) % 12 + 11) % 12)) bad.push(`${k} ${i + 1}마디 ${j + 1}박 부딪힘`); if (n !== '.' && (+n + (t.key || 0) > 24 || +n + (t.key || 0) < -5)) bad.push(k + ' 너무 높거나 낮음 ' + n); }); if (t.bpm > 92) bad.push(k + ' 빠름'); });
+  check('장소의 갈래마다 곡이 있고 음이 부딪히지 않음 (K-05) 이어지는 길 ' + longest + ' ' + bad.join(' / '), !bad.length && new Set(use.map(u => u[1].music)).size >= 12 && longest <= 5); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

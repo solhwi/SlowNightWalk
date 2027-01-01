@@ -31,8 +31,8 @@ for (const c of [1, 2, 3, 4]) { const w = main.filter((_, i) => chap(i + 1) === 
 // 스킨
 for (const k of ORDER) {
   const mine = Object.entries(SKINS).filter(([, s]) => s.form === k).map(([id, s]) => [id, s, main.findIndex(m => stageItems(m).includes(id)) + 1]).sort((a, b) => a[2] - b[2]);
-  out('sk', ''); out('sk', `### ${FORMS[k].name} (${mine.length}개)`); out('sk', ''); out('sk', '| 얻는 곳 | 이름 | 바뀌는 것 | 가방 글 |'); out('sk', '|---|---|---|---|');
-  for (const [, s, n] of mine) out('sk', `| ${n}. ${nameOf(main[n - 1])} | ${s.name} | ${[s.deco && (/^(seeds|shellstars|stars)$/.test(s.deco) ? '무늬' : '머리 장식'), s.back && '망토', s.pal && '색'].filter(Boolean).join(', ')} | ${s.desc} |`);
+  out('sk', ''); out('sk', `### ${FORMS[k].name} (${mine.length}개)`); out('sk', ''); out('sk', '| 얻는 곳 | 이름 | 바뀌는 것 | 가방 글 | 서사 |'); out('sk', '|---|---|---|---|---|');
+  for (const [id, s, n] of mine) out('sk', `| ${n}. ${nameOf(main[n - 1])} | ${s.name} | ${[s.deco && (/^(seeds|shellstars|stars)$/.test(s.deco) ? '무늬' : '머리 장식'), s.back && '망토', s.pal && '색'].filter(Boolean).join(', ')} | ${s.desc} | ${TALE[id].split(' | ').join(' ')} |`);
   out('cnt', `| ${FORMS[k].name} | ${mine.length} | ${[1, 2, 3, 4].map(c => mine.filter(m => chap(m[2]) === c).length).join(' | ')} |`);
 }
 }

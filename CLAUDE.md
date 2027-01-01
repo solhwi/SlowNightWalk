@@ -30,9 +30,9 @@
 |---|---|
 | 캐릭터 | `FORMS` 한 항목 + `BODY` 그리기 함수. 몸짓은 `poses`에 이름과 장수를 적는다(idle 필수). 레벨에 `F = friend <id>`로 만나게 한다 |
 | 스킬 | `SKILLS` 한 항목 → 캐릭터의 `skills`에 넣기 |
-| 아이템(스킨) | `SKINS` 한 항목(pal 색 / deco 머리 장식 / back 망토) + `WEAR` 대사 하나 + 히든 스트리트에 `I = item <id>`. 가방 UI와 획득처 안내는 자동 |
+| 아이템(스킨) | `SKINS` 한 항목(pal 색 / deco 머리 장식 / back 망토) + `WEAR` 대사 하나 + `TALE` 서사 두 줄(얻는 장소와 이어지게) + 히든 스트리트에 `I = item <id>`. 가방 UI와 획득처 안내는 자동 |
 | 구조물 | `PIECES` 한 항목 + `ART` 그림 |
-| 배경음 / 장소의 소리 | `TRACKS` 한 항목(코드 + 멜로디). 어느 곡을 틀지는 `updateMusic` / `AMBIENT`에 배경 이름 |
+| 배경음 / 장소의 소리 | `TRACKS` 한 항목(코드 + 멜로디). 어느 배경에서 트는지는 `TRACKS` 바로 아래 갈래 표 / `AMBIENT`에 배경 이름 |
 | 스테이지 | `LEVELS`에 청크를 이어 쓰고 `WALK`에 id 추가(만나는 친구는 `friendsAt`이 자동 계산). 형식은 "2. 레벨" 주석. `STAGES.md`에 설명 추가 |
 | 히든 스트리트 | `LEVELS`에 `h<숫자>` 레벨(theme은 street이나 그 장소 이름. 보랏빛과 음악은 자동) + 스테이지에 `D % = secret <id>` |
 | 본길·샛길 | `WALK`에 id 추가(샛길은 `r_<친구>`), `FORMS`의 `story`. 혼잣말은 `says`·`notice`. 결말 대사는 `ending` |
