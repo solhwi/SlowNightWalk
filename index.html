@@ -70,7 +70,7 @@
   .ask{width:400px} .ask p{line-height:1.65;font-size:15px;margin:0;white-space:pre-line;word-break:keep-all}
   .talk{align-items:flex-end;padding-bottom:22px} .talk .panel{width:760px;display:flex;gap:20px;align-items:center;min-height:130px}
   .talk canvas{width:110px;height:110px;flex:none} .talk p{margin:6px 0 0;font-size:17px;line-height:1.6} .talk p,.detail p{text-wrap:pretty} .talk small{color:var(--dim)}
-  .caption{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:780px;padding:11px 26px;border-radius:14px;background:rgba(16,28,34,.9);border:1px solid rgba(255,217,138,.45);font-size:16px;line-height:1.65;text-align:center;white-space:pre-line;opacity:0;transition:opacity .4s;pointer-events:none!important}
+  .caption{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:860px;padding:11px 26px;border-radius:14px;background:rgba(16,28,34,.9);border:1px solid rgba(255,217,138,.45);font-size:16px;line-height:1.65;text-align:center;white-space:pre-line;opacity:0;transition:opacity .4s;pointer-events:none!important}
   .caption.on{opacity:1} .talk.top{align-items:flex-start;padding:20px 0 0;background:none}
   .shade{z-index:2} .toast,.fade{z-index:3}
   .fade{background:#0b1519;opacity:0;transition:opacity .22s;pointer-events:none!important} .fade.on{opacity:1}
@@ -90,7 +90,7 @@
   .lefty #touch .use{right:auto;left:calc(calc(14px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .jump{right:auto;left:calc(calc(112px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .act{right:auto;left:calc(calc(106px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .swap{right:auto;left:calc(calc(26px*var(--k,1)) + env(safe-area-inset-left))} .lefty #touch .zone{left:auto;right:0} .lefty #touch .pad{left:auto;right:calc(calc(18px*var(--k,1)) + env(safe-area-inset-right))}
   /* 터치에서는 글자 12px, 누르는 곳 44px 이상(844×390 기준)이 되도록 키운다 */
   .touch .slots button{width:72px;height:66px} .touch .tools button{font-size:19px;padding:0 20px;height:62px} .touch .tools{right:8px} .touch .keys{top:78px;font-size:18px} .touch kbd,.touch .slots i{display:none}
-  .touch .toast{font-size:19px} .touch .caption{max-width:600px;font-size:19px;line-height:1.5;bottom:12px} .touch .ask{width:560px} .touch .ask p{font-size:19px} .touch .talk p{font-size:20px;line-height:1.5}
+  .touch .toast{font-size:19px} .touch .caption{max-width:680px;font-size:19px;line-height:1.5;bottom:12px} .touch .caption.up{top:128px;bottom:auto} .touch .ask{width:560px} .touch .ask p{font-size:19px} .touch .talk p{font-size:20px;line-height:1.5}
   .touch .panel button:not(.cell){min-height:62px;min-width:84px;font-size:19px} .touch .panel h2{margin-bottom:8px}
   .touch .pick h2 small{font-size:17px}
   .touch .set{width:760px;display:flex;flex-direction:column} .touch .set>*{flex-shrink:0} .touch .controls{order:9} .touch .line{font-size:20px;margin:4px 0;min-height:62px} .touch .line .cloud,.touch .controls{font-size:17px} .touch .line input{width:320px;height:62px}
@@ -5681,8 +5681,8 @@ $ui.append($toast, $banner, $fade);
 function toast(text) { $toast.textContent = text; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $toast.style.opacity = 0; }, 2400); }
 const $cap = el('div', { className: 'caption' }); $ui.append($cap);
 let capFor = null, capEnd = 0;
-function caption(p) {                                           // 등불의 글. 떠난 뒤에도 잠깐 남는다
-  if (p) { capEnd = clock + 2.5; if (p !== capFor) { capFor = p; $cap.textContent = p.args.join(' ').split(' | ').join('\n'); } $cap.classList.add('on'); }
+function caption(p) {                                           // 등불의 글. 떠난 뒤에도 잠깐 남는다. 휴대폰에서는 친구를 가리지 않게 밤하늘 쪽(up)에 나온다
+  if (p) { capEnd = clock + 2.5; if (p !== capFor) { capFor = p; $cap.textContent = p.args.join(' ').split(' | ').join('\n'); $cap.classList.toggle('up', mid(P)[1] - (W.camY || 0) > VH * .55); } $cap.classList.add('on'); }
   else if (capFor && clock > capEnd) { capFor = null; $cap.classList.remove('on'); }
 }
 function banner(text) { $banner.textContent = text; $banner.style.opacity = 1; setTimeout(() => { $banner.style.opacity = 0; }, 2000); }
