@@ -1,0 +1,503 @@
+// 봇이 키 입력만으로 모든 스테이지와 히든 스트리트를 깬다. 레벨을 추가하면 PLAY에 푸는 순서를 적는다.
+const fail = m => { throw new Error(`${m} @${W.id} x=${(mid(P)[0] / TS).toFixed(1)} 바닥위=${((W.L.floor * TS - P.y - P.h) / TS).toFixed(1)} ${P.kind} "${$toast.textContent}"`); };
+const X = () => mid(P)[0] / TS, H = () => (W.L.floor * TS - P.y - P.h) / TS;
+function tick(k = {}, n = 1) {
+  while (n-- > 0) {
+    for (const a of ['left', 'right', 'up', 'jump', 'down', 'act', 'use']) { if (k[a] && !keys[a]) pressed[a] = true; keys[a] = !!k[a]; }
+    advance();
+    while ($modal?.e.matches('.talk')) $modal.e.querySelector('button').click();
+    if (P.dead > 0) fail('실수');
+  }
+}
+function until(what, done, k, sec = 15) { for (let i = 0; !done(); i++) { if (i > sec * 60) fail('시간 초과: ' + what); tick(typeof k === 'function' ? k() : k); } }
+const dir = x => x > X() ? { right: true } : { left: true };
+const use = kind => { tick({}, 12); morph(kind); if (P.kind !== kind) fail('교체 실패 ' + kind); };
+function to(x) { const d = dir(x), s = Math.sign(x - X()); until('걷기 ' + x, () => (x - X()) * s <= 0, d); tick({}, 8); }
+function hop(x) { const d = dir(x), s = Math.sign(x - X()); let n = 0; until('점프 ' + x, () => (x - X()) * s <= 0, () => ({ ...d, jump: P.ground ? ++n % 2 : P.vy < 0 })); until('착지', () => P.ground || P.water, {}); }
+function fly(x, here) {                                                // 까마귀: 이중 점프 뒤 활공
+  use('crow'); const d = dir(x), s = Math.sign(x - X());
+  until('땅', () => P.ground, {}); here || edge(x, d, s); tick({ ...d, jump: true }); until('정점', () => P.vy > -30, { ...d, jump: true }); tick(d); 
+  until('비행 ' + x, () => (x - X()) * s <= 0, { ...d, jump: true }, 6); until('착지', () => P.ground, () => Math.abs(x - X()) > .15 ? dir(x) : {}); tick({}, 8);
+}
+function edge(x, d, s) {                                          // 낭떠러지 끝이나 벽 앞까지 걸어가서 뛴다
+  const open = () => { const c = Math.floor(X() + s * .55), f = Math.floor((P.y + P.h + 4) / TS); if (!solidTile(c, f)) return false; for (let r = f - 5; r < f; r++) if (solidTile(Math.floor(X() + s * 1.3), r)) return false; return Math.abs(x - X()) > 1.5; };
+  let pit = false; for (let c = X() + s; (x - c) * s > 0; c += s) pit ||= !solidTile(Math.floor(c), Math.floor((P.y + P.h + 4) / TS)); if (!pit) return;
+  until('끝까지 걷기', () => !open(), d);
+}
+function swim(x) { use(P.kind === 'octopus' ? 'octopus' : 'turtle'); const d = dir(x), s = Math.sign(x - X()); until('헤엄 ' + x, () => (x - X()) * s <= 0 && !P.water, () => ({ ...d, jump: P.water && Math.abs(P.vx) < 5 })); tick({}, 30); }
+function dive(x) { use('turtle'); const d = dir(x), s = Math.sign(x - X()); until('잠수 ' + x, () => (x - X()) * s <= 0, () => ({ ...d, down: P.water })); tick({ down: true }, 30); }
+function acorns(x) { use('turtle'); until('도토리 ' + x, () => X() >= x, () => { const hot = W.ents.some(e => e.t === ENTS.acorn && Math.abs(e.x / TS - X()) < 3) || W.pieces.some(p => p.warn > 0 && Math.abs(p.x / TS + .5 - X()) < 1.6); return hot ? { act: true } : { right: true }; }, 40); tick({}, 8); }
+const act = () => { tick({ act: true }, 2); tick({}, 6); };
+function smash(x) { use('bear'); let n = 0; until('벽 부수기 ' + x, () => X() >= x, () => ({ right: true, act: ++n % 40 < 2 })); }
+function climb(x) { use('octopus'); const d = dir(x), s = Math.sign(x - X()); until('벽 타기 ' + x, () => (x - X()) * s <= 0, d); until('착지', () => P.ground, {}); }
+const flag = () => until('깃발', () => $modal || W.id === 'ending', { right: true });
+const on = s => { if (!sig(s)) fail('신호 꺼짐 ' + s); };
+function street(item, play) { const from = W; tick({ use: true }); tick({}); if (W === from) fail('비밀 입구에 못 들어감'); play(); if (!save.items.includes(item)) fail('아이템 없음 ' + item); W.pieces.find(p => p.id === 'exit') || fail('출구 없음'); leaveStreet(); tick({}, 5); }
+
+const S = n => W.L.chunks[n].x;                                  // 청크 시작 칸
+const PLAY = {
+  s1() {
+    hop(S(1) + 4); tick({ right: true }, 40); dive(S(1) + 4.8); to(S(1) + 2.5); street('turtle_straw', () => { acorns(26); to(26.5); });
+    until('터널', () => X() > S(1) + 12.5, () => ({ right: true, down: X() > S(1) + 5 })); swim(S(2) + .6); acorns(S(3) + 2); to(S(3) + 6);
+    if (!save.forms.includes('crow')) fail('까마귀 없음'); fly(S(5) + 1);
+    until('절벽 구멍', () => X() > S(5) + 9 && P.ground, (() => { let j = 0; return () => ({ right: X() < S(5) + 3.5 || H() > 4.05, jump: P.ground ? ++j % 2 : P.vy < -30 || (P.vy >= -30 && !P.mem.used ? ++j % 2 : true) }); })());
+    street('turtle_berry', () => fly(18.5)); to(S(5) + 5); to(S(5) + 7);
+  },
+  s2() {
+    to(S(1) + 1); fly(S(1) + 4.5); on('g1'); to(S(2) + 2); dive(S(2) + 6.5); on('key'); swim(S(3) - 2.5); to(S(3) + 1);
+    fly(S(3) + 9); to(S(3) + 11.5); fly(S(3) + 17, true); to(S(3) + 19.3); fly(S(3) + 13.5, true); street('crow_snow', () => { to(5.5); fly(9, true); to(11.3); fly(15, true); to(17.3); fly(23, true); to(27.5); });
+    to(S(3) + 18.5); until('땅', () => P.ground, {}); fly(S(4) + 1); to(S(4) + 5); use('bear'); to(S(5) + .5);
+    to(S(5) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); smash(S(5) + 8.5); to(S(5) + 9.4); street('crow_pirate', () => smash(27.5));
+    to(S(5) + 2); tick({}, 30); to(S(6) + 2); smash(S(6) + 8);
+  },
+  s3() {
+    to(1.5); street('bear_panda', () => { use('bear'); to(8); until('상자', () => sig('a'), { right: true }); hop(20); to(27.5); });
+    use('bear'); to(S(1) + 4); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(1) + 12); to(S(2) + .5);
+    acorns(S(2) + 14); smash(S(3) + 1); use('turtle'); dive(S(3) + 6.5); use('octopus'); swim(S(4) + 1); 
+    climb(S(4) + 11); climb(S(4) + 7.9); street('bear_honey', () => { dive(12.5); on('key'); until('나오기', () => !P.water && X() > 17.5, { right: true, jump: true }); tick({}, 30); to(27.5); });
+    to(S(4) + 11); to(S(5) + 3);
+  },
+  s4() {
+    to(S(1) + 3); use('octopus'); act(); tick({}, 60); on('g1'); fly(S(2) + 1); 
+    climb(S(2) + 12); climb(S(2) + 7.9); street('octopus_chef', () => { climb(24.5); }); to(S(2) + 13);
+    use('crow'); to(S(3) - .3); fly(S(4) + 1);
+    use('bear'); until('상자', () => sig('g2'), { right: true }); tick({ left: true }, 15); hop(S(4) + 9.5); use('turtle'); dive(S(4) + 13.5); on('key'); swim(S(4) + 16); use('bear'); to(S(5) + .5);
+    acorns(S(5) + 9); smash(S(6) + .6); fly(S(6) + 8.4); street('octopus_night', () => { use('octopus'); act(); tick({}, 60); on('a'); use('crow'); to(6.5); fly(14.5); to(24.5); }); to(S(6) + 3); flag();
+  },
+  r_crow() { fly(S(1) + 9); fly(S(1) + 17); to(S(2) + 1); fly(S(2) + 4.5); on('g1'); flag(); },
+  r_bear() { use('bear'); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(1) + 12); to(S(2) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); to(S(3) + 1); smash(S(3) + 6.5); flag(); },
+  r_octopus() { to(S(1) + 3); climb(S(1) + 11); to(S(2) + 2); dive(S(2) + 6.5); on('key'); swim(S(3) - 2.5); flag(); },
+  r_turtle() { use('turtle'); to(S(1) + 2); swim(S(1) + 11); acorns(S(3) + 2); flag(); },
+};
+const down = () => { tick({}, 2); tick({ use: true }, 2); tick({}, 10); };
+function ride(n, from, x) { const l = W.pieces.filter(p => p.id === 'lift')[n]; to(from); until('탈것이 돌아옴', () => l.at === 0 && l.time < .1, {}); const c = (l.x + l.w / 2) / TS; to(c); until('탈것 도착', () => l.at === 1, {}, 20); if (x) to(x); }
+function beats(x) { until('박자 발판 ' + x, () => X() >= x, () => { const q = tileAt(Math.floor(X() + 1), Math.floor((P.y + P.h + 4) / TS)); const me = tileAt(Math.floor(X()), Math.floor((P.y + P.h + 4) / TS)); return q && (q.id !== 'beat' || q.on && (q.left > .7 || me?.id === 'beat' && me.args[0] === q.args[0])) ? { right: true } : {}; }, 30); tick({}, 8); }
+const rise = (x, kind = 'crow') => { use(kind); until('떠오르기 ' + x, () => X() >= x && P.ground, () => X() < x ? { right: true, jump: P.vy > 0 } : {}); };
+Object.assign(PLAY, {
+  g_moss() { ride(0, S(1) + 2, S(1) + 13); dive(S(2) + 6.5); on('key'); to(S(2) + 9.5); street('turtle_maple', () => { ride(0, 3, 17); to(22.5); }); to(S(2) + 7); swim(S(2) + 9); acorns(S(3) + 17.5); flag(); },
+  g_lake() { ride(0, S(1) + 3, S(1) + 14); to(S(2) + 1.5); down(); on('v'); to(S(2) + 9); fly(S(2) + 12.5); down(); on('!v'); fly(S(2) + 16.5); street('crow_cap', () => { to(4.5); fly(8.5); down(); on('v'); to(14.5); use('turtle'); swim(21); to(26.5); }); to(S(2) + 15); use('turtle'); flag(); },
+  g_street() {
+    use('crow'); to(S(1) + 2); beats(S(1) + 16.5); to(S(2) + 3.5); down(); to(S(2) + 1.5); fly(S(2) + 5.5); down(); to(S(2) + 9.5); down(); on('g1');
+    to(S(3) + 5); rise(S(3) + 9); to(S(3) + 12); to(S(3) + 10.6); street('crow_headphone', () => { to(16.5); down(); to(14); fly(10.5); down(); to(6.5); down(); on('g'); to(25.5); }); flag();
+  },
+  g_snow() {
+    use('turtle'); to(S(1) + 2); until('미끄럼 출발', () => X() > S(1) + 5, { right: true }); until('얼음 미끄럼', () => X() > S(1) + 20, { act: true }); tick({}, 10); use('crow'); to(S(2) + 4); fly(S(2) + 8.5); street('bear_ski', () => { to(4.5); fly(10.5); fly(17.5); fly(23); to(26.5); }); to(S(2) + 4); ride(0, S(2) + 3); fly(S(2) + 11.5); to(S(2) + 15); to(S(3) + 6); if (!save.forms.includes('bear')) fail('곰돌이 없음');
+    use('bear'); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(4) + 11.5); to(S(5) + 2); smash(S(5) + 7); flag();
+  },
+  g_spa() {
+    use('crow'); to(S(1) + 5); rise(S(1) + 9); to(S(1) + 12.5); fly(S(1) + 10.5); street('bear_towel', () => { use('bear'); to(8.5); tick({}, 10); on('g'); to(12.5); rise(17); to(19.5); }); to(S(1) + 12); use('turtle'); dive(S(2) + 6.5); on('key'); swim(S(2) + 9);
+    to(S(3) + 2); use('bear'); to(S(3) + 7.5); tick({}, 10); on('g1'); to(S(4) - 1); fly(S(4) + 2.5); down(); on('fire'); to(S(4) + 5); rise(S(4) + 11); flag();
+  },
+  g_school() {
+    to(S(1) + 3.5); use('crow'); down(); to(S(1) + 7.5); street('crow_wizard', () => { to(6.5); down(); to(14.5); down(); to(33.5); }); to(S(1) + 5.5); down(); to(S(1) + 13.5); tick({}, 5); on("g1"); to(S(1) + 14.5); down();
+    use('crow'); ride(0, S(2) + 1, S(2) + 12); beats(S(2) + 23); to(S(3) + 1); use('bear'); smash(S(3) + 7); flag();
+  },
+  g_canal() {
+    use('crow'); to(S(1) + 5); rise(S(1) + 9); fly(S(1) + 12.5); street('octopus_festival', () => { to(5.5); rise(9); to(10.7); rise(15); to(20.5); }); to(S(1) + 10.5); to(S(2) + 1); dive(S(2) + 6.5); if (!save.forms.includes('octopus')) fail('문어 없음'); swim(S(2) + 11);
+    to(S(3) + 3); use('octopus'); act(); tick({}, 90); on('g1'); to(S(3) + 4); fly(S(3) + 12); ride(0, S(4) + 1, S(4) + 13); flag();
+  },
+  g_lantern() {
+    to(S(1) + 4); climb(S(1) + 10); climb(S(2) + 5); to(S(2) + 5); use('octopus'); swim(S(2) + 11); use('crow'); fly(S(2) + 13.5); down(); to(S(2) + 11); dive(S(2) + 7.5); down(); swim(S(2) + 5); climb(S(2) + 3.2); down(); on('g1'); use('octopus'); to(S(2) + 5); swim(S(2) + 11); fly(S(2) + 13.5); fly(S(2) + 16.5); street('octopus_lantern', () => { use('octopus'); climb(9.5); use('crow'); to(26.5); }); to(S(2) + 15); until('땅', () => P.ground, {}); to(S(2) + 17.5);
+    use('crow'); to(S(3) + 13); flag();
+  },
+  g_glass() {
+    use('crow'); to(S(1) + 5); rise(S(1) + 11.4); on('key'); to(S(1) + 13.3); to(S(2) + 3.6); street('turtle_flower', () => { to(4.5); use('turtle'); swim(14); use('crow'); to(17.4); rise(22); to(23.5); }); to(S(2) + 1.5);
+    use('bear'); hop(S(2) + 4); until('상자', () => sig('g1'), { right: true }); to(S(2) + 11); use('octopus'); swim(S(3) + 12); flag();
+  },
+  g_harbor() {
+    use('octopus'); to(S(1) + 4.5); act(); tick({}, 60); on('taxi'); until('택시', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(S(1) + 23.5); fly(S(1) + 19.5); street('octopus_captain', () => { use('octopus'); to(6.5); act(); tick({}, 60); on('a'); until('배', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(24.5); }); to(S(1) + 22.5); to(S(2) + 1.5); down(); on('v'); dive(S(2) + 11.5); down(); on('!v'); swim(S(2) + 14); flag();
+  },
+  g_train() {
+    to(S(1) + 7); fly(S(1) + 2.5); on('key'); to(S(1) + 7.5); fly(S(1) + 12); to(S(1) + 14.5); street('bear_conductor', () => { use('crow'); to(24.5); }); to(S(1) + 10); to(S(2) + 7.5); use('bear'); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(3) + 11.5); flag();
+  },
+  g_star() {
+    use('crow'); to(S(1) + 5); rise(S(1) + 9); to(S(1) + 9.5); down(); to(S(2) + 10.5); street('turtle_star', () => { to(4); beats(15); to(17.5); rise(22); to(25.5); }); to(S(2) + 7.5); down(); to(S(2) + 11.5); down(); to(S(2) + 10.5); down(); to(S(2) + 13.5); down(); to(S(2) + 3.5); down(); to(S(2) + 5.5); down(); to(S(2) + 2.5); down(); to(S(2) + 7.5); down(); on('g1');
+    to(S(3) + 2); beats(S(3) + 16); flag();
+  },
+});
+// ── 변주 스테이지 30개 ──
+const land = () => until('착지', () => P.ground, {}), liftNo = (n, k) => { const all = W.pieces.filter(p => p.id === 'lift'); return all.indexOf(all.filter(p => p.chunk === n)[k]); };
+const ink = d => { use('octopus'); tick(d > 0 ? { right: true } : { left: true }, 2); act(); tick({}, 75); };
+const crateTo = (n, x) => { until('상자 ' + x, () => W.pieces.find(p => p.id === 'crate' && p.chunk === n).x / TS >= x - .1, { right: true }); tick({ left: true }, 20); tick({}, 8); };
+function swimTo(x, row) { const h = -(row + .87); until(`헤엄 ${x},${row}`, () => Math.abs(X() - x) < .3 && Math.abs(H() - h) < .35, () => ({ right: X() < x - .15, left: X() > x + .15, jump: H() < h - .15, down: H() > h + .15 }), 30); }
+const seek = x => { use('turtle'); until('찾기 ' + x, () => X() >= x, () => ({ right: true, down: P.water })); tick({}, 8); };
+const sec = n => street(HID['h' + n][0], HID['h' + n][1]);
+const HID = {
+  h21: ['turtle_firefly', () => { to(5.5); down(); to(9.5); down(); to(17.5); }],
+  h22: ['crow_post', () => { to(4.5); fly(7.5); fly(11.5); fly(20.5,true); to(23.5); }],
+  h23: ['turtle_rail', () => { ride(0,3,11.5); use('turtle'); swim(19); to(21.5); }],
+  h24: ['turtle_lotus', () => { dive(12.5); on('key'); swim(15.5); to(21.5); }],
+  h25: ['crow_azalea', () => { ride(0,3,7.5); to(7.5); down(); fly(19.5,true); to(21.5); }],
+  h26: ['crow_shades', () => { to(5.5); down(); to(8.5); down(); to(25.5); }],
+  h27: ['crow_beret', () => { to(8.5); rise(12); to(14.5); land(); to(20.5); }],
+  h28: ['bear_muff', () => { use('bear'); until('상자',()=>sig('g'),{right:true}); tick({left:true},15); hop(13.5); to(21.5); }],
+  h29: ['turtle_swim', () => { dive(8); dive(16); swim(18.5); to(21.5); }],
+  h30: ['bear_sheep', () => { use('bear'); to(13.5); hop(17.5); to(21.5); }],
+  h31: ['bear_egg', () => { use('bear'); smash(8); to(12.5); smash(17); to(21.5); }],
+  h32: ['turtle_snow', () => { to(3.5); use('turtle'); until('물',()=>P.water,{right:true}); swimTo(5,1); to(6.3); down(); swim(9.5); to(10.5); down(); to(19.5); }],
+  h33: ['crow_cat', () => { use('crow'); to(3.5); fly(7); fly(11.5); fly(18,true); to(21.5); }],
+  h34: ['crow_paint', () => { to(4.5); down(); to(5.5); down(); to(13.5); down(); to(21.5); }],
+  h35: ['turtle_school', () => { use('bear'); until('상자',()=>sig('g'),{right:true}); tick({left:true},15); hop(12.5); to(14.5); down(); to(21.5); }],
+  h36: ['bear_band', () => { use('bear'); until('상자',()=>W.pieces.find(p=>p.id==='crate').x/TS>=10.9,{right:true}); tick({left:true},15); use('crow'); fly(11.5); fly(14,true); to(20.5); }],
+  h37: ['crow_book', () => { ride(0,3,9.5); down(); to(21.5); }],
+  h38: ['turtle_wizard', () => { to(5.5); down(); to(16.5); down(); to(21.5); }],
+  h39: ['octopus_mask', () => { use('octopus'); to(4.5); ink(1); climb(13.5); ink(1); to(17); land(); to(25.5); }],
+  h40: ['octopus_whale', () => { dive(5); swimTo(8.5,2); down(); swim(13.5); to(19.5); }],
+  h41: ['octopus_crystal', () => { use('octopus'); to(4.5); down(); climb(10.5); down(); to(14); land(); to(20.5); }],
+  h42: ['octopus_tea', () => { use('octopus'); to(5.5); down(); climb(11); to(16); land(); to(15.5); down(); to(21.5); }],
+  h43: ['bear_yuzu', () => { use('bear'); to(6.5); tick({},10); on('g'); use('crow'); to(10); rise(17); to(20.5); }],
+  h44: ['octopus_frog', () => { use('octopus'); to(4.5); down(); climb(10.5); down(); to(13); land(); dive(15.5); down(); on('g'); swim(18); to(23.5); }],
+  h45: ['bear_sprout', () => { use('bear'); until('상자',()=>sig('g'),{right:true}); tick({left:true},15); hop(13.5); use('octopus'); climb(18.5); to(21.5); }],
+  h46: ['octopus_light', () => { use('octopus'); to(4.5); ink(1); on('a'); to(25.5); }],
+  h47: ['bear_gat', () => { use('bear'); smash(8); use('octopus'); to(9.5); down(); climb(15.5); down(); to(18); land(); to(25.5); }],
+  h48: ['crow_traveler', () => { ride(0,4,14); to(20.5); }],
+  h49: ['octopus_meteor', () => { use('octopus'); to(4.5); ink(1); on('t'); use('crow'); to(12); rise(18); to(21.5); }],
+  h50: ['octopus_keeper', () => { dive(7); swim(11.5); climb(17); to(21.5); }],
+};
+Object.assign(PLAY, {
+  g_fern() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); to(s+5.5); down(); to(s+8.5); down(); to(s+16.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); to(s+1); seek(s+13.4); sec(21); swimTo(s+11.2,0); swim(s+13); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); acorns(s+5.5); swim(s+12); acorns(s+17); }
+    flag();
+  },
+  g_owl() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+3); fly(s+6.5); fly(s+10.5); on('key'); to(s+19); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); fly(s+16); hop(s+18.5); sec(22); to(s+20); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); to(s+14.5); }
+    flag();
+  },
+  g_high() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); ride(L(0),s+2,s+12.5); ride(L(1),s+13,s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+1); dive(s+5.5); down(); on('b'); until('옆굴',()=>X()>=s+9.4,{right:true}); tick({},8); sec(23); to(s+6.5); swim(s+9.5); use('crow'); to(s+8.3); fly(s+11.5); on('a'); to(s+20.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); fly(s+12); }
+    flag();
+  },
+  g_pond() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+3.5); down(); dive(s+5.5); down(); seek(s+9.4); sec(24); to(s+6.5); swim(s+9.3); use('crow'); to(s+8.4); fly(s+11.5); down(); on('g1'); to(s+12.9); land(); rise(s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); dive(s+11.5); swim(s+14); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); to(s+10.5); down(); on('go'); to(s+18.5); }
+    flag();
+  },
+  g_pavil() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); ride(L(0),s+4,s+9.6); on('g1'); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); fly(s+17.4); hop(s+19.5); sec(25); to(s+21); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); acorns(s+5.3); fly(s+11.5); acorns(s+16); }
+    flag();
+  },
+  g_tower() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); ride(L(1),s+3.5,s+9.5); down(); ride(L(0),s+10.5,s+15.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+7.5); down(); to(s+14.5); sec(26); to(s+12.5); down(); to(s+3.5); down(); to(s+7.5); down(); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); fly(s+13); }
+    flag();
+  },
+  g_itae() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+13.5); land(); to(s+13.5); down(); to(s+3.5); land(); to(s+3.5); down(); to(s+5); rise(s+9); land(); to(s+9.5); down(); on('g1'); to(s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+2); fly(s+5.5); down(); on('l'); to(s+15.8); land(); fly(s+19); sec(27); to(s+20.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); to(s+13.5); }
+    flag();
+  },
+  g_slope() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('bear'); to(s+17); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); use('bear'); crateTo(n,s+12); use('crow'); fly(s+12.5); fly(s+14.3,true); sec(28); to(s+16); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('turtle'); acorns(s+17); }
+    flag();
+  },
+  g_pool() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); dive(s+12.5); until('열쇠',()=>sig('key'),{left:true,down:true},25); swim(s+14); to(s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+2); rise(s+8); until('끝',()=>X()>=s+13.4,{right:true}); sec(29); to(s+17); land(); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); smash(s+9); }
+    flag();
+  },
+  g_ranch() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('bear'); to(s+11.5); down(); fly(s+29); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+12.5); ride(L(0),s+12.5,s+17.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+8); rise(s+13.6); to(s+14.5); sec(30); to(s+16.5); }
+    flag();
+  },
+  g_kiln() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+2); rise(s+6); to(s+9.5); down(); rise(s+13.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+13); fly(s+18); sec(31); to(s+20.9); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('bear'); hop(s+5.6); smash(s+8.5); hop(s+1.5); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+13.5); to(s+19.5); }
+    flag();
+  },
+  g_onsen() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+3.5); down(); dive(s+6.5); down(); swim(s+8.5); use('crow'); to(s+8.3); hop(s+8.3); fly(s+10.5); down(); on('go'); to(s+19.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+2); beats(s+13); fly(s+18); sec(32); to(s+20.9); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); acorns(s+4); swim(s+10.5); acorns(s+17); }
+    flag();
+  },
+  g_old() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+3.5); down(); smash(s+15.5); to(s+15.5); down(); on('go'); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+12.5); ride(L(0),s+12.5,s+17.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+13.3); fly(s+16.5); sec(33); to(s+17.8); }
+    flag();
+  },
+  g_mural() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); land(); to(s+3.5); down(); to(s+6.5); down(); to(s+11.5); on('key'); to(s+16.5); sec(34); to(s+14.5); down(); to(s+3.5); down(); to(s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); to(s+4.5); hop(s+7.5); to(s+8.3); hop(s+11.5); to(s+18); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); smash(s+9); }
+    flag();
+  },
+  g_class() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); to(s+10.5); down(); on('go'); to(s+21.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); hop(s+3); hop(s+7.5); until('왼쪽',()=>sig('h1'),{left:true}); tick({right:true},15); until('오른쪽',()=>sig('h2'),{right:true}); tick({left:true},15); hop(s+18.5); to(s+22); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); fly(s+12); to(s+11.5); fly(s+14.5); to(s+15.5); sec(35); to(s+17.8); }
+    flag();
+  },
+  g_yard() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+4); rise(s+9); land(); to(s+9.5); down(); to(s+7.3); land(); to(s+2.5); land(); to(s+2.5); down(); to(s+13.5); land(); to(s+13.5); down(); on('g1'); to(s+18.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); seek(s+9.4); sec(36); use('turtle'); to(s+6.5); swim(s+9.7); to(s+11); fly(s+20); smash(s+26); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); acorns(s+17.5); }
+    flag();
+  },
+  g_library() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); ride(L(1),s+3,s+8.5); ride(L(0),s+8.5,s+22.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+3.5); down(); to(s+5.5); down(); to(s+3.5); down(); to(s+7.5); down(); to(s+14.5); down(); to(s+12.5); down(); on('go'); to(s+20.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+2); beats(s+16.5); fly(s+22); sec(37); to(s+24.9); }
+    flag();
+  },
+  g_broom() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+2); rise(s+18); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); crateTo(n,s+12); use('crow'); fly(s+12.5); fly(s+14.3,true); to(s+15.5); sec(38); to(s+17); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+4.5); to(s+6); rise(s+17.5); }
+    flag();
+  },
+  g_market() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); climb(s+7.5); ink(1); ink(-1); to(s+10.5); land(); ink(1); on('go'); to(s+23.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); seek(s+14.3); sec(39); swimTo(s+4.6,3); on('key'); swimTo(s+12.5,0); swim(s+14); to(s+18.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+2); beats(s+13.5); }
+    flag();
+  },
+  g_whale() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('turtle'); to(s+2); dive(s+4); swimTo(s+3.6,4); down(); on('b'); swimTo(s+13,4); seek(s+15.3); sec(40); swimTo(s+12.8,4); swimTo(s+12.8,2); swimTo(s+8.5,2); down(); on('a'); swimTo(s+12.8,2); swim(s+15.2); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+2); dive(s+5.5); down(); swim(s+9.5); to(s+14.5); down(); use('crow'); to(s+15.5); fly(s+11.5); down(); on('g1'); to(s+20.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); to(s+13.5); }
+    flag();
+  },
+  g_cave() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+3.5); down(); climb(s+9.5); down(); to(s+9.5); use('octopus'); dive(s+12.5); down(); on('g1'); swim(s+16); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('octopus'); to(s+3); ink(1); on('t'); to(s+17); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); smash(s+9); to(s+13); hop(s+15.3); sec(41); to(s+18.8); }
+    flag();
+  },
+  g_night() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); use('octopus'); to(s+5.5); down(); climb(s+9.5); to(s+9.5); to(s+14.5); land(); to(s+14.5); down(); on('go'); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+10); use('crow'); rise(s+16.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+13); fly(s+18); sec(42); to(s+20.9); }
+    flag();
+  },
+  g_valley() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('octopus'); to(s+2.5); ink(1); on('t'); use('crow'); to(s+4); rise(s+17.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); to(s+12.5); down(); fly(s+28); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('turtle'); seek(s+14.3); sec(43); use('turtle'); swimTo(s+4.7,2); on('key'); swimTo(s+12,0); swim(s+14); to(s+18.5); }
+    flag();
+  },
+  g_marsh() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('crow'); to(s+4); rise(s+8.5); fly(s+15); to(s+16.3); on('key'); land(); to(s+16.5); land(); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+2); use('turtle'); seek(s+15.3); sec(44); swimTo(s+12.8,3); swimTo(s+12.8,0); swim(s+15.2); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('bear'); to(s+15); }
+    flag();
+  },
+  g_seed() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); land(); to(s+3.5); down(); to(s+6.5); down(); use('octopus'); tick({right:true},6); ink(1); on('t'); to(s+12.5); down(); to(s+3.5); down(); to(s+20.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); crateTo(n,s+12); use('crow'); fly(s+12.5); fly(s+14.3,true); to(s+15.5); sec(45); to(s+17.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); to(s+1.5); land(); fly(s+18); }
+    flag();
+  },
+  g_bridge() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('octopus'); to(s+3); ink(1); on('p'); to(s+17); ink(1); on('q'); to(s+30); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); to(s+2.5); down(); to(s+10.5); down(); climb(s+14.5); to(s+14.5); down(); on('go'); to(s+24.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('bear'); to(s+12.5); down(); fly(s+28.6); hop(s+30.5); sec(46); to(s+31.8); }
+    flag();
+  },
+  g_pier() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+1.5); down(); climb(s+9.5); use('octopus'); dive(s+13.5); down(); seek(s+17.4); sec(47); swimTo(s+12,1); use('octopus'); swimTo(s+11.6,1); until('탑으로',()=>X()<s+9.9&&P.ground,{left:true,jump:P.water},12); to(s+9.5); down(); to(s+6.5); land(); to(s+6.5); down(); on('g1'); climb(s+9.5); dive(s+13.5); swim(s+17.5); to(s+22.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); ride(L(0),s+3,s+17); ride(L(1),s+18,s+31); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); to(s+13.5); }
+    flag();
+  },
+  g_station() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); ride(L(0),s+3.3,s+17.5); down(); ride(L(1),s+18.5,s+31.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('bear'); until('상자',()=>sig('g1'),{right:true}); tick({left:true},15); hop(s+14); to(s+18.5); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); climb(s+12.8); to(s+14); sec(48); to(s+16.5); }
+    flag();
+  },
+  g_meteor() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('octopus'); to(s+2.7); { const q=W.pieces.find(p=>p.id==='lift'&&p.chunk===n); until('수레',()=>q.at===0&&q.time<.1,{}); to(s+5.5); for (const [t,h] of [['a',3],['b',6]]) { until('높이',()=>H()>=h-.1,{},20); P.face=1; act(); } tick({},60); on('go'); } to(s+9); land(); to(s+23.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+2); rise(s+18); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); use('crow'); to(s+2); beats(s+13); fly(s+18); sec(49); to(s+20.9); }
+    flag();
+  },
+  g_break() {
+    { const n = 1, s = S(n), L = k => liftNo(n, k); use('bear'); to(s+14.5); use('turtle'); dive(s+20.5); down(); on('l'); swim(s+24.2); to(s+29.5); }
+    { const n = 2, s = S(n), L = k => liftNo(n, k); land(); climb(s+9.5); to(s+12.5); land(); fly(s+22.3); smash(s+29); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); land(); to(s+15.5); fly(s+19); sec(50); to(s+22); }
+    flag();
+  },
+});
+const only = '';
+save = newSave();
+for (const id of STAGES) {
+  if (only && id !== only) continue;
+  try {
+    save.forms = friendsAt(id); if (!isOpen(id)) fail('길이 안 열림 ' + id);
+    startStage(id); PLAY[id]();
+    if (!$modal) fail('깃발에 닿지 않음');
+    if (WALK[stepOf(id) + 1] && !$modal.e.textContent.includes('등대 쪽')) fail('갈래길 안내 없음');
+    while ($modal) ui.close(); print(`통과 ${id} ${W.L.name} (${Math.round(W.t)}초)`);
+  } catch (e) { print('실패 ' + id + ' ' + e.message + '\n\u00a7   ' + e.stack.split('\n').filter(l => /a.html/.test(l)).slice(0, 6).map(l => l.match(/at (\S+)/)?.[1] + ':' + l.match(/:(\d+):/)?.[1]).join(' < ')); while ($modal) ui.close(); save.done.push(id); }
+}
+
+// ── 저장 · 가방 · 진행 ──
+const check = (name, ok) => print((ok ? '통과 ' : '실패 ') + name);
+if (!only) {
+  check('아이템 전부 획득', save.items.length === Object.keys(SKINS).length);
+  check('모든 아이템에 얻는 곳이 있음', Object.keys(SKINS).every(i => itemPlace(i).startsWith('스테이지')));
+  ui.close(); startStage('s4'); ui.bag();
+  $modal.e.querySelector('[data-id="turtleturtle_berry"]').click(); ui.close();
+  toTitle(); check('착용이 저장되고 이어하기로 복원', save.equip.turtle === 'turtle_berry' && save.stage === 's4' && save.forms.length === 4);
+  const press = t => [...document.querySelectorAll('button')].find(b => b.textContent === t).click();
+  press('새로하기'); check('새로하기는 먼저 확인', !!$modal && loadSave().items.length === Object.keys(SKINS).length);
+  press('취소'); check('취소하면 저장 유지', mode === 'title' && loadSave().items.length === Object.keys(SKINS).length);
+  press('새로하기'); [...$modal.e.querySelectorAll('button')].at(-1).click();
+  check('새 게임은 거북이만', mode === 'play' && save.forms.join() === 'turtle' && !save.items.length && P.kind === 'turtle');
+  ui.settings(); const t = W.t; check('설정 중 일시정지', mode === 'pause'); ui.close(); check('설정 닫으면 재개', mode === 'play' && W.t === t);
+  toTitle(); localStorage.setItem(SAVE_KEY, '{"v":1,"forms":["dragon"],"items":["없는것","crow_snow"],"equip":{"crow":"x"},"stage":99}'); const s = loadSave();
+  check('이상한 저장 데이터 정리', s.forms.join() === 'turtle' && s.items.join() === 'crow_snow' && !s.equip.crow && s.stage === WALK[0][0]);
+  localStorage.setItem(SAVE_KEY, '{깨짐'); check('깨진 저장은 없는 것으로', loadSave() === null);
+}
+// 시작 직후 첫 프레임 (run-html.sh가 본문을 그대로 실행하므로, 전환 대기 없이 월드가 준비돼야 한다)
+check('시작할 때 전환을 기다리지 않음', /\nfit\(\); showTitle\(\);/.test([...document.scripts].at(-1).textContent));
+for (const s of ['title', ...Object.keys(LEVELS)]) { loadWorld(s); P = null; save = newSave(); mode = 'title'; render(); }
+check('모든 레벨이 오류 없이 그려짐', true);
+// 실수하면 물방울을 타고 체크포인트로
+loadWorld('s1'); save = newSave(); makePlayer(); mode = 'play'; for (let i = 0; i < 20; i++) advance();
+const home = mid(P)[0]; P.x += 300; slip('시험'); const mid0 = P.dead; for (let i = 0; i < 90; i++) advance();
+check('물방울로 체크포인트에 돌아옴', mid0 > 0 && P.dead <= 0 && Math.abs(mid(P)[0] - home) < 2 && P.ground);
+{ localStorage.setItem(SAVE_KEY, '{"v":1,"forms":["turtle","crow","bear"],"items":[],"equip":{},"stage":2,"unlocked":2,"seen":[],"finished":false}');
+  const s = loadSave(); save = s; check('예전 저장을 이어받음', s.stage === 'g_ranch' && s.done.join() === 's1,s2' && isOpen('g_moss') && !isOpen('s4')); }
+save = newSave(); save.forms = [...ORDER]; save.done = ['r_crow', 'r_turtle']; startStage('s4'); clearStage();
+for (let n = 0; $modal?.e.matches('.talk'); n++) { render(); $modal.e.querySelector('button').click(); }
+check('걸은 샛길만 결말에 나옴', sig('lit') && sig('crow') && sig('turtle') && !sig('bear') && $modal.e.textContent.includes('2 / 4'));
+{ const rnd = Math.random; Math.random = () => .1; save = newSave(); save.forms = [...ORDER]; startStage('s1');
+  const at = (kind, id) => { const p = W.pieces.find(p => p.id === id); morph(kind); P.say = null; P.morph = 0; for (const q of W.pieces) q.seen = {}; P.x = p.x; P.y = p.y; lookAround(); return P.say?.text || ''; };
+  check('까마귀는 비밀 입구를 떠올림', at('crow', 'secret').includes('기억났어')); save.items = Object.keys(SKINS);
+  check('이미 찾은 입구는 말하지 않음', !at('crow', 'secret')); startStage('s4');
+  check('문어는 과녁을 알아봄', at('octopus', 'target').includes('먹물'));
+  check('모든 친구에게 대사가 있음', ORDER.every(k => FORMS[k].says && FORMS[k].story.length === 2)); Math.random = rnd; }
+
+// ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
+// 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
+function can(kind, gap, fill, h = 0) {
+  const W0 = 30 + gap, ten = '#'.repeat(10), row = s => s + '\n';
+  LEVELS.zz = '\nname z\ntheme forest\n---\n' + row('.'.repeat(W0)).repeat(12) + (h ? row(ten + '.'.repeat(W0 - 10)).repeat(h) : '') + row(ten + fill.repeat(gap) + '#'.repeat(20) + '<') + row(ten + fill.repeat(gap) + '#'.repeat(20)) + '#'.repeat(W0);
+  for (const at of [1, 4, 8]) for (const j1 of [6, 12, 18, 24, 30]) {
+    save = newSave(); save.forms = [...ORDER]; loadWorld('zz'); makePlayer(); mode = 'play'; placeFeet(5 * TS, (W.L.floor - h) * TS); morph(kind);
+    for (const k in keys) keys[k] = pressed[k] = false; for (let i = 0; i < 20; i++) advance();
+    let t = -1;
+    for (let i = 0; i < 600; i++) {
+      keys.right = true; if (t < 0 && P.ground && P.x > 10 * TS - at) t = 0;
+      const jump = t >= 0 && t !== j1; if (jump && !keys.jump) pressed.jump = true; keys.jump = jump; if (t >= 0) t++;
+      advance(); while ($modal) ui.close();
+      if (P.dead > 0 || P.water || P.y > W.L.floor * TS) break;
+      if (P.ground && t > 2 && P.x + P.w > (10 + gap) * TS) return true;
+    }
+  }
+  return false;
+}
+const reach = (k, f, h) => { let g = 1; while (g < 40 && can(k, g, f, h)) g++; return g - 1; };
+check('까마귀는 구멍을 8칸까지만 난다', can('crow', 8, '^') && !can('crow', 9, '^'));
+check('헤엄 못 치는 친구는 물을 못 넘는다', !['crow', 'bear'].some(k => [0, 3, 6].some(h => can(k, 3, '~', h))));
+delete LEVELS.zz;
+const rule = (name, bad) => { check(name, !bad.length); if (bad.length) print('   ' + bad.join(' / ')); };
+const real = Object.keys(LEVELS).filter(id => !/^(title|ending)$/.test(id)), gaps = [];
+for (const id of real) for (const text of LEVELS[id].split('\n---').slice(1)) {
+  const rows = text.split('\n').slice(1).filter(l => !l.includes(' = ')), tool = /= (lift|beat|crumble|wind|bridge)/.test(text);
+  for (const r of rows) for (const [m] of r.matchAll(/\^+|~+/g)) {
+    if (m[0] === '~' && rows.indexOf(r) === rows.findIndex(l => l.includes('~~')) && !/[A-Za-z]~|~[A-Za-z]/.test(r) && m.length < 3) gaps.push(`${id} 물 ${m.length}칸(3 이상)`);
+    if (m[0] === '^' && (tool ? m.length < 9 : m.length > 7)) gaps.push(`${id} 구멍 ${m.length}칸(${tool ? '장치가 있으면 9 이상' : '날아서는 7 이하'})`);
+  }
+}
+rule('구멍과 물의 너비 규칙', gaps);
+// ── 컨셉 규칙 (CONCEPT.md) ──
+const texts = [...real.map(id => [id, LEVELS[id].split('\n').filter(l => / = (sign|memory)|^name/.test(l)).join(' ')]), ...ORDER.map(k => [k, JSON.stringify(FORMS[k])]), ...Object.entries(SKINS).map(([k, s]) => [k, s.name + s.desc])];
+rule('컨셉에 안 맞는 말이 없음', texts.flatMap(([id, t]) => (t.match(/죽|실패|게임 오버|공격|전투|복수|악당|괴물|목숨|빨리|서둘러|제한 시간|호그와트|해리/g) || []).map(w => `${id} "${w}"`)));
+rule('스테이지마다 이야기 등불과 배경 장면', STAGES.flatMap(id => [/ = memory .+ \| .+/.test(LEVELS[id]) ? '' : id + ' 등불 없음', / = scene /.test(LEVELS[id]) ? '' : id + ' 장면 없음'].filter(Boolean)));
+rule('등불 글은 한 줄 45자 이하', real.flatMap(id => [...LEVELS[id].matchAll(/= memory (.*)/g)].flatMap(m => m[1].split(' | ')).filter(l => l.length > 45).map(l => `${id} ${l.length}자`)));
+rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(LEVELS[id])?.[1]]));
+// 바뀐 직후(아직 한 번도 움직이기 전)에 그려도 오류가 없어야 한다
+{ const bad = []; for (const [n, f] of [['시작', () => startStage('g_moss')], ['다시 시작', restart], ['골목', () => enterStreet('h9')], ['골목 다시 시작', restart], ['나가기', leaveStreet]]) { while ($modal) ui.close(); mode = 'play'; save = newSave(); try { f(); render(); } catch (e) { bad.push(n + ' ' + e.message); } }
+  rule('장면이 바뀐 직후에도 캐릭터가 그려짐', bad);
+  mode = 'busy'; ui.settings(); check('화면 전환 중에는 창이 열리지 않음', !$modal); mode = 'play'; }
+// ── 터치 조작: 손가락 이벤트로 걷고 뛰고 여러 손가락을 함께 쓴다 ──
+{ while ($modal) ui.close(); save = newSave(); startStage('g_moss'); while ($modal) ui.close(); touch.on = true; touch.show();
+  for (const k in keys) delete keys[k]; for (const k in pressed) delete pressed[k];   // 키보드를 한 번도 안 쓴 휴대폰과 같은 상태
+  const pad = $touch.querySelector('.pad'), jump = $touch.querySelector('.jump'), r = pad.getBoundingClientRect();
+  const ev = (t, type, id, x = 0, y = 0) => t.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', bubbles: true, cancelable: true, clientX: r.left + r.width / 2 + x, clientY: r.top + r.height / 2 + y }));
+  for (let i = 0; i < 30; i++) advance(); const x0 = P.x;
+  ev(pad, 'pointerdown', 1, 50); for (let i = 0; i < 30; i++) advance(); const walked = P.x > x0 + 20;
+  ev(jump, 'pointerdown', 2); advance(); advance(); check('걸으면서 점프(두 손가락)', walked && keys.right && keys.jump && P.vy < 0);
+  ev(jump, 'pointerup', 2); ev(pad, 'pointermove', 1, -50); check('밀어서 방향 바꾸기', keys.left && !keys.right && !keys.jump);
+  ev(pad, 'pointermove', 1, 40, 40); check('아래 대각선', keys.right && keys.down);
+  ev(pad, 'pointermove', 1, 50, 8); check('옆으로 밀 때 아래가 눌리지 않음', keys.right && !keys.down);
+  ev(pad, 'pointermove', 1, 0, -50); check('스틱을 위로 밀어도 땅에서는 뛰지 않음', keys.up && !keys.jump && !keys.right);
+  { const use = $touch.querySelector('.use'), box = s => $touch.querySelector(s).getBoundingClientRect(), u = box('.use'), j = box('.jump'), a = box('.act');
+    check('Z가 가장 크고 오른쪽, 점프는 왼쪽 아래, 능력은 왼쪽 위', u.width > j.width && u.width > a.width && u.right > j.right && u.right > a.right && j.left < u.left && j.bottom > u.bottom && a.left < u.left && a.top < u.top);
+    const gap = (p, q) => Math.hypot(p.x + p.width / 2 - q.x - q.width / 2, p.y + p.height / 2 - q.y - q.height / 2) - (p.width + q.width) / 2; check('버튼끼리 겹치지 않음', gap(u, j) > 3 && gap(u, a) > 3 && gap(j, a) > 3);
+    ev(use, 'pointerdown', 3); check('Z 버튼', pressed.use && !keys.down); ev(use, 'pointerup', 3); ev(pad, 'pointerup', 1);
+    ev($touch.querySelector('.zone'), 'pointerdown', 4, 120, -90); check('원 바깥을 누르면 원이 손가락으로 옴', touch.stick && !keys.right && !keys.up); ev(pad, 'pointermove', 4, 170, -90); check('옮겨 온 원에서도 걷기', keys.right);
+    ev(pad, 'pointerup', 4); check('손을 떼면 제자리', !touch.stick && !keys.right && !$pad.style.transform); ev(pad, 'pointerdown', 1, 50); }
+  ui.settings(); touch.show(); check('창이 열리면 버튼이 사라지고 손을 뗌', $touch.hidden && !keys.right && !fingers.size);
+  ui.close(); touch.show(); check('닫아도 저절로 걷지 않음', !$touch.hidden && !keys.right);
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' })); touch.show(); check('키보드를 쓰면 터치 버튼을 숨김', $touch.hidden); dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight' })); }
+{ while ($modal) ui.close(); save = newSave(); startStage('g_moss'); const seen = new Set(); let side = 0; for (let c = 0; c < CHAPTERS.length; c++) { ui.stages(c); for (const b of $modal.e.querySelectorAll('.stage b')) b.textContent === '샛길' ? side++ : seen.add(+b.textContent); } check('스테이지 고르기에 모든 길이 있음', seen.size === WALK.length && side === STAGES.filter(s => s.startsWith('r_')).length);
+  ui.stages(); check('아직 못 간 길은 잠김', $modal.e.querySelectorAll('.stage:not(:disabled)').length === 1); ui.close(); }
+// ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
+(async () => {
+  const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
+  const api = { onUser: f => { say = f; f(null); }, signIn: async () => say(A), signOut: async () => say(null),
+    async read(u) { if (down) throw Error('끊김'); return docs[u] ? { ...docs[u] } : null; },
+    async remove(u) { if (down) throw Error('끊김'); delete docs[u]; say(null); return true; },
+    async write(u, t, rev) { if (down) throw Error('끊김'); if ((docs[u]?.rev || 0) !== rev) throw Error('changed'); docs[u] = { save: t, rev: rev + 1 }; count++; } };
+  const rest = async () => { for (let i = 0; i < 60; i++) await null; }, mk = (stage, done) => ({ ...newSave(), done, stage });
+  const put = s => store.write(SAVE_KEY, s), here = () => loadSave()?.done.length, there = u => JSON.parse(docs[u].save).done.length;
+  const pick = async t => { const b = [...$modal.e.querySelectorAll('button')].find(b => b.textContent === t); b.click(); await rest(); };
+  const title = async () => { while ($modal) ui.close(); showTitle(); await rest(); };
+  try {
+    localStorage.clear(); while ($modal) ui.close(); showTitle();
+    check('파일로 열면 로그인 대신 안내가 나옴', !!$title.querySelector('[data-cloud=label]') && (await cloud.click(), $modal.e.textContent.includes('웹 주소'))); ui.close();
+    const [o1, o2, o3] = WALK.map(w => w[0]);
+    const cont = () => !$title.querySelector('button').disabled;
+    put(newSave()); await title(); check('갓 시작한 저장이면 이어하기가 흐림', !cont() && !$title.querySelector('small'));
+    put({ ...newSave(), items: [Object.keys(SKINS)[0]] }); await title(); check('첫 스테이지라도 얻은 것이 있으면 이어하기', cont());
+    put(mk(o2, [o1])); cloud.use(api); await cloud.click(); await rest();
+    check('처음 로그인하면 이 기기 저장이 올라감', there('a') === 1 && cloud.state === 'ok');
+    await title(); check('메인 화면에 계정과 저장 상태가 나옴', ['가', '클라우드에 저장됨', '로그아웃'].every(t => $title.querySelector('.account').textContent.includes(t)) && $title.querySelector('small').textContent.includes(nameOf(o2)));
+    count = 0; await title(); check('바뀐 것이 없으면 다시 올리지 않음', count === 0);
+    docs.a = { save: saveText(mk(o3, [o1, o2])), rev: 2 }; await title();
+    check('다른 기기에서 더 한 저장을 받아 옴', here() === 2 && !$modal && save.done.length === 2);
+    startGame(loadSave()); while ($modal) ui.close(); docs.a = { save: saveText(mk(o1, [])), rev: 3 }; await cloud.sync(); await rest();
+    check('노는 중에는 저장을 바꾸지 않음', here() === 2 && cloud.state === 'wait' && mode === 'play');
+    save.seen = []; save.done = [o1]; persist(); await title();
+    check('양쪽이 다르면 덮어쓰지 않고 물음', !!$modal && here() === 1 && there('a') === 0 && $modal.e.textContent.includes('어느 저장'));
+    await pick('나중에'); await title(); check('나중에를 고르면 둘 다 그대로', cloud.state === 'later' && here() === 1 && docs.a.rev === 3);
+    await cloud.sync(); await rest(); await pick('이 기기'); check('이 기기를 고르면 클라우드에 올라감', there('a') === 1 && docs.a.rev === 4 && cloud.state === 'ok');
+    docs.a = { save: saveText(mk(o3, [o1, o2])), rev: 5 }; put(mk(o1, [])); await title(); await pick('클라우드');
+    check('클라우드를 고르면 받아 오고 전 저장은 따로 보관', here() === 2 && store.read(BACKUP_KEY).done.length === 0);
+    down = true; save = mk(o1, [o1]); persist(); await cloud.sync(); check('끊기면 이 기기에 남김', cloud.state === 'error' && here() === 1 && there('a') === 2);
+    down = false; await cloud.sync(); await rest(); check('다시 연결되면 올라감', there('a') === 1 && cloud.state === 'ok');
+    await cloud.leave(); await rest(); check('로그아웃해도 이 기기 저장은 남음', here() === 1 && !cloud.user && cloud.label() === '구글로 로그인');
+    await title(); say(B); await rest(); check('다른 계정에는 묻고 나서 담음', !!$modal && !docs.b);
+    await pick('새로 시작'); check('다른 계정으로 새로 시작', !loadSave() && !docs.b && there('a') === 1);
+    docs.b = { save: '{깨짐', rev: 1 }; put(mk(o2, [o1])); await title(); check('깨진 클라우드 저장은 덮어쓰지 않음', cloud.state === 'error' && docs.b.rev === 1 && here() === 1);
+    delete docs.b; store.write(LINK_KEY, { uid: 'ub', rev: 4, sent: '' }); await title(); check('계정 번호로 맞추던 저장은 묻지 않고 이메일로 옮김', !$modal && docs.b?.rev === 1 && store.read(LINK_KEY).id === 'b');
+    docs.b = { save: saveText(mk(o3, [o1, o2])), rev: 7 }; localStorage.removeItem(LINK_KEY); put(newSave()); await title(); check('빈 기기에서 로그인하면 묻지 않고 받아 옴', !$modal && here() === 2);
+    put(newSave()); await title(); check('로그인한 채 새로 시작한 것은 되돌리지 않음', here() === 0 && there('b') === 0); save = mk(o2, [o1]); persist(); await cloud.sync();
+    down = true; cloud.account(); await pick('클라우드 저장 삭제'); await pick('삭제'); check('삭제에 실패하면 그대로 남음', !!docs.b && !!cloud.user);
+    down = false; cloud.account(); await pick('클라우드 저장 삭제'); await pick('취소'); check('삭제는 먼저 확인', !!docs.b);
+    cloud.account(); await pick('클라우드 저장 삭제'); await pick('삭제'); check('클라우드 저장을 지우고 이 기기 저장은 남김', !docs.b && !cloud.user && here() === 1 && !store.read(LINK_KEY));
+    say(null); clearTimeout(cloud.timer);
+  } catch (e) { check('클라우드 저장 검사 ' + e.message + ' ' + e.stack.split('\n')[1], false); }
+  check('클라우드 검사를 끝까지 함', true);
+})();

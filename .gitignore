@@ -1,0 +1,7 @@
+# 게시할 때 Tools/build-site.sh가 다시 만드는 사본
+site/
+# Firebase CLI 캐시와 로그
+.firebase/
+*-debug.log
+# 개인 설정
+.claude/settings.local.json
