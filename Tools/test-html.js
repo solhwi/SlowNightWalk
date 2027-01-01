@@ -570,6 +570,9 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
       if (!Number.isFinite(P.x + P.y + P.vx + P.vy) || P.x < -TS || P.x > W.w * TS || P.y > (W.h + 1) * TS) { bad.push('밖 ' + W.id); break; } stuck = P.dead <= 0 && solidsIn({ x: P.x + 5, y: P.y + 5, w: P.w - 10, h: P.h - 10 }).length ? stuck + 1 : 0; if (stuck > 60) { bad.push('낌 ' + W.id); break; } }
     for (const q in keys) keys[q] = pressed[q] = false; }
   while ($modal) ui.close(); check(`아무렇게나 ${n}걸음 눌러도 오류나 끼임이 없음 ` + bad, n > 30000 && !bad.length); }
+{ const all = Object.values(AMBIENT).join(' ').split(' '), lost = all.filter((t, i) => !THEMES[t] || all.indexOf(t) !== i), calls = [], fake = () => ({ gain: P2(), frequency: P2(), connect(x) { return x; }, start() {}, stop() {}, type: '' }), P2 = () => ({ value: 0, setValueAtTime(v) { calls.push(v); }, linearRampToValueAtTime(v) { calls.push(v); }, exponentialRampToValueAtTime(v) { calls.push(v); }, setTargetAtTime() {} });   // K-04
+  const ac = { sampleRate: 8000, createGain: fake, createOscillator: fake, createBiquadFilter: fake, createBufferSource: fake, createBuffer: (c, n) => ({ sampleRate: 8000, getChannelData: () => new Float32Array(n) }) }; const gaps = Object.keys(AMBIENT).flatMap(k => Array.from({ length: 30 }, () => ambientNote(ac, {}, k, 1))), loud = calls.filter(v => v < 1); hush.buf = null;
+  check('장소의 소리가 배경과 맞고 작고 드문드문함 (K-04) ' + lost, !lost.length && Math.min(...gaps) > 1 && Math.max(...loud) <= .16 && ambientOf('title') === 'bugs' && !ambientOf('x', 'library')); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

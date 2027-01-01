@@ -5581,6 +5581,39 @@ function musicBus(ac, dest) {                                   // 은은한 메
   return bus;
 }
 const music = { name: '', master: null, bus: null, bar: 0, next: 0 };
+// 장소의 소리. 음악 밑에 아주 작게 깔린다: bugs 풀벌레, waves 파도, wind 바람, drip 물방울, town 먼 거리의 웅성임. 적지 않은 곳은 조용하다
+const AMBIENT = {
+  bugs: 'moss fern forest owl park high pond pavil old mural yard marsh nest', waves: 'songdo bridge pier light break canal tide shore', wind: 'winter train ski slope onsen cliff ranch star meteor broom station valley',
+  drip: 'spa pool kiln mine cave whale glass seed', town: 'hong tower itae market taipei night street',
+};
+const ambientOf = (id, theme) => id === 'title' ? 'bugs' : Object.keys(AMBIENT).find(k => AMBIENT[k].split(' ').includes(theme)) || '';
+function hush(ac) {                                              // 부드러운 바람 결. 파도와 바람의 재료
+  if (hush.buf?.sampleRate === ac.sampleRate) return hush.buf;
+  const n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let v = 0;
+  for (let i = 0; i < n; i++) { v = v * .985 + (Math.random() * 2 - 1) * .1; d[i] = v; } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000);
+  return hush.buf = b;
+}
+// 소리 한 번을 t에 놓고 다음 소리까지의 시간을 돌려준다
+function ambientNote(ac, out, kind, t) {
+  const g = ac.createGain(); g.connect(out); g.gain.setValueAtTime(0, t);
+  if (kind === 'bugs') {
+    const o = ac.createOscillator(), n = 3 + Math.floor(Math.random() * 4); o.frequency.value = 3600 + Math.random() * 900; o.connect(g); o.start(t);
+    for (let i = 0; i < n; i++) { g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(.022, t + i * .07 + .018); g.gain.linearRampToValueAtTime(0, t + i * .07 + .055); } o.stop(t + n * .07 + .1); return 1.2 + Math.random() * 2.6;
+  }
+  if (kind === 'drip') { const o = ac.createOscillator(), f = 620 + Math.random() * 500; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + .09); o.connect(g); g.gain.linearRampToValueAtTime(.035, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + .5); o.start(t); o.stop(t + .55); return 2.2 + Math.random() * 4; }
+  const [cut, loud, len, gap] = { waves: [620, .16, 7.5, 5.6], wind: [420, .1, 9, 7], town: [240, .07, 10, 7] }[kind], s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  s.buffer = hush(ac); s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(cut * .5, t); f.frequency.linearRampToValueAtTime(cut, t + len * .45); f.frequency.linearRampToValueAtTime(cut * .45, t + len);
+  g.gain.linearRampToValueAtTime(loud, t + len * .45); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f).connect(g); s.start(t, Math.random() * 3); s.stop(t + len); return gap + Math.random() * 1.5;
+}
+const ambient = { kind: '', bus: null, next: 0 };
+function updateAmbient(ac, out, now) {
+  const kind = ambientOf(W.id, W.L.theme);
+  if (kind !== ambient.kind) { const old = ambient.bus; if (old) { old.gain.setTargetAtTime(0, now, .5); setTimeout(() => old.disconnect(), 4000); } const bus = ac.createGain(); bus.connect(out); Object.assign(ambient, { kind, bus, next: now + .6 }); }
+  if (!kind || !options.music) return;
+  if (ambient.next < now) ambient.next = now + .05;
+  while (ambient.next < now + 1) ambient.next += ambientNote(ac, ambient.bus, kind, ambient.next);
+}
+
 function updateMusic() {
   if (!W || !navigator.userActivation?.hasBeenActive || document.hidden) return;
   try {
@@ -5596,6 +5629,7 @@ function updateMusic() {
     }
     if (music.next < now) music.next = now + .05;
     while (music.next < now + 1) music.next += playBar(audio, music.bus, TRACKS[name], music.bar++, music.next);
+    updateAmbient(audio, music.master, now);
   } catch { /* 소리는 없어도 진행에 지장 없음 */ }
 }
 setInterval(updateMusic, 150);
