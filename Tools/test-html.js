@@ -469,6 +469,9 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
   const label = s.textContent, seen = [tap(), tap(), tap()].join(); check('휴대폰의 다음 친구 버튼', one && !s.hidden && label.includes('까마귀') && seen === 'crow,bear,turtle' && !fingers.size);
   const r = q => $touch.querySelector(q).getBoundingClientRect(), a = r('.swap'), gap = q => { const b = r(q); return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) - (a.width + b.width) / 2; };
   check('다음 친구 버튼이 다른 버튼과 겹치지 않음', gap('.use') > 3 && gap('.act') > 3); touch.on = false; touch.show(); }
+{ while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); const w = W.pieces.find(p => p.id === 'water'), turn = () => { morph(nextForm()); for (let i = 0; i < 30; i++) advance(); return P.kind; };   // U-05
+  placeFeet(w.x + 48, w.y + 30); for (let i = 0; i < 5; i++) advance(); const wet = P.water; check('물속에서는 헤엄치는 친구로 건너뛰어 바뀜', wet && [turn(), turn()].join() === 'octopus,turtle');
+  save.forms = ['turtle', 'crow']; touch.on = true; touch.show(); check('물속에서 바꿀 친구가 없으면 버튼을 숨김', $touch.querySelector('.swap').hidden); touch.on = false; touch.show(); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

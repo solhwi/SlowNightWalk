@@ -4410,7 +4410,8 @@ function makePlayer() {
 }
 function placeFeet(x, y) { P.x = x - P.w / 2; P.y = y - P.h - .01; P.vx = P.vy = 0; P.dead = 0; P.ground = false; P.mem = {}; }
 
-const nextForm = (d = 1) => { const o = save.forms; return o[(o.indexOf(P.kind) + d + o.length) % o.length]; };
+const nextForm = (d = 1) => { const o = save.forms.filter(k => !P.water || k === P.kind || FORMS[k].traits.includes('swim'));   // 물속에서는 헤엄치는 친구끼리만
+  return o[(o.indexOf(P.kind) + d + o.length) % o.length]; };
 function morph(kind) {
   if (P.dead > 0 || kind === P.kind || P.morph > .1) return;
   const f = FORMS[kind], [cx] = mid(P);
@@ -5669,7 +5670,7 @@ const touch = {
     if ($touch.hidden !== hide) $touch.hidden = hide;
     if (hide || !P) return;
     const near = P.near?.label.slice(2) || '', skill = { turtle: '웅크리기', bear: '부수기', octopus: '먹물' }[P.kind] || '';   // 지금 할 수 있는 일을 버튼에 적는다
-    const swap = $touch.querySelector('.swap'), pal = FORMS[nextForm()].name; swap.hidden = save.forms.length < 2; if (swap.lastChild.textContent !== pal) swap.lastChild.textContent = pal;   // 다음 친구
+    const swap = $touch.querySelector('.swap'), pal = FORMS[nextForm()].name; swap.hidden = nextForm() === P.kind; if (swap.lastChild.textContent !== pal) swap.lastChild.textContent = pal;   // 다음 친구
     for (const [cls, word, idle] of [['.use', near, '살펴보기'], ['.act', skill, '능력']]) { const b = $touch.querySelector(cls), s = b.querySelector('span'); if (s.textContent !== (word || idle)) s.textContent = word || idle; b.classList.toggle('ready', !!word); }
   },
   apply() {
