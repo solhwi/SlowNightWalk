@@ -4480,7 +4480,15 @@ function makePlayer() {
   P.w = FORMS[P.kind].w; P.h = FORMS[P.kind].h;
   placeFeet(...W.spawn);
 }
-function placeFeet(x, y) { P.x = x - P.w / 2; P.y = y - P.h - .01; P.vx = P.vy = 0; P.dead = 0; P.ground = false; P.mem = {}; }
+function placeFeet(x, y) { P.x = x - P.w / 2; P.y = y - P.h - .01; P.vx = P.vy = 0; P.dead = 0; P.ground = false; P.mem = {}; fitIn(); }
+function fitIn() {                                              // 몸이 더 큰 친구로 내려와도 벽에 걸치지 않게 옆으로 비키고, 그래도 좁으면 들어가는 친구로 바꾼다
+  const cx = P.x + P.w / 2, feet = P.y + P.h;
+  for (const kind of [P.kind, ...save.forms]) for (const dx of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20]) {
+    const f = FORMS[kind], b = { x: cx - f.w / 2 + dx, y: feet - f.h, w: f.w, h: f.h }; if (solidsIn(b).length) continue;
+    Object.assign(P, b); if (kind !== P.kind) { P.kind = kind; ui.hud(); } return;
+  }
+  const [sx, sy] = W.spawn || [cx, feet]; if (Math.abs(sx - cx) + Math.abs(sy - feet) > 1) { W.cp = null; placeFeet(sx, sy); }   // 들어갈 자리가 없으면 길의 시작으로
+}
 
 const nextForm = (d = 1) => { const o = save.forms.filter(k => !P.water || k === P.kind || FORMS[k].traits.includes('swim'));   // 물속에서는 헤엄치는 친구끼리만
   return o[(o.indexOf(P.kind) + d + o.length) % o.length]; };
@@ -4591,6 +4599,7 @@ function hit(kind, box) {
 
 function stepPlayer() {
   if (P.dead > 0) return floatBack();
+  if (P.y > (W.h + 2) * TS) return slip('앗, 길을 벗어났네. 다시 걷자');   // 만약을 위한 그물
   const i = { move: (keys.right ? 1 : 0) - (keys.left ? 1 : 0), down: keys.down, useP: pressed.use, jump: keys.jump || keys.up && P.water, jumpP: pressed.jump, act: keys.act, actP: pressed.act };
   const f = FORMS[P.kind];
   P.anim += STEP; P.morph = Math.max(0, P.morph - STEP);

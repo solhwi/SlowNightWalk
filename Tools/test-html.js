@@ -561,6 +561,15 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
     if (lines.length < 3 || heard.join() !== lines.map(l => l[1]).join()) bad.push(id + heard.length); if (lines.some(l => l[1].length > 32)) bad.push(id + ' 김'); pressed.left = keys.left = true; for (let i = 0; i < 12; i++) advance(); keys.left = false; if (W.rest || p.on) bad.push(id + ' 안 일어남');
     save.forms = ['turtle']; W.rest = 5; if (benchLine() && benchLine().kind !== 'turtle') bad.push(id + ' 못 만난 친구가 말함'); W.rest = 0; }
   check('벤치마다 만난 친구들이 이야기를 나누고 일어나면 끝남 ' + bad, spots.length === 4 && !bad.length); }
+{ while ($modal) ui.close(); const bad = []; for (const id of [...STAGES, 'h2', 'h9', 'h21']) { save = newSave(); save.forms = [...ORDER]; loadWorld(id); makePlayer(); const fl = W.L.floor;   // U-14: 벽에 바짝 붙은 자리로 어떤 친구가 내려와도 벽에 걸치지 않는다
+    for (let x = 1; x < W.w - 1; x++) for (const [side, edge] of [[-1, 0], [1, 1]]) if (!solidTile(x, fl - 1) && solidTile(x, fl) && solidTile(x + side, fl - 1)) for (const k of ORDER) { P.kind = k; P.w = FORMS[k].w; P.h = FORMS[k].h; const at = (x + edge) * TS - side * FORMS.crow.w / 2; placeFeet(at, fl * TS); if (solidsIn(P).length) bad.push(`${id} ${x} ${k}`); } }
+  save.forms = [...ORDER]; startStage('g_moss'); mode = 'play'; P.y = (W.h + 3) * TS; for (let i = 0; i < 100; i++) advance(); if (P.y > W.h * TS || P.dead > 0) bad.push('그물'); { const g = W.pieces.find(p => p.id === 'ground' && solidTile(p.x / TS + 1, p.y / TS) && p.y / TS > W.L.floor); W.cp = [W.spawn[0], (W.L.floor + 3) * TS]; placeFeet(...W.cp); if (solidsIn(P).length) bad.push('땅속 체크포인트'); } check('벽 옆으로 돌아와도 벽에 끼거나 땅 밑으로 빠지지 않음 (U-14) ' + bad.slice(0, 5), !bad.length); }
+{ let seed = 424243, n = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, bad = [], k = {};   // 아무렇게나 누르는 봇: 오류, 땅속, 길 밖이 없어야 한다
+  for (const id of STAGES) { while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage(id); mode = 'play'; placeFeet((W.L.chunks[Math.floor(rnd() * W.L.chunks.length)].x + 1.5) * TS, W.L.floor * TS); let stuck = 0;
+    for (let i = 0; i < 1500 && !$modal; i++) { if (i % 30 === 0) { for (const [q, c] of [['left', .3], ['right', .55], ['down', .15], ['jump', .4], ['act', .25], ['use', .2]]) k[q] = rnd() < c; if (rnd() < .2) morph(ORDER[Math.floor(rnd() * 4)]); } for (const q in k) { pressed[q] = k[q] && !keys[q]; keys[q] = k[q]; } advance(); n++;
+      if (!Number.isFinite(P.x + P.y + P.vx + P.vy) || P.x < -TS || P.x > W.w * TS || P.y > (W.h + 1) * TS) { bad.push('밖 ' + W.id); break; } stuck = P.dead <= 0 && solidsIn({ x: P.x + 5, y: P.y + 5, w: P.w - 10, h: P.h - 10 }).length ? stuck + 1 : 0; if (stuck > 60) { bad.push('낌 ' + W.id); break; } }
+    for (const q in keys) keys[q] = pressed[q] = false; }
+  while ($modal) ui.close(); check(`아무렇게나 ${n}걸음 눌러도 오류나 끼임이 없음 ` + bad, n > 30000 && !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
