@@ -4763,7 +4763,8 @@ const PIECES = {
   },
   exit: {                                                       // 히든 스트리트의 입구이자 출구
     init(p) { W.spawn = [p.x + 16, p.y + TS]; },
-    touch(p, i) { near(p, 'Z 나가기'); if (i.useP) leaveStreet(); },
+    update(p) { p.ready ||= !!P && !overlap({ x: P.x - 2, y: P.y - 2, w: P.w + 4, h: P.h + 4 }, p); },   // 한 번 벗어나야 켜진다. Z를 두 번 눌러도 튕겨 나오지 않게
+    touch(p, i) { if (!p.ready) return; near(p, 'Z 나가기'); if (i.useP) leaveStreet(); },
     draw: () => art('portal'),
   },
 };

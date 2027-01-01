@@ -453,6 +453,14 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
   dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' })); touch.show(); check('키보드를 쓰면 터치 버튼을 숨김', $touch.hidden); dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight' })); }
 { while ($modal) ui.close(); save = newSave(); startStage('g_moss'); const seen = new Set(); let side = 0; for (let c = 0; c < CHAPTERS.length; c++) { ui.stages(c); for (const b of $modal.e.querySelectorAll('.stage b')) b.textContent === '샛길' ? side++ : seen.add(+b.textContent); } check('스테이지 고르기에 모든 길이 있음', seen.size === WALK.length && side === STAGES.filter(s => s.startsWith('r_')).length);
   ui.stages(); check('아직 못 간 길은 잠김', $modal.e.querySelectorAll('.stage:not(:disabled)').length === 1); ui.close(); }
+{ while ($modal) ui.close(); const stay = [], back = [], go1 = k => { for (const a of ['left', 'right', 'use']) { pressed[a] = !!k[a] && !keys[a]; keys[a] = !!k[a]; } advance(); };   // U-01
+  for (const h of Object.keys(LEVELS).filter(i => /^h\d/.test(i))) {
+    save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); enterStreet(h); const x0 = P.x;
+    for (let i = 0; i < 40; i++) go1({ use: i % 8 < 4 }); if (!W.parent) { stay.push(h); continue; }
+    for (let i = 0; i < 90 && P.x < x0 + 50; i++) go1({ right: true }); for (let i = 0; i < 90 && P.x > x0; i++) go1({ left: true });
+    go1({}); go1({ use: true }); go1({}); if (W.parent) back.push(h);
+  }
+  check('골목에 들어서서 Z를 거듭 눌러도 나가지지 않음 ' + stay, !stay.length); check('골목에서 돌아오면 나갈 수 있음 ' + back, !back.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
