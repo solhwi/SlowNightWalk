@@ -74,7 +74,7 @@ function ride(n, from, x) { const l = W.pieces.filter(p => p.id === 'lift')[n]; 
 function beats(x) { until('박자 발판 ' + x, () => X() >= x, () => { const q = tileAt(Math.floor(X() + 1), Math.floor((P.y + P.h + 4) / TS)); const me = tileAt(Math.floor(X()), Math.floor((P.y + P.h + 4) / TS)); return q && (q.id !== 'beat' || q.on && (q.left > .7 || me?.id === 'beat' && me.args[0] === q.args[0])) ? { right: true } : {}; }, 30); tick({}, 8); }
 const rise = (x, kind = 'crow') => { use(kind); until('떠오르기 ' + x, () => X() >= x && P.ground, () => X() < x ? { right: true, jump: P.vy > 0 } : {}); };
 Object.assign(PLAY, {
-  g_moss() { ride(0, S(1) + 2, S(1) + 13); dive(S(2) + 6.5); on('key'); to(S(2) + 9.5); street('turtle_maple', () => { ride(0, 3, 17); to(22.5); }); to(S(2) + 7); swim(S(2) + 9); acorns(S(3) + 17.5); flag(); },
+  g_moss() { ride(0, S(1) + 2, S(1) + 13); dive(S(2) + 6.5); on('key'); to(S(2) + 9.5); street('turtle_maple', () => { ride(0, 3, 17); to(22.5); }); to(S(2) + 7); swim(S(2) + 9); ride(1, S(3) + 4, S(3) + 11); to(S(3) + 17.5); flag(); },
   g_lake() { ride(0, S(1) + 3, S(1) + 14); to(S(2) + 1.5); down(); on('v'); to(S(2) + 9); fly(S(2) + 12.5); down(); on('!v'); fly(S(2) + 16.5); street('crow_cap', () => { to(4.5); fly(8.5); down(); on('v'); to(14.5); use('turtle'); swim(21); to(26.5); }); to(S(2) + 15); use('turtle'); flag(); },
   g_street() {
     use('crow'); to(S(1) + 2); beats(S(1) + 16.5); to(S(2) + 3.5); down(); to(S(2) + 1.5); fly(S(2) + 5.5); down(); to(S(2) + 9.5); down(); on('g1');
@@ -158,7 +158,7 @@ Object.assign(PLAY, {
   g_fern() {
     { const n = 1, s = S(n), L = k => liftNo(n, k); to(s+2.5); down(); to(s+5.5); down(); to(s+8.5); down(); to(s+16.5); }
     { const n = 2, s = S(n), L = k => liftNo(n, k); to(s+1); seek(s+13.4); sec(21); swimTo(s+11.2,0); swim(s+13); }
-    { const n = 3, s = S(n), L = k => liftNo(n, k); acorns(s+5.5); swim(s+12); acorns(s+17); }
+    { const n = 3, s = S(n), L = k => liftNo(n, k); hop(s+7.5); hop(s+9.5); swim(s+14); hop(s+19); }
     flag();
   },
   g_owl() {
