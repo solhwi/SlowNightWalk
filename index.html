@@ -14,8 +14,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--moon);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
   #root{position:fixed;left:50%;top:50%;width:960px;height:544px;transform-origin:0 0;overflow:hidden;background:#000}
-  canvas#game{position:absolute;inset:0;width:960px;height:544px}
-  #ui,.layer{position:absolute;inset:0}
+  canvas#game{position:absolute;inset:0;width:100%;height:544px}
+  .layer{position:absolute;inset:0} #ui{position:absolute;top:0;bottom:0;left:50%;width:960px;margin-left:-480px} #ui>.shade,#ui>.fade{left:-200px;right:-200px}   /* 화면이 넓어져도 창과 버튼은 가운데 960에 둔다 */
   #ui{pointer-events:none} #ui>*{pointer-events:auto}
   h1,h2,button,.jua{font-family:Jua,"Malgun Gothic",sans-serif;font-weight:400}
   button{font-size:17px;color:var(--moon);background:var(--wood);border:1.5px solid var(--brass);border-radius:6px;padding:7px 16px;cursor:pointer}
@@ -4406,7 +4406,8 @@ const stageItems = s => words(s, 'secret').flatMap(h => words(h, 'item'));
 const itemPlace = i => { const n = WALK.findIndex(w => stageItems(w[0]).includes(i)); return n < 0 ? '어딘가' : `스테이지 ${n + 1}의 히든 스트리트`; };
 
 // ═══ 4. 월드 · 물리 ═════════════════════════════════════════════════════════
-const TS = 32, VW = 960, VH = 544, GRAV = 1400, STEP = 1 / 60, FLOAT = 1.1;
+let VW = 960;                                                    // 보이는 너비. 긴 휴대폰에서는 fit()이 화면 비율에 맞춰 1300까지 넓힌다
+const TS = 32, VH = 544, GRAV = 1400, STEP = 1 / 60, FLOAT = 1.1;
 let W = null, P = null, mode = 'title', clock = 0;
 const keys = {}, pressed = {};
 
@@ -5536,7 +5537,7 @@ const skinOf = k => save.equip[k];
 function drawWorld() {
   const cx = Math.round(W.camX || 0), cy = Math.round(W.camY || 0), th = THEMES[W.L.theme] || THEMES.forest, g0 = W.L.floor * TS - cy;
   art(th.sky);
-  if (ART[th.sky][2].moon) disc('#f2ecc8', ...moonAt((W.parent?.W || W).id), 28);
+  if (ART[th.sky][2].moon) { const [mx, my] = moonAt((W.parent?.W || W).id); disc('#f2ecc8', mx + (VW - 960) / 2, my, 28); };
   for (const [name, par, gap, flat] of th.layers) {
     const [w, h] = ART[name], off = cx * par, base = Math.floor(off / gap);
     for (let i = -1; i < VW / gap + 2; i++) {
@@ -5869,7 +5870,7 @@ const ui = {
 };
 
 // ═══ 10. 진행 ═══════════════════════════════════════════════════════════════
-function showTitle() { save = loadSave() || newSave(); P = null; loadWorld('title'); W.camX = W.camY = 0; mode = 'title'; ui.title(); }
+function showTitle() { save = loadSave() || newSave(); P = null; loadWorld('title'); W.camX = (960 - VW) / 2; W.camY = 0; mode = 'title'; ui.title(); }
 function toTitle() { go(showTitle); }
 function startGame(s) { const spot = store.read(SPOT_KEY); save = s; P = null; persist(); startStage(save.stage, spot); }
 // 중간부터 시작해도 풀리는가: 남은 구간이 쓰는 신호와 열쇠가 모두 남은 구간에서 나와야 한다
@@ -5920,7 +5921,7 @@ function ending() {                                             // 걸어 본 �
   const walked = Object.keys(extra).filter(k => save.done.includes('r_' + k));
   go(() => {
     $hud?.remove(); $hud = null; capFor = null; $cap.classList.remove('on');
-    loadWorld('ending'); W.camX = W.camY = 0; P.near = null; mode = 'pause';
+    loadWorld('ending'); W.camX = (960 - VW) / 2; W.camY = 0; P.near = null; mode = 'pause';
     ui.talk([
       ['turtle', '다 왔다! …어라, 등대가 잠들어 있네.'], ['octopus', '안녕, 등대야! 켜는 순서는 전부 외워 뒀어. 손잡이, 유리, 불씨.'],
       ['bear', '손잡이는 내가 돌릴게. 으랏… 으악! 도, 돌아갔다! 내가 한 거야?'], ['crow', '유리는 이 몸이 닦았지! 자, 세상에서 제일 큰 반짝이야!', () => { setSig('lit'); sfx('clear'); }],
@@ -5996,7 +5997,7 @@ const touch = {
   },
   size: () => Math.max(1, Math.min(1.5, innerWidth / 844, innerHeight / 390)),                // 큰 화면에서는 버튼도 커진다
   show() {                                                      // 놀고 있을 때만 보인다. 사라지면 손가락도 놓은 것으로 친다
-    document.documentElement.classList.toggle('touch', touch.on); document.documentElement.classList.toggle('lefty', !!options.lefty);
+    document.documentElement.classList.toggle('touch', touch.on); document.documentElement.classList.toggle('lefty', !!options.lefty); if (touch.fitted !== touch.on) fit();
     const hide = !touch.on || mode !== 'play' && mode !== 'busy';
     if (hide && fingers.size) { fingers.clear(); touch.apply(); }
     if ($touch.hidden !== hide) $touch.hidden = hide;
@@ -6063,6 +6064,9 @@ const $root = document.getElementById('root');
 let pixel = 1;
 function fit() {
   document.documentElement.style.setProperty('--k', touch.size());
+  const wide = touch.on ? Math.max(960, Math.min(1300, Math.round(VH * innerWidth / innerHeight))) : 960; touch.fitted = touch.on;
+  if (wide !== VW) { VW = wide; if (typeof W !== 'undefined' && W) W.camX = /^(title|ending)$/.test(W.id) ? (960 - VW) / 2 : null; }
+  $root.style.width = VW + 'px';
   const s = Math.min(innerWidth / VW, innerHeight / VH);
   $root.style.transform = `scale(${s}) translate(-50%,-50%)`;
   pixel = Math.max(1, Math.min(3, s * devicePixelRatio)); cv.width = VW * pixel; cv.height = VH * pixel;
