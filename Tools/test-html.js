@@ -472,6 +472,11 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
 { while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); const w = W.pieces.find(p => p.id === 'water'), turn = () => { morph(nextForm()); for (let i = 0; i < 30; i++) advance(); return P.kind; };   // U-05
   placeFeet(w.x + 48, w.y + 30); for (let i = 0; i < 5; i++) advance(); const wet = P.water; check('물속에서는 헤엄치는 친구로 건너뛰어 바뀜', wet && [turn(), turn()].join() === 'octopus,turtle');
   save.forms = ['turtle', 'crow']; touch.on = true; touch.show(); check('물속에서 바꿀 친구가 없으면 버튼을 숨김', $touch.querySelector('.swap').hidden); touch.on = false; touch.show(); }
+{ const again = [], shut = [], go1 = k => { pressed.use = !!k && !keys.use; keys.use = !!k; advance(); };   // U-04
+  for (const s of STAGES) for (const h of words(s, 'secret')) { while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage(s); const p = W.pieces.find(p => p.id === 'secret' && p.args[0] === h), feet = [p.x + 16, p.y + TS];
+    placeFeet(...feet); enterStreet(h); leaveStreet(); for (let i = 0; i < 40; i++) { placeFeet(...feet); go1(i % 8 < 4); } if (W.parent) { again.push(h); continue; }
+    placeFeet(...W.spawn); go1(0); placeFeet(...feet); go1(0); go1(1); if (!W.parent) shut.push(h); }
+  check('골목에서 나와 Z를 거듭 눌러도 다시 들어가지지 않음 ' + again, !again.length); check('벗어났다 돌아오면 다시 들어갈 수 있음 ' + shut, !shut.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

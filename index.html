@@ -4762,7 +4762,8 @@ const PIECES = {
     draw: p => art(p.open ? 'chest_open' : 'chest'),
   },
   secret: {                                                     // 히든 스트리트 레벨 id
-    touch(p, i) { near(p, 'Z 들어가기'); if (i.useP) enterStreet(p.args[0]); },
+    update(p) { if (p.wait && P && !p.cells.some(c => overlap({ x: P.x - 2, y: P.y - 2, w: P.w + 4, h: P.h + 4 }, c))) p.wait = false; },   // 나온 뒤에는 한 번 벗어나야 다시 켜진다
+    touch(p, i) { if (p.wait) return; near(p, 'Z 들어가기'); if (i.useP) enterStreet(p.args[0]); },
     draw() { ctx.globalAlpha = .75 + Math.sin(clock * 2) * .2; art('portal'); },
   },
   exit: {                                                       // 히든 스트리트의 입구이자 출구
@@ -5585,7 +5586,7 @@ function restart() { go(() => { const up = W.parent; loadWorld(W.id); W.parent =
 function enterStreet(id) {
   go(() => { const up = { W, feet: [mid(P)[0], P.y + P.h] }; loadWorld(id); W.parent = up; placeFeet(...W.spawn); P.face = 1; mode = 'play'; ui.hud(); sfx('morph'); banner(W.L.name); });
 }
-function leaveStreet() { go(() => { const { W: up, feet } = W.parent; W = up; placeFeet(...feet); mode = 'play'; ui.hud(); }); }
+function leaveStreet() { go(() => { const { W: up, feet } = W.parent; W = up; for (const p of W.pieces) if (p.id === 'secret') p.wait = true; placeFeet(...feet); mode = 'play'; ui.hud(); }); }
 function meet(kind) {
   save.forms = ORDER.filter(f => f === kind || save.forms.includes(f)); persist(); sfx('item');
   ui.talk(FORMS[kind].join.map(t => [kind, t]), () => { ui.hud(); toast(`${FORMS[kind].name}와 함께한다! ${ORDER.indexOf(kind) + 1}${touch.on ? '번째 얼굴을 눌러' : '번 키로'} 교체`); });
