@@ -5076,12 +5076,17 @@ const CHAT = Object.fromEntries(Object.entries({
 또 봐! 안녕, 안녕, 안녕… 아직 네 번 남았어!`,
 }).map(([k, t]) => [k, t.split('\n')]));
 const heard = {};                                               // 친구마다 아직 안 한 말. 100개를 다 해야 처음으로 돌아간다
-function chat() {                                                // 플레이어에게 한마디
-  const k = P.kind, far = ORDER.filter(f => !save.forms.includes(f)).map(f => FORMS[f].name), ok = t => !far.some(n => t.includes(n));
+let poked = false;                                                 // 눌러 본 적이 있으면 안내하지 않는다 (U-29)
+function lineOf(k) {                                             // 아직 안 한 말 하나
+  const far = ORDER.filter(f => !save.forms.includes(f)).map(f => FORMS[f].name), ok = t => !far.some(n => t.includes(n));
   let left = (heard[k] || []).filter(ok); if (!left.length) left = CHAT[k].filter(ok);
-  const t = pick(left); heard[k] = (heard[k]?.some(ok) ? heard[k] : CHAT[k]).filter(s => s !== t); say(t);
-  P.say.until = clock + 2.4 + t.length * .09; if (P.ground) react({ turtle: 'nod', crow: 'flash', bear: 'startle', octopus: 'greet' }[k], .7); sfx('ui');
+  const t = pick(left); heard[k] = (heard[k]?.some(ok) ? heard[k] : CHAT[k]).filter(s => s !== t); poked = true; sfx('ui'); return t;
 }
+function chat() {                                                // 플레이어에게 한마디
+  const t = lineOf(P.kind); say(t); P.say.until = clock + 2.4 + t.length * .09; if (P.ground) react(HELLO[P.kind], .7);
+}
+const HELLO = { turtle: 'nod', crow: 'flash', bear: 'startle', octopus: 'greet' }, LINEUP = i => 590 + i * 88;       // 말을 걸 때의 몸짓 / 메인 화면에 나란히 선 자리
+function chatTitle(i) { const t = lineOf(save.forms[i]); W.greet = { i, text: t, from: clock, until: clock + 2.4 + t.length * .09 }; }   // 메인 화면의 친구 (C-12)
 // 혼잣말이 사실인지 실제 장치를 보고 고른다. notice의 값은 [말, 확률] 또는 장치를 받아 그것을 돌려주는 함수
 const wetAt = p => inWater(p.x, p.y);
 const asleep = p => !!p.args[3] && p.args[3] !== '-' && !sig(p.args[3]);
@@ -5618,6 +5623,7 @@ const ENTS = {
 function step() {
   clock += STEP; W.t += STEP;
   stepPlayer(); caption(P.memo);
+  W.still = mode === 'play' && P.ground && Math.abs(P.vx) < 5 && !P.near && P.dead <= 0 ? (W.still || 0) + STEP : 0; if (!poked && W.still > 6 && save.done.length < 3) { poked = true; toast(`${FORMS[P.kind].name}를 누르면 말을 건넨다`); }
   if (mode === 'play' && P.dead <= 0 && !(P.say?.until > clock) && (W.look = (W.look || 0) + 1) % 15 === 0) lookAround();
   if (mode !== 'play') return;
   for (const p of W.pieces) if (!p.gone) p.t.update?.(p);
@@ -6185,7 +6191,7 @@ function drawWorld() {
   layer(p => p.t.back); layer(p => p.t.tile && !p.t.front); layer(p => !p.t.tile && !p.t.front && !p.t.back);
   for (const e of W.ents) at(e.x, e.y, () => e.t.draw(e));
   if (W.id === 'title' && save.finished) at(455, g0 - 260, () => art('sc_lighthouse_on'));   // 결말을 본 뒤에는 등대가 켜져 있다
-  if (W.id === 'title' || W.id === 'ending') save.forms.forEach((k, i) => at(590 + i * 88, g0 + cy, () => { ctx.scale(2.2, 2.2); drawChar(k, skinOf(k), sig('lit') && k === 'octopus' ? 'greet' : 'idle', clock + i * .7); }));
+  if (W.id === 'title' || W.id === 'ending') save.forms.forEach((k, i) => at(LINEUP(i), g0 + cy, () => { ctx.scale(2.2, 2.2); drawChar(k, skinOf(k), W.greet?.i === i && clock < W.greet.from + .7 ? HELLO[k] : sig('lit') && k === 'octopus' ? 'greet' : 'idle', clock + i * .7); }));
   else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h - Math.min(17, W.rest * 60 || 0), () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
   if ((W.id === 'title' || W.id === 'ending') && isWinter()) at(cx, cy, snowfall);
   layer(p => p.t.front); layer(p => p.id === 'lift' || p.id === 'pulley');   // 배가 물 위에 보이게
@@ -6197,6 +6203,7 @@ function drawWorld() {
   });
   const seat = W.rest > 3 && W.pieces.find(p => p.id === 'bench' && p.on), line = seat && benchLine();
   if (line) balloon(seat.x + line.x, seat.y + 1 - Math.max(...save.forms.map(k => FORMS[k].h)), line.text);
+  else if (W.id === 'title' && W.greet?.until > clock) balloon(LINEUP(W.greet.i), g0 + cy - 2.2 * Math.max(...save.forms.map(k => FORMS[k].h)) - 26, W.greet.text);
   else if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) balloon(P.x + P.w / 2, sayY(P.say.text, cx), P.say.text);
   for (const p of W.particles) { ctx.globalAlpha = Math.min(1, p.life * 2); box(p.col, p.x - cx, p.y - cy, p.size, p.size); }
   ctx.globalAlpha = 1;
@@ -6641,10 +6648,16 @@ function onFriend(e, slack = 0) {
   return Math.abs((e.clientX - r.left) / s + W.camX - x) < half + P.w / 4 && Math.abs((e.clientY - r.top) / s + W.camY - y) < half + P.h / 4;
 }
 let poke = null;
+function onTitle(e) {                                            // 메인 화면에서 누른 친구의 차례. 없으면 -1
+  if (mode !== 'title' || $modal || W?.id !== 'title' || e.target.closest?.('button, a, input')) return -1;
+  const r = $root.getBoundingClientRect(), s = r.height / VH, x = (e.clientX - r.left) / s + W.camX, y = (e.clientY - r.top) / s + W.camY, g = W.L.floor * TS;
+  return y < g + 8 && y > g - 110 ? save.forms.findIndex((k, i) => Math.abs(x - LINEUP(i)) < 42) : -1;
+}
+addEventListener('click', e => { const i = onTitle(e); if (i >= 0) chatTitle(i); });
 addEventListener('pointerdown', e => { poke = onFriend(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
 addEventListener('pointerup', e => { const p = poke; if (!p || p.id !== e.pointerId) return; poke = null; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12 && performance.now() - p.t < 400 && onFriend(e, 30)) chat(); }, true);
 addEventListener('pointercancel', () => { poke = null; }, true);
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cv.style.cursor = onFriend(e) ? 'pointer' : ''; }, { passive: true });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') $root.style.cursor = cv.style.cursor = onFriend(e) || onTitle(e) >= 0 ? 'pointer' : ''; }, { passive: true });
 
 // 터치: 손가락마다 누른 것을 기억해 keys에 합친다. 왼쪽은 조이스틱, 오른쪽은 Z(상호작용) · 점프 · X(능력)
 const $touch = document.getElementById('touch'), $zone = $touch.querySelector('.zone'), $pad = $touch.querySelector('.pad'), fingers = new Map();

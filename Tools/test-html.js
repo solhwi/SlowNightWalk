@@ -640,6 +640,12 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   let run = 1, longest = 1; WALK.forEach((w, i) => { const m = k => THEMES[/\ntheme (.*)/.exec(LEVELS[WALK[k][0]])[1].trim()].music; run = i && m(i) === m(i - 1) ? run + 1 : 1; longest = Math.max(longest, run); });
   for (const [k, t] of Object.entries(TRACKS)) t.tune.forEach((b, i) => { const ch = t.chords[i % t.chords.length].split(' ').map(n => (+n % 12 + 12) % 12); b.split(' ').forEach((n, j) => { if (n !== '.' && j % 4 === 0 && !ch.includes((+n % 12 + 12) % 12) && ch.some(c => c === ((+n % 12 + 12) % 12 + 11) % 12)) bad.push(`${k} ${i + 1}마디 ${j + 1}박 부딪힘`); if (n !== '.' && (+n + (t.key || 0) > 24 || +n + (t.key || 0) < -5)) bad.push(k + ' 너무 높거나 낮음 ' + n); }); if (t.bpm > 92) bad.push(k + ' 빠름'); });
   check('장소의 갈래마다 곡이 있고 음이 부딪히지 않음 (K-05) 이어지는 길 ' + longest + ' ' + bad.join(' / '), !bad.length && new Set(use.map(u => u[1].music)).size >= 12 && longest <= 5); }
+{ const bad = [], was = mode; while ($modal) ui.close();   // U-29, C-12
+  save = newSave(); startStage('g_moss'); mode = 'play'; poked = false; $toast.textContent = ''; for (let i = 0; i < 60 * 8; i++) step(); if (!$toast.textContent.includes('누르면 말을')) bad.push('안내 없음'); $toast.textContent = ''; for (let i = 0; i < 60 * 8; i++) step(); if ($toast.textContent) bad.push('안내가 되풀이됨');
+  poked = false; save.done = ['g_moss', 'g_fern', 's1']; W.still = 0; for (let i = 0; i < 60 * 8; i++) step(); if ($toast.textContent) bad.push('익숙한 사람에게도 안내');
+  save = newSave(); save.forms = [...ORDER]; persist(); showTitle(); const r = $root.getBoundingClientRect(), s = r.height / VH, hit = (x, y, el = $title) => { W.greet = null; el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + (x - W.camX) * s, clientY: r.top + y * s })); return W.greet; };
+  ORDER.forEach((k, i) => { const g = hit(LINEUP(i), W.L.floor * TS - 30); if (!g || !CHAT[k].includes(g.text)) bad.push('메인 ' + k); }); if (hit(300, W.L.floor * TS - 30)) bad.push('빈 곳'); if (hit(LINEUP(0), 60)) bad.push('하늘'); drawWorld();
+  save = newSave(); persist(); mode = was; check('누를 수 있다고 한 번 알려 주고 메인 화면의 친구도 말을 함 (U-29 C-12) ' + bad.join(' / '), !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
