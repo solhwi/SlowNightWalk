@@ -60,6 +60,7 @@
   .line input{width:190px;accent-color:var(--moss)}
   kbd{font:inherit} .pick{width:912px} .tabs{display:flex;gap:6px;margin-bottom:12px} .tabs button{flex:1;padding:7px 4px;min-height:48px;background:none} .tabs .on{background:#2f4a2c;border-color:var(--moss)}
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .panel .stage{height:84px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all;line-height:1.15;font-size:17px} .stage b{font-weight:400;font-size:16px;color:var(--brass)} .stage{position:relative} .pick i{width:12px;height:12px;border-radius:50%;border:2px solid var(--brass);display:inline-block} .pick i.lit{background:#ffd98a;border-color:#ffd98a;box-shadow:0 0 8px #ffb84d} .stage i{position:absolute;right:7px;top:7px} .pick h2 small{font:14px "Malgun Gothic",sans-serif;color:#d8cfae;margin:0 16px 0 auto} .pick h2 small i{margin:0 6px 0 12px;vertical-align:-1px} .stage.here{border:2.5px solid var(--moss);background:#2f4a2c}
+  .pages{height:330px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;outline-offset:3px} .page{background:#2a2015;border-radius:8px;padding:10px 16px} .page b{font:17px Jua,"Malgun Gothic",sans-serif;color:var(--brass)} .page p{margin:6px 0 0;white-space:pre-line;word-break:keep-all;line-height:1.55;font-size:15px} .touch .page p{font-size:18px} .touch .page b{font-size:20px}
   .controls{font-size:13px;line-height:1.75;color:#d8cfae;border-top:1px solid #5b4629;margin-top:8px;padding-top:7px}
   .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .ask{width:400px} .ask p{line-height:1.65;font-size:15px;margin:0;white-space:pre-line;word-break:keep-all}
@@ -5593,9 +5594,17 @@ const ui = {
     ui.open(el('div', { className: 'panel set' }, el('h2', {}, ingame ? '설정' : '옵션', btn('닫기', ui.close)),
       slider('music', '배경음'), slider('volume', '효과음', () => sfx('item')), el('div', { className: 'line' }, '화면', full),
       el('div', { className: 'line' }, '저장', cloud.note(), cloud.button()),
-      ingame && el('div', { className: 'line' }, '스테이지', btn('고르기', () => ui.stages())),
+      ingame && el('div', { className: 'line' }, '스테이지', el('span', {}, btn('고르기', () => ui.stages()), ' ', btn('산책 수첩', () => ui.notes()))),
       el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' }),
       ingame && el('div', { className: 'acts' }, btn('다시 시작', leave(restart)), btn('메인 화면으로', leave(toTitle)))));
+  },
+
+  notes(ch = chapterOf(Math.max(0, stepOf(save.stage)))) {              // 산책 수첩: 지나온 길의 등불 글을 다시 읽는다. 걸은 길(save.done)로 알 수 있어 따로 저장하지 않는다
+    const from = CHAPTERS[ch][0], to = CHAPTERS[ch + 1]?.[0] ?? WALK.length, ids = WALK.slice(from, to).flat().filter(id => save.done.includes(id));
+    const page = id => el('div', { className: 'page' }, el('b', { textContent: nameOf(id) }), ...[...LEVELS[id].matchAll(/= memory (.*?)(?=\n|$)/g)].map(m => el('p', { textContent: m[1].replace(' | ', '\n') })));
+    const pages = el('div', { className: 'pages', tabIndex: 0 }, ...(ids.length ? ids.map(page) : [el('p', { textContent: '아직 적힌 것이 없다. 길을 걷고 나면 등불의 이야기가 여기 남는다.' })]));
+    ui.open(el('div', { className: 'panel pick' }, el('h2', {}, '산책 수첩', btn('닫기', ui.close)),
+      el('div', { className: 'tabs' }, ...CHAPTERS.map(([s, name], i) => btn(name, () => ui.notes(i), { className: i === ch ? 'on' : '', disabled: !isOpen(WALK[s][0]) }))), pages));
   },
 
   stages(ch = chapterOf(stepOf(W.id) < 0 ? 0 : stepOf(W.id))) {     // 장마다 한 화면. 샛길은 갈라지는 길 바로 뒤에 놓는다
@@ -5682,6 +5691,7 @@ addEventListener('keydown', e => {
     if (/^Key[XZ]$/.test(e.code) && $modal?.e.matches('.talk') && !e.repeat) return $modal.e.querySelector('button').click();
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.code];
     if (!d || document.activeElement?.type === 'range' && /Left|Right/.test(e.code)) return;
+    const pages = $modal?.e.querySelector('.pages'); if (pages && /Up|Down/.test(e.code)) { pages.scrollBy({ top: d * 120 }); e.preventDefault(); return; }   // 수첩은 위아래로 넘긴다
     const list = [...($modal?.e || $title).querySelectorAll('button:not(:disabled),input')], i = list.indexOf(document.activeElement);
     if (document.activeElement?.matches('.cell') && /Up|Down/.test(e.code)) {   // 가방: 바로 위아래 줄에서 가장 가까운 칸
       const at = b => b.getBoundingClientRect(), me = at(list[i]), far = b => { const r = at(b); return (r.top - me.top) * d * 10 + Math.abs(r.left - me.left); };
