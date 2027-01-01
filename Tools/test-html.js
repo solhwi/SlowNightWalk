@@ -90,7 +90,7 @@ Object.assign(PLAY, {
   },
   g_school() {
     to(S(1) + 3.5); use('crow'); down(); to(S(1) + 7.5); street('crow_wizard', () => { to(6.5); down(); to(14.5); down(); to(33.5); }); to(S(1) + 5.5); down(); to(S(1) + 13.5); tick({}, 5); on("g1"); to(S(1) + 14.5); down();
-    use('crow'); ride(0, S(2) + 1, S(2) + 12); beats(S(2) + 23); to(S(3) + 1); use('bear'); smash(S(3) + 7); flag();
+    to(S(2) + 4.5); down(); to(S(2) + 10.5); down(); on('m1'); to(S(3) + .5); use('crow'); ride(0, S(3) + 1, S(3) + 12); beats(S(3) + 23); to(S(4) + 1); use('bear'); smash(S(4) + 7); flag();
   },
   g_canal() {
     use('crow'); to(S(1) + 5); rise(S(1) + 9); fly(S(1) + 12.5); street('octopus_festival', () => { to(5.5); rise(9); to(10.7); rise(15); to(20.5); }); to(S(1) + 10.5); to(S(2) + 1); dive(S(2) + 6.5); if (!save.forms.includes('octopus')) fail('문어 없음'); swim(S(2) + 11);
@@ -102,7 +102,7 @@ Object.assign(PLAY, {
   },
   g_glass() {
     use('crow'); to(S(1) + 5); rise(S(1) + 11.4); on('key'); to(S(1) + 13.3); to(S(2) + 3.6); street('turtle_flower', () => { to(4.5); use('turtle'); swim(14); use('crow'); to(17.4); rise(22); to(23.5); }); to(S(2) + 1.5);
-    use('bear'); hop(S(2) + 4); until('상자', () => sig('g1'), { right: true }); to(S(2) + 11); use('octopus'); swim(S(3) + 12); use('turtle'); acorns(S(4) + 5.5); swim(S(4) + 12); acorns(S(4) + 17); flag();
+    use('bear'); hop(S(2) + 4); until('상자', () => sig('g1'), { right: true }); to(S(2) + 11); use('octopus'); swim(S(3) + 12); use('turtle'); to(S(4) + 4.5); down(); swim(S(4) + 9.5); to(S(4) + 9.5); down(); tick({}, 60); to(S(4) + 12); use('crow'); fly(S(4) + 8.3, true); down(); tick({}, 5); on('m1'); to(S(4) + 17); flag();
   },
   g_harbor() {
     use('octopus'); to(S(1) + 4.5); act(); tick({}, 60); on('taxi'); until('택시', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(S(1) + 23.5); fly(S(1) + 19.5); street('octopus_captain', () => { use('octopus'); to(6.5); act(); tick({}, 60); on('a'); until('배', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(24.5); }); to(S(1) + 22.5); to(S(2) + 1.5); down(); on('v'); dive(S(2) + 11.5); down(); on('!v'); swim(S(2) + 14); flag();
@@ -593,6 +593,12 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   const gap = (w, h) => w - size(w, h, true) * Math.min(w / VW, h / VH); for (const [w, h] of [[844, 390], [932, 430], [667, 375], [800, 360], [740, 360]]) if (gap(w, h) > 2) bad.push(`${w}×${h} 빈 곳 ${Math.round(gap(w, h))}px`); if (size(390, 844, true) !== 960) bad.push('세로'); if (size(1024, 768, true) !== 960) bad.push('태블릿'); if (size(2560, 1080, false) !== 960) bad.push('PC');
   size(844, 390, true); loadWorld('title'); W.camX = (960 - VW) / 2; const c1 = W.camX; size(390, 844, true); if (!(c1 < 0) || W.camX !== 0) bad.push('돌렸을 때 메인 화면'); startStage('g_lake'); mode = 'play'; step(); size(844, 390, true); if (W.camX !== null) bad.push('돌렸을 때 길'); step(); if (!Number.isFinite(W.camX)) bad.push('화면 자리');
   const r = document.getElementById('ui').style.width || getComputedStyle(document.getElementById('ui')).width; if (r !== '960px') bad.push('창 층 ' + r); size(W0, H0, was); check('긴 휴대폰에서 양옆이 비지 않고 PC와 창은 그대로 (P-11) ' + bad, !bad.length); }
+{ const bad = [], was = mode; while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; let n = 0;   // S-04
+  for (const id of STAGES) { loadWorld(id); const ms = W.pieces.filter(p => p.id === 'mirror'); if (!ms.length) continue; n++; makePlayer(); mode = 'play'; const f = W.pieces.find(p => p.id === 'bloom'), g = W.pieces.find(p => p.id === 'gate' && p.args[0] === f.args[0]); let good = 0;
+    for (let m = 0; m < 1 << ms.length; m++) { ms.forEach((p, i) => { p.turn = m >> i & 1; }); for (let i = 0; i < 4; i++) step(); if (sig(f.args[0]) !== !g.shut) bad.push(id + ' 꽃과 문이 다름'); if (sig(f.args[0])) good++; else if (!m) 0; }
+    if (good !== 1) bad.push(id + ' 답 ' + good + '개'); loadWorld(id); makePlayer(); for (let i = 0; i < 4; i++) step(); if (sig(f.args[0])) bad.push(id + ' 처음부터 피어 있음');
+    for (const p of W.pieces.filter(p => p.id === 'mirror')) { const t = p.turn; placeFeet(p.x + 16, p.y + TS); P.near = null; pressed.use = true; step(); pressed.use = false; if (p.turn === t) bad.push(id + ' 안 돌아감'); } }
+  mode = was; check('달빛 거울은 답이 하나이고 꽃이 지면 문도 닫힘 (S-04) ' + n + ' ' + bad, n === 2 && !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

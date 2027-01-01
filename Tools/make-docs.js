@@ -1,6 +1,6 @@
 // 기획서의 표를 게임 데이터에서 만든다. 실행은 make-docs.sh. 출력: "이름|줄"
 {
-const KO = { lift: '탈것', beat: '박자 발판', crumble: '내려앉는 발판', ice: '얼음', spring: '튀는 발판', steam: '김', lever: '손잡이', bell: '종', warp: '그림 문', flip: '뒤집기 스위치', glim: '등', all: '조건 등', wind: '바람', plate: '발판', hold: '무거운 발판', target: '먹물 과녁', key: '열쇠', door: '잠긴 문', acorns: '도토리', crate: '상자', cracked: '금 간 벽', gate: '신호 문', bridge: '다리' };
+const KO = { lift: '탈것', beat: '박자 발판', crumble: '내려앉는 발판', ice: '얼음', spring: '튀는 발판', steam: '김', lever: '손잡이', bell: '종', warp: '그림 문', flip: '뒤집기 스위치', glim: '등', all: '조건 등', wind: '바람', plate: '발판', hold: '무거운 발판', target: '먹물 과녁', key: '열쇠', door: '잠긴 문', acorns: '도토리', crate: '상자', cracked: '금 간 벽', gate: '신호 문', mirror: '달빛 거울', bridge: '다리' };
 const AIRKO = { firefly: '반딧불', leaf: '나뭇잎', dust: '먼지', feather: '깃털', snow: '눈', bubble: '물방울', petal: '꽃잎', note: '음표', puff: '김', candle: '촛불', streak: '스치는 불빛', twinkle: '별' }, MUS = { snow: '눈과 온천', water: '물가', city: '도시', east: '홍등', title: '메인', street: '골목' };
 const out = (d, s) => print(d + '|' + s), names = f => f.map(k => FORMS[k].name).join(', ');
 const main = WALK.map(w => w[0]), chap = n => n < 12 ? 1 : n < 27 ? 2 : n < 38 ? 3 : 4, title = ['', '1장 혼자 나선 길', '2장 겨울에서 깬 친구', '3장 물의 도시', '4장 불빛을 향해'];

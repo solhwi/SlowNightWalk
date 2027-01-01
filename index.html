@@ -116,25 +116,25 @@ const FORMS = {
     pal: { skin: '#86c06a', shell: '#4c9a4f', rim: '#b6a06a', scarf: '#d98a4a' }, step: 8, poses: { idle: 8, walk: 4, shell: 1, nod: 4 }, enter: 'nod', head: [14, -21],
     story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛이 끝까지 기다려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
     says: ['서두르지 말자.', '음… 천천히 생각해 볼게.', '가기로 했으니까, 가야지.', '달이 참 밝네.', '늦어도 괜찮아. 길은 안 도망가.', '잠깐 쉬었다 갈까?', '한 걸음, 또 한 걸음.', '등껍질에 이슬이 앉았네.'],
-    notice: { lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 와. 늘 그랬어.'], wind: ['서두르는 바람이네. 나는 천천히 갈게.'], flow: ['물살도 제 갈 길이 있구나. 나는 내 걸음으로 갈게.'], ice: ['웅크리고 있으면 미끄러져 갈 수 있겠어.'], acorns: ['기다리면 지나갈 틈이 보여.'], door: ['남의 문이니까, 열쇠로 열자.'] } },
+    notice: { mirror: ['빛도 거울 앞에서는 잠깐 쉬어 가네.'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 와. 늘 그랬어.'], wind: ['서두르는 바람이네. 나는 천천히 갈게.'], flow: ['물살도 제 갈 길이 있구나. 나는 내 걸음으로 갈게.'], ice: ['웅크리고 있으면 미끄러져 갈 수 있겠어.'], acorns: ['기다리면 지나갈 틈이 보여.'], door: ['남의 문이니까, 열쇠로 열자.'] } },
   crow: { name: '까마귀', desc: '이중 점프 · 활공', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
     pal: { body: '#2a2c3c', wing: '#4a4e6b', beak: '#f0a030', gem: '#ffd84a' }, step: 18, poses: { idle: 8, walk: 4, air: 4, glide: 1, flash: 2 }, head: [7, -22.5],
     join: ['까악! 등대? 거기 내가 아주 잘 알지! …어느 쪽이더라?', '아무튼 이 몸만 믿어! 점프를 두 번, 그다음엔 꾹 누르고 있으면 구멍쯤은 훌쩍이야.'],
     story: ['반짝이는 것을 모은다. 왜 모으냐고 물으면 까먹었다며 딴 얘기를 한다.', '사실은 떠난 무리가 돌아올 길을 표시하는 것. 다른 건 다 잊어도 그것만은 잊지 않았다.'],
     says: ['역시 이 몸이 나설 차례군!', '어… 우리 어디 가던 길이더라?', '아까 뭐라고 하려 했는데. 까먹었다!', '저 별, 내가 찜했어!', '별로 안 걱정했거든? 진짜로.', '나만 믿어! …아마도!', '이 냄새… 어디서 맡았더라?', '조용하네. 내가 좀 떠들어 줄까?'],
-    notice: { secret: ['잠깐! 기억났어. 이 근처에 샛길이 있었어!', .6], flip: ['이 스위치, 내가 아까 눌렀나? 안 눌렀나?'], wind: ['이 몸의 날개로도… 저건 좀 세다.'], flow: ['헤엄은 너희한테 양보할게. 무서운 건 아니고!'], warp: ['이 그림 본 적 있어! …아닌가? 처음인가?'], beat: ['이 노래 알아! …다음 가사가 뭐더라.'], plate: ['저거 밟으면 뭐였더라… 아무튼 밟자!'] } },
+    notice: { mirror: ['저 멋진 까마귀는 누구… 아, 거울이구나!'], secret: ['잠깐! 기억났어. 이 근처에 샛길이 있었어!', .6], flip: ['이 스위치, 내가 아까 눌렀나? 안 눌렀나?'], wind: ['이 몸의 날개로도… 저건 좀 세다.'], flow: ['헤엄은 너희한테 양보할게. 무서운 건 아니고!'], warp: ['이 그림 본 적 있어! …아닌가? 처음인가?'], beat: ['이 노래 알아! …다음 가사가 뭐더라.'], plate: ['저거 밟으면 뭐였더라… 아무튼 밟자!'] } },
   bear: { name: '곰돌이', desc: '상자 밀기 · X 부수기', w: 30, h: 42, speed: 150, jump: 560, traits: ['heavy'], skills: ['smash'],
     pal: { body: '#8b5e3c', limb: '#6f4829', belly: '#b98a62', ear: '#8b5e3c', snout: '#d2a679' }, step: 12, poses: { idle: 8, walk: 4, push: 4, smash: 3, startle: 1 }, head: [3, -42.5],
     join: ['리프트 소리에 겨울잠에서 혼자 깼어. 밤이 이렇게 길고 깜깜한 줄 몰랐어…', '같이 가도 돼? 금 간 벽은 내가 X로 쾅 열어 줄게. …소리가 커서 나도 좀 놀라지만.'],
     story: ['겨울잠에서 혼자 깨어 버렸다. 깜깜한 밤이 조금 무섭다.', '밤하늘에도 곰이 있다는 걸 알고부터는, 친구와 함께라면 밤도 좋다.'],
     says: ['나, 나 여기 있어!', '손 잡고 가면 안 될까…?', '살살 할게. 살살…', '어두운 건 아직 조금 무서워…', '같이 있으니까 괜찮아.', '발소리가 너무 컸나?', '꿀 냄새… 아닌가?', '조, 조심조심…'], smash: ['으악! …어, 내가 한 거야?', '깜짝이야! 나 이렇게 셌나?', '미, 미안! 벽아, 괜찮아?'],
-    notice: { wind: ['어? 나는 안 밀려. 내, 내가 무거워서 그런가?'], flow: ['무, 물이 막 움직여… 누가 먼저 가 볼래?'], steam: ['나, 나는 무거워서 안 떠오를 거야…'], crumble: ['이거 밟아도 안 부서져? 진짜?'], cracked: ['이 벽… 내가 살살 밀어 볼까? (X)'], acorns: ['위, 위에서 뭐가 떨어져!'] } },
+    notice: { mirror: ['거, 거울 속에 누가 있어! …나였구나.'], wind: ['어? 나는 안 밀려. 내, 내가 무거워서 그런가?'], flow: ['무, 물이 막 움직여… 누가 먼저 가 볼래?'], steam: ['나, 나는 무거워서 안 떠오를 거야…'], crumble: ['이거 밟아도 안 부서져? 진짜?'], cracked: ['이 벽… 내가 살살 밀어 볼까? (X)'], acorns: ['위, 위에서 뭐가 떨어져!'] } },
   octopus: { name: '문어', desc: '벽 타기 · 헤엄 · X 먹물', w: 26, h: 26, speed: 130, jump: 430, traits: ['swim'], skills: ['climb', 'ink'],
     pal: { body: '#d9667b', dark: '#b04a62', sucker: '#f3b6bf' }, step: 10, poses: { idle: 8, walk: 4, climb: 4, ink: 1, greet: 4 }, enter: 'greet', head: [-1, -28],
     join: ['안녕! 저 위 간판 문어한테 백 번쯤 인사했는데 대답이 없더라. 넌 해 주는구나!', '등대라면 내가 길을 다 외우고 있어. 벽 쪽으로 계속 걸으면 기어오를 수 있어. 먼 과녁은 각도를 재서 X로 먹물을 쏘면 되고. 간단하지?'],
     story: ['등대 아래 바위틈에 살았다. 누군가에게 인사하는 걸 아주 좋아한다.', '등대 켜는 법은 어깨너머로 한 번 보고 외웠다. 그래도 제일 또렷한 기억은 밤마다 나누던 인사다.'],
     says: ['안녕! 또 만났네!', '안녕, 나무야. 안녕, 돌아.', '흠, 이 길은 계산해 둔 대로야.', '안녕, 달님!', '팔이 여덟이라 인사도 여덟 번!', '이 길의 답은… 이미 알지만 비밀!', '안녕, 바람아. 어디 가니?', '생각할 땐 먹물 한 방울이면 돼.'],
-    notice: { flow: ['물살아, 안녕! 흐르는 쪽을 먼저 보고 타면 쉬워.'], flip: ['스위치마다 이어진 등이 달라. 겹치는 등을 먼저 보자.'], bell: ['크기 순서가 힌트야. 눈으로 먼저 재 보자.'], lever: p => servesGate(p, '!') ? ['하나가 열리면 하나가 닫히는 구조네.'] : ['당기면 뭔가 달라져. 뭐가 바뀌는지 잘 봐 두자.'], target: p => servesGate(p, '') ? ['과녁이랑 문이 이어져 있네. 먹물로 맞히면 열려. (X)'] : ['과녁이네. 먹물로 맞히고 뭐가 바뀌는지 보자. (X)'], hold: ['누르는 동안만 열리는 구조야. 상자를 올려 두자.'], door: p => keyInWater(p) ? ['열쇠 구멍이 있네. 물속부터 찾아보자.'] : ['열쇠 구멍이 있네. 이번 열쇠는 물 밖에 있겠어.'] } },
+    notice: { mirror: ['빛은 거울이 기운 쪽으로 꺾여. 차례로 따라가 보자.'], flow: ['물살아, 안녕! 흐르는 쪽을 먼저 보고 타면 쉬워.'], flip: ['스위치마다 이어진 등이 달라. 겹치는 등을 먼저 보자.'], bell: ['크기 순서가 힌트야. 눈으로 먼저 재 보자.'], lever: p => servesGate(p, '!') ? ['하나가 열리면 하나가 닫히는 구조네.'] : ['당기면 뭔가 달라져. 뭐가 바뀌는지 잘 봐 두자.'], target: p => servesGate(p, '') ? ['과녁이랑 문이 이어져 있네. 먹물로 맞히면 열려. (X)'] : ['과녁이네. 먹물로 맞히고 뭐가 바뀌는지 보자. (X)'], hold: ['누르는 동안만 열리는 구조야. 상자를 올려 두자.'], door: p => keyInWater(p) ? ['열쇠 구멍이 있네. 물속부터 찾아보자.'] : ['열쇠 구멍이 있네. 이번 열쇠는 물 밖에 있겠어.'] } },
 };
 const ORDER = Object.keys(FORMS), START_FORM = 'turtle';
 
@@ -3291,6 +3291,22 @@ b = warp blue
 p = plate g1
 B = gate g1
 s = sign 그림 앞에서 Z | 같은 그림으로 이어진다
+--- 달빛 수업
+................##
+....O.....F.....##
+................##
+................##
+................##
+................BB
+................BB
+.s..a.....b.....BB
+##################
+O = moonlamp
+a = mirror 0
+b = mirror 1
+F = bloom m1
+B = gate m1
+s = sign 달빛은 곧게 걷는다 | 거울 앞에서 Z
 --- 움직이는 계단과 촛불
 ........................
 ........................
@@ -3483,17 +3499,25 @@ s = sign 화분을 아래로 | 조심조심 밀어 보자
 ##############
 C = crumble
 J = scene lotus
---- 분갈이 길
-...................
-###################
-####R########R#####
-...................
-.s.................
-######~~~~~########<
-######~~~~~########
-###################
-R = acorns
-s = sign 다람쥐가 씨앗을 고르는 중 | 등껍질에는 톡, 물에는 퐁
+--- 밤에만 피는 꽃
+................##
+....O...........##
+................##
+................##
+.........c....F.##
+.......##.......##
+................BB
+.s..a....b......BB
+#####~~~##########<
+#####~~~##########
+##################
+O = moonlamp
+a = mirror 0
+b = mirror 1
+c = mirror 1
+F = bloom m1
+B = gate m1
+s = sign 꽃은 달빛을 기다린다 | 한 거울씩 따라가 보자
 --- 깃발
 ..............
 ..............
@@ -4696,6 +4720,11 @@ function firefly() {
 // 장치의 떨림. 기기에서 "동작 줄이기"를 켠 사람에게는 떨지 않는다. 밝기를 빠르게 깜빡이는 그림은 쓰지 않는다
 const still = matchMedia('(prefers-reduced-motion: reduce)'), shake = (fast, size) => still.matches ? 0 : Math.sin(clock * fast) * size;
 const near = (p, label) => { P.near = { p, label }; };   // label은 "Z 하는 일". 터치의 Z 버튼에도 하는 일이 나온다
+function ray(p) {                                               // 달빛 한 줄기. 거울마다 제 몫을 그려 화면 밖에서 잘리지 않는다
+  const r = p.ray; if (!r || clock - r.t > .05) return; const x = 16 + r.dx * r.n * TS, y = 16 + r.dy * r.n * TS;
+  ctx.lineCap = 'round'; for (const [w, a] of [[16, .1], [8, .16], [2.5, .55]]) line(`rgba(242,236,200,${a})`, w, 16, 16, x, y);
+  for (let i = 0; i < r.n; i++) { const u = (clock * .12 + i / r.n) % 1, s = Math.sin(clock + i * 2) * 4; disc(`rgba(255,250,225,${.5 * Math.sin(u * Math.PI)})`, 16 + (x - 16) * u + r.dy * s, 16 + (y - 16) * u + r.dx * s, 1.6); }
+}
 function balloonAt(sx, words) { ctx.font = (touch.on ? 18 : 14) + 'px "Malgun Gothic",sans-serif'; const w = ctx.measureText(words).width + 24; return [w, Math.max(w / 2 + 8 - sx, Math.min(0, VW - 8 - w / 2 - sx))]; }   // [너비, 화면 안으로 민 거리]
 function sayY(words, cx) {                                       // 말풍선의 높이. 팻말이나 하는 일 안내를 덮게 되면 그 위로 올린다
   const x = P.x + P.w / 2, [w, dx] = balloonAt(x - cx, words), z = touch.on ? 1.3 : 1, n = P.near?.p; let y = P.y - 16;
@@ -4859,6 +4888,39 @@ const PIECES = {
       burst(...mid(P), 14, '#f2ecc8', 90); placeFeet(q.x + 16, q.y + TS); W.camX = null; burst(...mid(P), 14, '#f2ecc8', 90); sfx('morph');
     },
     draw: p => art('frame_' + p.args[0]),
+  },
+  moonlamp: {                                                   // [방향 d r l u] : 달빛을 곧게 비춘다. 거울에서 꺾이고 땅과 닫힌 문에서 멈춘다 (S-04)
+    update(p) {
+      const at = W.glass ||= new Map(W.pieces.filter(q => q.id === 'mirror' || q.id === 'bloom').map(q => [q.x / TS + ',' + q.y / TS, q]));
+      let [dx, dy] = { r: [1, 0], l: [-1, 0], u: [0, -1] }[p.args[0]] || [0, 1], x = p.x / TS, y = p.y / TS, from = p;
+      for (let turn = 0; turn < 12; turn++) {
+        let n = 0, q; do { x += dx; y += dy; n++; q = at.get(x + ',' + y); } while (!q && y >= 0 && n < 40 && !solidTile(x, y));
+        from.ray = { dx, dy, n: q ? n : n - .5, t: clock };
+        if (!q) return; if (q.id === 'bloom') { q.lit = clock; return; }
+        [dx, dy] = q.turn ? [dy, dx] : [-dy, -dx]; from = q;
+      }
+    },
+    draw(p) { ray(p); round('#8a6a3c', 5, 4, 22, 22, 11); disc('#1d2a44', 16, 15, 8.5); disc('#f2ecc8', 16, 15, 6.5); disc('#1d2a44', 19, 13, 5); line('#8a6a3c', 2, 16, 0, 16, 4); },
+  },
+  mirror: {                                                     // 처음 기울기(0은 /, 1은 \) : Z 로 돌려 달빛을 꺾는다. 옆 칸에 서도 손이 닿는다
+    box: [-14, 0, 60, 32], init(p) { p.turn = +p.args[0] || 0; },
+    touch(p, i) { near(p, 'Z 돌리기'); if (i.useP) { p.turn = 1 - p.turn; sfx('switch'); } },
+    draw(p) {
+      const want = p.turn ? Math.PI / 4 : -Math.PI / 4; p.lean = (p.lean ?? want) + (want - (p.lean ?? want)) * .2; ray(p);
+      const tx = p.x / TS, ty = p.y / TS, side = solidTile(tx, ty + 1) ? 0 : solidTile(tx - 1, ty + 1) ? -1 : 1;
+      if (side) line('#54606a', 3, 16, 16, 16 + side * 18, 32); else { line('#54606a', 3, 16, 16, 16, 31); round('#54606a', 9, 28, 14, 4, 2); }   // 아래가 비었으면 옆 발판에 팔로 붙는다
+      ctx.translate(16, 16); ctx.rotate(p.lean); round('#c9a46a', -16, -4, 32, 8, 4); round(p.ray && clock - p.ray.t < .05 ? '#f6f2d8' : '#a9c4d0', -13, -2, 26, 4, 2);
+    },
+  },
+  bloom: {                                                      // 신호 : 달빛이 닿아 있는 동안 피어 신호를 켠다
+    update(p) { const on = clock - (p.lit ?? -9) < .05; if (on && !p.on) { sfx('item'); burst(p.x + 16, p.y + 16, 12, '#f2ecc8', 70); } p.on = on; setSig(p.args[0], on); },
+    draw(p) {
+      p.open = (p.open || 0) + ((p.on ? 1 : 0) - (p.open || 0)) * .08; const k = p.open;
+      if (k > .05) { ctx.globalAlpha = k; glow(16, 16, 34); ctx.globalAlpha = 1; }
+      line('#4f7d5a', 2.5, 16, -26, 12, -10, 16, 8); disc('#5f9a68', 9, -12, 5, 2.6, .5); disc('#5f9a68', 20, -3, 5, 2.6, -.5);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2, r = 4 + 7 * k; disc(k > .5 ? '#f2ecc8' : '#b3a9dc', 16 + Math.cos(a) * r, 16 + Math.sin(a) * r, 5.5 + k); }
+      disc(k > .5 ? '#ffcf70' : '#8d82c4', 16, 16, 4.5);
+    },
   },
   plate: {                                                      // 신호 : 한 번 밟으면 계속 켜짐
     tile: true, grass: true, box: [4, 22, 24, 10], draw: p => art(sig(p.args[0]) ? 'plate_on' : 'plate'),
