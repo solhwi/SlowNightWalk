@@ -492,6 +492,9 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
 { while ($modal) ui.close(); const walk = (h, forms) => { save = newSave(); save.forms = forms; startStage('g_moss'); enterStreet(h); const p = W.pieces.find(p => p.id === 'item'), z = u => { pressed.use = u; keys.use = u; placeFeet(p.x + 16, p.y + TS); advance(); pressed.use = keys.use = false; }; z(0); z(0); const label = P.near?.label; z(1); z(0); return [label, save.equip[SKINS[p.args[0]].form] === p.args[0], P.near?.label]; };   // I-01
   const h = Object.keys(LEVELS).find(k => /^h\d/.test(k) && SKINS[words(k, 'item')[0]]?.form === 'bear'), a = walk(h, [...ORDER]), b = walk(h, ['turtle']);
   check('얻은 자리에서 바로 입어 보기', a[0] === 'Z 입어 보기' && a[1] && !a[2]); check('아직 못 만난 친구의 스킨은 입어 보라고 하지 않음', !b[0] && !b[1]); }
+{ while ($modal) ui.close(); const r0 = Math.random; let n = 0; Math.random = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647 * .34; save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); let last = {}, twice = 0, heard = 0;   // C-01
+  for (let i = 0; i < 120; i++) { morph(ORDER[(ORDER.indexOf(P.kind) + 1) % 4]); const t = P.say?.text; if (t) { heard++; if (last[P.kind] === t) twice++; last[P.kind] = t; } for (let k = 0; k < 25; k++) advance(); } Math.random = r0;
+  check('혼잣말이 친구마다 8개이고 연달아 같지 않음', ORDER.every(k => new Set(FORMS[k].says).size >= 8) && heard > 60 && !twice); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
