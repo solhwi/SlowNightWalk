@@ -5531,6 +5531,8 @@ const ui = {
         el('p', { textContent: own ? (skin ? SKINS[skin].desc : FORMS[kind].desc) + (fresh.includes(skin) ? ' (새로 얻음)' : '') : skin ? `${itemPlace(skin)}에 숨겨져 있다.` : '모험을 하다 보면 만날 수 있다.' }),
         el('p', { textContent: own && !met ? '이 친구를 만나면 입힐 수 있다.' : !own ? '' : skin ? '눌러서 바로 갈아입는다.' : FORMS[kind].story[0] }),
         el('p', { textContent: skin || !met ? '' : save.done.includes('r_' + kind) ? FORMS[kind].story[1] : '샛길을 걸으면 남은 이야기를 들을 수 있다.' }));
+      const road = !own && skin && WALK.find(w => stageItems(w[0]).includes(skin))?.[0];   // 이미 열린 길이면 바로 간다
+      if (road && isOpen(road) && road !== (W.parent?.W || W).id) detail.append(btn(nameOf(road) + '로 가기', () => { ui.close(); startStage(road); }, { className: 'go' }));
       if (keep) rows.querySelector(`[data-id="${keep}"]`)?.focus();
     };
     const rows = el('div', { className: 'bagrows' }), detail = el('div', { className: 'detail' });

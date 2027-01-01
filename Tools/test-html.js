@@ -495,6 +495,8 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
 { while ($modal) ui.close(); const r0 = Math.random; let n = 0; Math.random = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647 * .34; save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); let last = {}, twice = 0, heard = 0;   // C-01
   for (let i = 0; i < 120; i++) { morph(ORDER[(ORDER.indexOf(P.kind) + 1) % 4]); const t = P.say?.text; if (t) { heard++; if (last[P.kind] === t) twice++; last[P.kind] = t; } for (let k = 0; k < 25; k++) advance(); } Math.random = r0;
   check('혼잣말이 친구마다 8개이고 연달아 같지 않음', ORDER.every(k => new Set(FORMS[k].says).size >= 8) && heard > 60 && !twice); }
+{ while ($modal) ui.close(); save = newSave(); save.done = ['g_moss', 'g_fern']; startStage('s1'); const see = id => { while ($modal) ui.close(); ui.bag({ kind: SKINS[id].form, skin: id }); return $modal.e.querySelector('.go'); };   // U-03
+  const far = see(stageItems(WALK[20][0])[0]), here = see(stageItems('s1')[0]), b = see(stageItems('g_fern')[0]); b?.click(); for (let i = 0; i < 60; i++) advance(); check('가방에서 열린 길로 바로 가고, 먼 길과 지금 길에는 버튼이 없음', !far && !here && W.id === 'g_fern' && !$modal); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
