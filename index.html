@@ -5092,8 +5092,12 @@ const PIECES = {
       const id = p.args[0], s = SKINS[id];
       if (!p.way) { p.way = true; openWayBack(p); }              // 이미 가진 선물이어도 열린다
       if (!p.open) { p.open = p.fresh = true; burst(p.x + 16, p.y + 8, 26, '#ffe27a'); gainItem(id); return; }
-      if (!p.fresh || !save.forms.includes(s.form) || skinOf(s.form) === id) return;   // 방금 얻은 자리에서 바로 입어 본다
-      near(p, 'Z 입어 보기'); if (i.useP) { equip(s.form, id); ui.hud(); sfx('morph'); burst(...mid(P), 14, '#ffe27a'); toast(`${FORMS[s.form].name}: ${s.name}`); if (WEAR[id] && P.kind === s.form) say(WEAR[id]); }
+      if (!p.fresh || !save.forms.includes(s.form) || skinOf(s.form) === id && P.kind === s.form) return;   // 방금 얻은 자리에서 바로 입어 본다
+      near(p, 'Z 입어 보기');
+      if (i.useP && (P.kind === s.form || P.morph <= .1)) {     // 다른 친구의 옷이면 그 친구로 바꿔 입힌다. 좁아서 못 바꾸면 까닭이 나온다 (U-27)
+        equip(s.form, id); ui.hud(); if (P.kind !== s.form) { morph(s.form); if (P.kind !== s.form) return; }
+        sfx('morph'); burst(...mid(P), 14, '#ffe27a'); toast(`${FORMS[s.form].name}: ${s.name}`); if (WEAR[id]) say(WEAR[id]);
+      }
     },
     draw: p => art(p.open ? 'chest_open' : 'chest'),
   },

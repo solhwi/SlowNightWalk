@@ -612,6 +612,10 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
     if (W.L.cells.filter(q => q.id === 'cracked').some(q => tileAt(q.x, q.y)?.id !== 'cracked')) bad.push(id + ' 벽이 없음'); if (!wet()) bad.push(id + ' 처음에 차 있어야 함'); setSig('ebb'); run(6); if (wet() || t.level !== t.low) bad.push(id + ' 안 빠짐'); setSig('ebb', false); run(6); if (!wet() || t.level !== t.top) bad.push(id + ' 안 참'); }
   for (const id of Object.keys(LEVELS)) { loadWorld(id); const miss = W.L.cells.filter(c => c.id !== 'start' && !W.pieces.some(p => p.id === c.id && p.chunk !== undefined) && !/^(friend|start)$/.test(c.id)); if (miss.length) bad.push(id + ' 빠진 것 ' + miss[0].id); }
   mode = was; check('밀물과 썰물이 오가고 겹친 구조물이 빠지지 않음 (S-09) ' + n + ' ' + bad, n === 2 && !bad.length); }
+{ const bad = [], was = mode; while ($modal) ui.close(); let n = 0;   // U-27
+  for (const h of Object.keys(LEVELS).filter(k => /^h\d/.test(k))) for (const from of ORDER) { save = newSave(); save.forms = [...ORDER]; loadWorld(h); makePlayer(); mode = 'play'; const g = W.pieces.find(p => p.id === 'item'), id = g.args[0], f = SKINS[id].form; if (from === f) continue; n++;
+    placeFeet(g.x + 16, g.y + TS); morph(from); for (let i = 0; i < 40; i++) step(); pressed.use = true; step(); pressed.use = false; for (let i = 0; i < 3; i++) step(); if (P.kind !== f || skinOf(f) !== id) bad.push(h + ' ' + from + '→' + P.kind); }
+  mode = was; check('입어 보기를 누르면 그 친구로 바뀌어 입음 (U-27) ' + n + ' ' + bad.slice(0, 5), n === 150 && !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
