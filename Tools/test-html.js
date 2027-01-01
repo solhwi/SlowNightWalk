@@ -62,7 +62,7 @@ const PLAY = {
     climb(S(2) + 12); climb(S(2) + 7.9); street('octopus_chef', () => { climb(24.5); }); to(S(2) + 13);
     use('crow'); to(S(3) - .3); fly(S(4) + 1);
     use('bear'); until('상자', () => sig('g2'), { right: true }); tick({ left: true }, 15); hop(S(4) + 9.5); use('turtle'); dive(S(4) + 13.5); on('key'); swim(S(4) + 16); use('bear'); to(S(5) + .5);
-    acorns(S(5) + 9); smash(S(6) + .6); fly(S(6) + 8.4); street('octopus_night', () => { use('octopus'); act(); tick({}, 60); on('a'); use('crow'); to(6.5); fly(14.5); to(24.5); }); to(S(6) + 3); flag();
+    acorns(S(5) + 9); smash(S(6) + .6); to(S(6) + 4.5); fly(S(6) + 12.4); street('octopus_night', () => { use('octopus'); act(); tick({}, 60); on('a'); use('crow'); to(6.5); fly(14.5); to(24.5); }); to(S(6) + 5); flag();
   },
   r_crow() { fly(S(1) + 9); fly(S(1) + 17); to(S(2) + 1); fly(S(2) + 4.5); on('g1'); flag(); },
   r_bear() { use('bear'); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(1) + 12); to(S(2) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); to(S(3) + 1); smash(S(3) + 6.5); flag(); },
