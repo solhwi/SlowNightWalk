@@ -4532,6 +4532,13 @@ function snowfall() {
   for (let i = 0; i < 70; i++) { const s = .5 + i * 37 % 10 / 10, x = (i * .7548777 % 1 * (VW + 20) + Math.sin(clock * .6 + i) * 14 + clock * 6 * s) % (VW + 20) - 10; disc(`rgba(244,248,252,${.35 + s * .35})`, x, (i * .5698403 % 1 * (VH + 20) + clock * 26 * s) % (VH + 20) - 10, 1 + s * 1.3); }
 }
 const WEAR = {
+  turtle_star: '등에 별을 지고 걷네. 하나도 안 무거워.', turtle_berry: '까마귀야, 이건 먹는 게 아니야.', turtle_firefly: '내가 느려서, 반딧불도 쉬기 좋대.', turtle_swim: '멋을 냈으니 천천히 헤엄쳐야지.',
+  turtle_snow: '눈이 안 녹네. 나처럼 느긋한가 봐.', turtle_school: '지각이어도 끝까지 가면 출석이야.', turtle_wizard: '느려지는 마법을… 이미 걸었나?',
+  crow_snow: '하얗다고 얌전해진 건 아니거든!', crow_headphone: '이 노래! 가사가… 가사가… 라라라!', crow_post: '편지 왔습니다! 받는 분이… 누구더라?', crow_beret: '봉주르! 배고프다는 뜻이야. 아마도.', crow_cat: '야옹. …회의 때는 이렇게 말하는 거야.',
+  crow_paint: '기댄 게 아니라 내가 작품이 된 거지!', crow_book: '여기까지 읽었어. 어… 처음부터였나?', crow_traveler: '떠도는 거 아니야. 기다리는 중인 거지.',
+  bear_panda: '대, 대나무는 무슨 맛일까…?', bear_towel: '따끈따끈… 아직 안 졸려. 진짜야.', bear_honey: '아직 조금 남았나…? 킁킁.', bear_sheep: '매, 매애… 들켰나?', bear_band: '다, 다들 힘내! 내가 응원할게!', bear_yuzu: '떨어질까 봐 고개를 못 숙이겠어…', bear_sprout: '살살 걸을게. 새싹이 놀라면 안 되니까.',
+  octopus_festival: '안녕, 간판아! 우리 똑같지?', octopus_lantern: '안녕! 어두워도 내가 먼저 보이지?', octopus_night: '안녕, 별들아. 오늘은 내 머리에서 쉬어.', octopus_whale: '안녕, 하고 길게 부르면 고래 말이 돼.', octopus_frog: '개굴. 낮은 음은 내 담당이야.',
+  octopus_light: '안녕, 다리야! 나도 다리가 많아.', octopus_meteor: '소원은 삼 초 안에. 내가 세어 줄게!', octopus_keeper: '할아버지, 모자 잘 쓰고 있어요. 안녕!',
   turtle_straw: '그늘을 쓰고 다니는 기분이야.', turtle_maple: '가을은 천천히 걸어도 따라와 주네.', turtle_flower: '꽃이 떨어질까 봐 더 천천히 걷는 중이야.', turtle_rail: '조금 늦어도, 기차는 옵니다.', turtle_lotus: '뒤에서 오리 소리가 들리는 것 같은데.',
   crow_cap: '호외요! 어… 무슨 소식이었더라?', crow_wizard: '길 찾는 마법은… 다음 시간에 배운대.', crow_pirate: '저 달도 내 보물로 할까?', crow_shades: '하나도 안 보이지만 멋있지?', crow_azalea: '아니, 마음에 들어서 쓴 건 아니고.',
   bear_ski: '귀가 따뜻하니까 조금 용감해졌어.', bear_conductor: '표, 표 확인할게요… 미안해요…', bear_egg: '쉿, 달걀 떨어져…', bear_gat: '에헴… 아, 내 목소리에 놀랐어.', bear_muff: '응? 뭐라고? 안 들려서 안 무서워!',
