@@ -82,7 +82,7 @@ Object.assign(PLAY, {
   },
   g_snow() {
     use('turtle'); to(S(1) + 2); until('미끄럼 출발', () => X() > S(1) + 5, { right: true }); until('얼음 미끄럼', () => X() > S(1) + 20, { act: true }); tick({}, 10); use('crow'); to(S(2) + 4); fly(S(2) + 8.5); street('bear_ski', () => { to(4.5); fly(10.5); fly(17.5); fly(23); to(26.5); }); to(S(2) + 4); ride(0, S(2) + 3); fly(S(2) + 11.5); to(S(2) + 15); to(S(3) + 6); if (!save.forms.includes('bear')) fail('곰돌이 없음');
-    use('bear'); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(4) + 11.5); to(S(5) + 2); smash(S(5) + 7); flag();
+    use('bear'); to(S(4) + 2); smash(S(4) + 8); to(S(4) + 11.5); hop(S(4) + 14); smash(S(4) + 18); flag();
   },
   g_spa() {
     use('crow'); to(S(1) + 5); rise(S(1) + 9); to(S(1) + 12.5); fly(S(1) + 10.5); street('bear_towel', () => { use('bear'); to(8.5); tick({}, 10); on('g'); to(12.5); rise(17); to(19.5); }); to(S(1) + 12); use('turtle'); dive(S(2) + 6.5); on('key'); swim(S(2) + 9);
