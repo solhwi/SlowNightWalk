@@ -538,6 +538,10 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   check('선물 옆에 늘 돌아가는 문이 열림 ' + none, !none.length); }
 { while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_moss'); touch.on = true; options.lefty = true; touch.show(); const mid0 = innerWidth / 2, c = q => { const r = $touch.querySelector(q).getBoundingClientRect(); return r.x + r.width / 2; }, left = ['.use', '.jump', '.act', '.swap'].every(q => c(q) < mid0) && c('.pad') > mid0; const a = touch.cover(); options.lefty = false; touch.show(); const b = touch.cover(), right = ['.use', '.jump', '.act', '.swap'].every(q => c(q) > mid0) && c('.pad') < mid0;   // P-08
   ui.settings(); const has = $modal.e.textContent.includes('버튼 자리'); ui.close(); touch.on = false; ui.settings(); const pc = $modal.e.textContent.includes('버튼 자리'); ui.close(); touch.show(); check('왼손 배치로 좌우가 바뀌고 되돌아옴', left && right && a[0] === b[1] && a[1] === b[0] && has && !pc); }
+{ while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; save.items = Object.values(WINTER); startStage('g_moss'); const find = () => [...$modal.e.querySelectorAll('button')].find(b => b.textContent === '넷이 함께 겨울 차림');   // I-03
+  ui.bag({ kind: 'bear', skin: 'bear_ski' }); const b = find(), before = isWinter(); b?.click(); const worn = ORDER.every(k => save.equip[k] === WINTER[k] && SKINS[WINTER[k]].form === k), gone = !find(); ui.close();
+  save.items.pop(); save.equip = {}; ui.bag({ kind: 'bear', skin: 'bear_ski' }); const hidden = !find(); ui.close();
+  save.items = Object.values(WINTER); save.equip = { ...WINTER }; loadWorld('title'); let err = ''; try { render(); } catch (e) { err = e.message; } save.forms.pop(); check('겨울 차림 네 벌을 한 번에 입고 메인 화면에 눈이 내림 ' + err, b && !before && worn && gone && hidden && !err && !isWinter()); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

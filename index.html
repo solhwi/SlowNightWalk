@@ -4510,6 +4510,12 @@ function floatBack() {
 }
 
 // 입은 스킨에 따라 가끔 하는 말. 한 줄 더하면 된다
+// 넷이 함께 맞춰 입는 겨울 차림. 모두 입으면 메인 화면과 결말에 눈이 내린다
+const WINTER = { turtle: 'turtle_snow', crow: 'crow_snow', bear: 'bear_ski', octopus: 'octopus_tea' };
+const isWinter = () => ORDER.every(k => save.forms.includes(k) && skinOf(k) === WINTER[k]);
+function snowfall() {
+  for (let i = 0; i < 70; i++) { const s = .5 + i * 37 % 10 / 10, x = (i * .7548777 % 1 * (VW + 20) + Math.sin(clock * .6 + i) * 14 + clock * 6 * s) % (VW + 20) - 10; disc(`rgba(244,248,252,${.35 + s * .35})`, x, (i * .5698403 % 1 * (VH + 20) + clock * 26 * s) % (VH + 20) - 10, 1 + s * 1.3); }
+}
 const WEAR = {
   turtle_straw: '그늘을 쓰고 다니는 기분이야.', turtle_maple: '가을은 천천히 걸어도 따라와 주네.', turtle_flower: '꽃이 떨어질까 봐 더 천천히 걷는 중이야.', turtle_rail: '조금 늦어도, 기차는 옵니다.', turtle_lotus: '뒤에서 오리 소리가 들리는 것 같은데.',
   crow_cap: '호외요! 어… 무슨 소식이었더라?', crow_wizard: '길 찾는 마법은… 다음 시간에 배운대.', crow_pirate: '저 달도 내 보물로 할까?', crow_shades: '하나도 안 보이지만 멋있지?', crow_azalea: '아니, 마음에 들어서 쓴 건 아니고.',
@@ -5451,6 +5457,7 @@ function drawWorld() {
   if (W.id === 'title' && save.finished) at(455, g0 - 260, () => art('sc_lighthouse_on'));   // 결말을 본 뒤에는 등대가 켜져 있다
   if (W.id === 'title' || W.id === 'ending') save.forms.forEach((k, i) => at(590 + i * 88, g0 + cy, () => { ctx.scale(2.2, 2.2); drawChar(k, skinOf(k), sig('lit') && k === 'octopus' ? 'greet' : 'idle', clock + i * .7); }));
   else if (P && P.dead <= 0) at(P.x + P.w / 2, P.y + P.h - Math.min(17, W.rest * 60 || 0), () => { const z = 1 + P.morph; ctx.scale(P.face * z, z); drawChar(P.kind, skinOf(P.kind), P.pose, P.pose === 'smash' ? .25 - (P.mem.until - clock) : P.react && P.pose === P.react.pose ? clock - P.react.from : P.anim); });
+  if ((W.id === 'title' || W.id === 'ending') && isWinter()) at(cx, cy, snowfall);
   layer(p => p.t.front); layer(p => p.id === 'lift');   // 배가 물 위에 보이게
   if (W.id !== 'ending' && mode !== 'title' && P?.dead > 0) at(mid(P)[0], mid(P)[1], () => { ctx.save(); ctx.rotate(Math.sin(clock * 5) * .15); ctx.translate(0, P.h / 2); ctx.scale(P.face, 1); drawChar(P.kind, skinOf(P.kind), P.kind === 'bear' ? 'startle' : 'idle', clock); ctx.restore(); ctx.translate(-32, -32); art('bubble'); });
   if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) at(P.x + P.w / 2, P.y - (P.near ? 62 : 16), () => {
@@ -5656,6 +5663,7 @@ const ui = {
         el('p', { textContent: skin || !met ? '' : save.done.includes('r_' + kind) ? FORMS[kind].story[1] : '샛길을 걸으면 남은 이야기를 들을 수 있다.' }));
       const road = !own && skin && WALK.find(w => stageItems(w[0]).includes(skin))?.[0];   // 이미 열린 길이면 바로 간다
       if (road && isOpen(road) && road !== (W.parent?.W || W).id) detail.append(btn(nameOf(road) + '로 가기', () => { ui.close(); startStage(road); }, { className: 'go' }));
+      if (own && met && WINTER[kind] === skin && ORDER.every(k => save.forms.includes(k) && save.items.includes(WINTER[k])) && !isWinter()) detail.append(btn('넷이 함께 겨울 차림', () => { for (const k of ORDER) equip(k, WINTER[k]); toast('메인 화면에 눈이 내린다'); draw(); }, { className: 'go' }));
       if (keep) rows.querySelector(`[data-id="${keep}"]`)?.focus();
     };
     const rows = el('div', { className: 'bagrows' }), detail = el('div', { className: 'detail' });
