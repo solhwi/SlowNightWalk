@@ -4449,9 +4449,7 @@ function moveX(b, dx) {
   b.x += dx;
   for (const s of solidsIn(b, b)) {
     if (s.id === 'crate' && b === P && has('heavy')) {
-      s.x += dx;
-      if (!solidsIn(s, s).length) { P.pushing = true; continue; }
-      s.x -= dx;
+      if (s.t.slide(s, dx)) { P.pushing = true; continue; }
     }
     b.x = dx > 0 ? s.x - b.w : s.x + s.w; b.vx = 0;
   }
@@ -4805,7 +4803,20 @@ const PIECES = {
   },
   crate: { body: true,                                                    // heavy 성질이 있어야 밀린다
     draw: () => art('crate'),
-    update(p) { p.vy = Math.min(900, (p.vy || 0) + GRAV * STEP); moveY(p, p.vy * STEP); p.cells[0] = { x: p.x, y: p.y, w: TS, h: TS }; },
+    slide(p, dx) {                                              // 받침 위에서는 잠깐 걸린다. 받침을 지나쳐 막다른 곳에서 계속 밀면 제자리로 돌아온다
+      const holds = W.pieces.filter(h => h.id === 'hold' && h.chunk === p.chunk), on = holds.find(h => Math.abs(h.y - p.y) < TS && (h.x - p.x) * (h.x - p.x - dx) <= 0);
+      if (p.rest > W.t) { P.pushing = true; return false; }
+      if (on && p.last !== on) { p.last = on; p.rest = W.t + .5; p.x = on.x; return false; }
+      p.x += dx; if (!solidsIn(p, p).length) { p.push = 0; p.idle = 0; if (p.last && Math.abs(p.last.x - p.x) > TS) { p.last = null; p.passed = true; } return true; } p.x -= dx;
+      if (!holds.length || holds.some(h => Math.abs(h.x - p.x) < 20 && Math.abs(h.y - p.y) < TS)) return false;
+      p.push = (p.push || 0) + STEP; if (p.push > 1) p.t.back(p);
+      return false;
+    },
+    back(p) {
+      const [x, y] = p.home, spot = { x, y, w: TS, h: TS }; if (overlap(spot, P) || solidsIn(spot, p).length) return;
+      burst(p.x + 16, p.y + 16, 12, '#f2ecc8', 90); p.x = x; p.y = y; p.vy = p.push = p.idle = 0; p.last = null; p.passed = false; burst(x + 16, y + 16, 12, '#f2ecc8', 90); sfx('pop'); toast('상자가 제자리로 돌아왔다');
+    },
+    update(p) { p.home ||= [p.x, p.y]; if (p.passed && !W.pieces.some(h => h.id === 'hold' && h.on && Math.abs(h.x - p.x) < 20) && (p.idle = (p.idle || 0) + STEP) > 3) p.t.back(p); p.vy = Math.min(900, (p.vy || 0) + GRAV * STEP); moveY(p, p.vy * STEP); p.cells[0] = { x: p.x, y: p.y, w: TS, h: TS }; },
   },
   start: { init: p => { W.spawn = [p.x + 16, p.y + TS]; return false; } },
   goal: { box: [0, -64, 64, 96], touch: () => clearStage(), draw() { ctx.translate(-32, -64); art('goal'); } },
