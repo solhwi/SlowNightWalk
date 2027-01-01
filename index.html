@@ -80,6 +80,7 @@
   #touch .use{right:calc(14px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom));width:106px;height:106px;font-size:15px}
   #touch .jump{right:calc(112px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:14px}
   #touch .act{right:calc(106px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:72px;height:72px}
+  #touch .swap{right:calc(26px + env(safe-area-inset-right));bottom:calc(180px + env(safe-area-inset-bottom));width:64px;height:64px} #touch .swap[hidden]{display:none} #touch .swap b{font-size:20px}
   #touch .use,#touch .act{opacity:.55} #touch .ready{opacity:1} #touch .use.ready{border:2.5px solid var(--moss);background:rgba(47,74,44,.62)}
   /* 터치에서는 글자 12px, 누르는 곳 44px 이상(844×390 기준)이 되도록 키운다 */
   .touch .slots button{width:72px;height:66px} .touch .tools button{font-size:19px;padding:0 20px;height:62px} .touch .tools{right:8px} .touch .keys{top:78px;font-size:18px} .touch kbd,.touch .slots i{display:none}
@@ -98,7 +99,7 @@
 </head>
 <body>
 <div id="root"><canvas id="game"></canvas><div id="ui"></div></div>
-<div id="touch" hidden><div class="zone"><div class="pad"><i></i></div></div><div class="use" data-key="use"><b>Z</b><span>살펴보기</span></div><div class="jump" data-key="jump"><b>↑</b>점프</div><div class="act" data-key="act"><b>X</b><span>능력</span></div></div>
+<div id="touch" hidden><div class="zone"><div class="pad"><i></i></div></div><div class="use" data-key="use"><b>Z</b><span>살펴보기</span></div><div class="jump" data-key="jump"><b>↑</b>점프</div><div class="act" data-key="act"><b>X</b><span>능력</span></div><div class="swap"><b>⇄</b><span></span></div></div>
 <div id="turn">휴대폰을 가로로 돌리면<br>밤길이 더 넓게 보입니다.<button type="button">이대로 하기</button></div>
 <script>
 'use strict';
@@ -4409,6 +4410,7 @@ function makePlayer() {
 }
 function placeFeet(x, y) { P.x = x - P.w / 2; P.y = y - P.h - .01; P.vx = P.vy = 0; P.dead = 0; P.ground = false; P.mem = {}; }
 
+const nextForm = (d = 1) => { const o = save.forms; return o[(o.indexOf(P.kind) + d + o.length) % o.length]; };
 function morph(kind) {
   if (P.dead > 0 || kind === P.kind || P.morph > .1) return;
   const f = FORMS[kind], [cx] = mid(P);
@@ -5647,7 +5649,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   const n = /^Digit([1-9])$/.exec(e.code)?.[1];
   if (n && save.forms.includes(ORDER[n - 1])) morph(ORDER[n - 1]);
-  else if (e.code === 'KeyQ' || e.code === 'KeyE') { const o = save.forms; morph(o[(o.indexOf(P.kind) + (e.code === 'KeyE' ? 1 : -1) + o.length) % o.length]); }
+  else if (e.code === 'KeyQ' || e.code === 'KeyE') morph(nextForm(e.code === 'KeyE' ? 1 : -1));
   else if (e.code === 'KeyI') ui.bag();
   else if (e.code === 'Escape') ui.settings();
   else if (e.code === 'KeyR') restart();
@@ -5667,6 +5669,7 @@ const touch = {
     if ($touch.hidden !== hide) $touch.hidden = hide;
     if (hide || !P) return;
     const near = P.near?.label.slice(2) || '', skill = { turtle: '웅크리기', bear: '부수기', octopus: '먹물' }[P.kind] || '';   // 지금 할 수 있는 일을 버튼에 적는다
+    const swap = $touch.querySelector('.swap'), pal = FORMS[nextForm()].name; swap.hidden = save.forms.length < 2; if (swap.lastChild.textContent !== pal) swap.lastChild.textContent = pal;   // 다음 친구
     for (const [cls, word, idle] of [['.use', near, '살펴보기'], ['.act', skill, '능력']]) { const b = $touch.querySelector(cls), s = b.querySelector('span'); if (s.textContent !== (word || idle)) s.textContent = word || idle; b.classList.toggle('ready', !!word); }
   },
   apply() {
@@ -5693,6 +5696,7 @@ const touch = {
 $touch.addEventListener('pointerdown', e => {
   const t = e.target.closest('#touch>*'); if (!t || mode !== 'play') return;
   e.preventDefault();
+  if (t.matches('.swap')) return morph(nextForm());
   if (t === $zone) { if (touch.stick) return; touch.grab(e); fingers.set(e.pointerId, touch.tilt(e)); } else fingers.set(e.pointerId, [t.dataset.key]);
   touch.apply();
 });

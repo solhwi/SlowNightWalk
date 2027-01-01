@@ -464,6 +464,11 @@ rule('모든 배경이 등록됨', real.filter(id => !THEMES[/theme (\S+)/.exec(
 { while ($modal) ui.close(); save = newSave(); save.done = ['g_moss', 'g_fern']; save.items = stageItems('g_moss'); startStage('s1'); ui.stages(0);   // F-01
   const mark = n => { const i = $modal.e.querySelectorAll('.stage')[n].querySelector('i'); return !i ? '없음' : i.className || '빈 등'; };
   check('길 고르기에서 다 찾은 길, 남은 길, 안 걸은 길이 구별됨', [0, 1, 2].map(mark).join() === 'lit,빈 등,없음'); ui.close(); }
+{ while ($modal) ui.close(); save = newSave(); startStage('g_moss'); touch.on = true; touch.show(); const s = $touch.querySelector('.swap'), one = s.hidden;   // P-01
+  save.forms = ['turtle', 'crow', 'bear']; touch.show(); const tap = () => { s.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9, pointerType: 'touch', bubbles: true, cancelable: true })); for (let i = 0; i < 30; i++) advance(); touch.show(); return P.kind; };
+  const label = s.textContent, seen = [tap(), tap(), tap()].join(); check('휴대폰의 다음 친구 버튼', one && !s.hidden && label.includes('까마귀') && seen === 'crow,bear,turtle' && !fingers.size);
+  const r = q => $touch.querySelector(q).getBoundingClientRect(), a = r('.swap'), gap = q => { const b = r(q); return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) - (a.width + b.width) / 2; };
+  check('다음 친구 버튼이 다른 버튼과 겹치지 않음', gap('.use') > 3 && gap('.act') > 3); touch.on = false; touch.show(); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
