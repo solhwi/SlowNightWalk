@@ -102,7 +102,7 @@ Object.assign(PLAY, {
   },
   g_glass() {
     use('crow'); to(S(1) + 5); rise(S(1) + 11.4); on('key'); to(S(1) + 13.3); to(S(2) + 3.6); street('turtle_flower', () => { to(4.5); use('turtle'); swim(14); use('crow'); to(17.4); rise(22); to(23.5); }); to(S(2) + 1.5);
-    use('bear'); hop(S(2) + 4); until('상자', () => sig('g1'), { right: true }); to(S(2) + 11); use('octopus'); swim(S(3) + 12); flag();
+    use('bear'); hop(S(2) + 4); until('상자', () => sig('g1'), { right: true }); to(S(2) + 11); use('octopus'); swim(S(3) + 12); use('turtle'); acorns(S(4) + 5.5); swim(S(4) + 12); acorns(S(4) + 17); flag();
   },
   g_harbor() {
     use('octopus'); to(S(1) + 4.5); act(); tick({}, 60); on('taxi'); until('택시', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(S(1) + 23.5); fly(S(1) + 19.5); street('octopus_captain', () => { use('octopus'); to(6.5); act(); tick({}, 60); on('a'); until('배', () => W.pieces.find(p => p.id === 'lift').at === 1, {}); to(24.5); }); to(S(1) + 22.5); to(S(2) + 1.5); down(); on('v'); dive(S(2) + 11.5); down(); on('!v'); swim(S(2) + 14); flag();
@@ -112,7 +112,7 @@ Object.assign(PLAY, {
   },
   g_star() {
     use('crow'); to(S(1) + 5); rise(S(1) + 9); to(S(1) + 9.5); down(); to(S(2) + 10.5); street('turtle_star', () => { to(4); beats(15); to(17.5); rise(22); to(25.5); }); to(S(2) + 7.5); down(); to(S(2) + 11.5); down(); to(S(2) + 10.5); down(); to(S(2) + 13.5); down(); to(S(2) + 3.5); down(); to(S(2) + 5.5); down(); to(S(2) + 2.5); down(); to(S(2) + 7.5); down(); on('g1');
-    to(S(3) + 2); beats(S(3) + 16); flag();
+    to(S(3) + 2); beats(S(3) + 16); to(S(3) + 17.5); use('turtle'); to(S(4) + 2); until('살얼음 출발', () => X() > S(4) + 6.3, { right: true }); until('살얼음 미끄럼', () => X() > S(4) + 26, { act: true }); tick({}, 10); flag();
   },
 });
 // ── 변주 스테이지 30개 ──
@@ -503,6 +503,8 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: 768, configurable: true }); check('태블릿에서는 버튼이 커짐 (P-04)', touch.size() > 1.2); 
   Object.defineProperty(window, 'innerWidth', { value: W0, configurable: true, writable: true }); Object.defineProperty(window, 'innerHeight', { value: H0, configurable: true, writable: true }); touch.on = false; loadWorld('h9'); makePlayer(); mode = 'play'; placeFeet(W.w * TS - 60, P.y + P.h); W.camX = null; step(); check('PC 화면은 길 끝에서 멈춤', W.camX <= Math.max(0, W.w * TS - VW) + 1 || W.w * TS <= VW); touch.on = was; }
 { const m = WALK.map(w => moonAt(w[0])); check('달이 길마다 조금씩 지고 보름달 그대로 (K-02)', m.every((p, i) => !i || p[1] >= m[i - 1][1] && p[0] > m[i - 1][0]) && m.at(-1)[1] - m[0][1] > 100 && moonAt('ending')[1] < 300); }
+{ const n = {}; for (const [id] of WALK) { const t = /\ntheme (.*)/.exec(LEVELS[id])[1].trim(), m = THEMES[t].music || 'stage'; (n[m] ||= []).push(stepOf(id) + 1); } print('곡마다 길: ' + Object.entries(n).map(([k, v]) => k + ' ' + v.join(' ')).join(' / '));   // K-01
+  check('모든 곡의 마디가 여덟 박이고 화음이 네 음', Object.values(TRACKS).every(t => t.tune.every(b => b.split(' ').length === 8) && t.chords.every(c => c.split(' ').length === 4))); check('한 곡이 본길의 절반을 넘지 않음', Object.values(n).every(v => v.length <= WALK.length / 2)); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
