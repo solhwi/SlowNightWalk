@@ -684,6 +684,7 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   const before = P.mem.song || 0; put('turtle', x + 3, true); if (P.mem.song) bad.push('기본 모습이 노래함'); save.items = ['turtle_ocarina']; equip('turtle', 'turtle_ocarina'); put('turtle', x + 3, false); for (let k = 0; k < 2; k++) { pressed.act = keys.act = true; advance(); for (let i = 0; i < 20; i++) advance(); keys.act = false; advance(); } if (P.mem.song !== 2) bad.push('오카리나 음 ' + P.mem.song);
   startStage('g_orgel'); mode = 'play'; for (const o of W.pieces.filter(p => p.id === 'orgel')) { const s = o.t.song(o); if (new Set(s).size !== s.length || s.some(n => !(n >= 1 && n <= 4))) bad.push('오르골 점 ' + s); } const o2 = W.pieces.filter(p => p.id === 'orgel')[1]; for (let i = 0; i < 90; i++) advance(); if (o2.time) bad.push('태엽 없이 움직임'); setSig('wound'); for (let i = 0; i < 90; i++) advance(); if (!o2.time) bad.push('태엽을 감아도 멈춤'); render();
   save = newSave(); startStage('g_moss'); mode = was; check('바람 구멍은 웅크린 거북이만 막고 오르골은 태엽이 감겨야 돎 (S-10 I-08) ' + bad.join(' / '), !bad.length); }
+{ const t = [FORMS.turtle.story.join(' '), LEVELS.r_turtle, ending.toString()].map(s => /이쪽/.test(s)); check('거북이의 기억, 소개, 결말이 같은 불빛을 말하고 오름의 땅은 검은 돌 (K-07 S-14)', t.every(Boolean) && ['cliff', 'ranch', 'mine', 'cave', 'star', 'meteor'].every(k => THEMES[k].tile === 'basalt')); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };

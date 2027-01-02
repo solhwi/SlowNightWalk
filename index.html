@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<meta name="description" content="느린 거북이와 친구들이 등대까지 걷는, 평화로운 밤 산책 퍼즐 게임">
+<meta name="description" content="느려도 괜찮아. 거북이와 친구들이 등대 쪽으로 천천히 걷는 밤 산책 퍼즐 게임">
 <meta name="theme-color" content="#101c24">
-<meta property="og:type" content="website"><meta property="og:title" content="등대까지 천천히"><meta property="og:description" content="느린 거북이와 친구들이 등대까지 걷는, 평화로운 밤 산책 퍼즐 게임"><meta property="og:url" content="https://slownightwalk.web.app/"><meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website"><meta property="og:title" content="등대까지 천천히"><meta property="og:description" content="느려도 괜찮아. 거북이와 친구들이 등대 쪽으로 천천히 걷는 밤 산책 퍼즐 게임"><meta property="og:url" content="https://slownightwalk.web.app/"><meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317293a'/%3E%3Ccircle cx='46' cy='17' r='8' fill='%23f2ecc8'/%3E%3Ccircle cx='49' cy='36' r='8' fill='%2386c06a'/%3E%3Cpath d='M8 48a19 19 0 0 1 38 0z' fill='%234c9a4f'/%3E%3Crect x='6' y='46' width='44' height='5' rx='2.5' fill='%23b6a06a'/%3E%3Ccircle cx='51' cy='34' r='1.8' fill='%2317293a'/%3E%3C/svg%3E">
 <title>등대까지 천천히</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" media="print" onload="this.media='all'">
@@ -115,7 +115,7 @@ const FORMS = {
   turtle: { name: '거북이', desc: '헤엄 · X 웅크리기', w: 30, h: 24, speed: 95, jump: 400, traits: ['swim'], skills: ['shell'],
     calm: ['무서우면 쉬고 있어. 물은 내가 건널게.', '괜찮아. 여기는 내 길이야.'],                          // 물가에서 겁먹은 친구와 바꿨을 때
     pal: { skin: '#86c06a', shell: '#4c9a4f', rim: '#b6a06a', scarf: '#d98a4a' }, step: 8, poses: { idle: 8, walk: 4, shell: 1, nod: 4 }, enter: 'nod', head: [14, -21],
-    story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛이 끝까지 기다려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
+    story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛은 밤새 이쪽이라고 알려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
     says: ['등대에 고맙다고 말하러 가는 길이야.', '막히면 팻말을 다시 읽어 보자.', '가기로 했으니까, 끝까지 가자.', '물은 나한테 맡겨. 헤엄은 자신 있어.', '느려도 괜찮아. 이쪽이 맞으니까.', '길이 안 보이면 다른 친구로 바꿔 볼까?', '가끔 반짝이는 벽이 있지? 그 안으로 걸어갈 수 있어.', '위에서 뭐가 떨어지면 웅크리면 돼. (X)'],
     notice: { hole: ['둥근 구멍이네. 웅크리면 내 등이 꼭 맞겠어.'], ocarina: ['악보의 까만 동그라미만 막으면 되나 봐.'], song: ['노래를 끝까지 듣고 나서 울려도 늦지 않아.'], tide: p => sig(p.args[0]) ? ['손잡이를 당기면 물이 빠져. 그러면 바닥을 걸을 수 있어.'] : ['물이 빠졌네. 손잡이로 다시 채우면 헤엄칠 수 있어.'], pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['거울을 돌리면 달빛이 꺾여. 꽃까지 이어 보자. (Z)'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 이쪽으로 와. 오면 올라타자.'], wind: () => save.forms.includes('bear') ? ['나는 웅크려야 안 밀려. 바람 속은 곰돌이가 잘 걸어.'] : ['웅크리고 있으면 바람에 안 밀려. (X)'], flow: ['물살이 한쪽으로 밀어. 흐르는 쪽을 보고 헤엄치자.'], ice: ['달리다가 웅크리면 그대로 미끄러져. (X)'], acorns: ['떨어질 때 웅크리면 괜찮아. (X)'], door: ['잠긴 문이네. 이 길 어딘가에 열쇠가 있을 거야.'] } },
   crow: { name: '까마귀', desc: '이중 점프 · 활공 · 물은 무서움', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
@@ -6179,7 +6179,7 @@ Object.assign(THEMES, {
   glass: { sky: 'sky_glass', layers: [['dome', .15, 480, 1], ['palm', .5, 170]], air: 'petal' },
   songdo: { sky: 'sky_songdo', layers: [['city_songdo', .12, 400, 1], ['reed', .5, 120]], air: 'firefly', tile: 'brick', grass: 'grass_sand' },
   train: { sky: 'sky_train', layers: [['hill_far', .25, 210], ['train_sea', .1, 200, 1], ['train_wall', 1, 192, 1]], air: 'streak', tile: 'wood', grass: 'top_wood' },
-  star: { sky: 'sky_star', layers: [['oreum', .15, 340], ['oreum', .35, 430]], air: 'twinkle' },
+  star: { sky: 'sky_star', layers: [['oreum', .15, 340], ['oreum', .35, 430]], air: 'twinkle', tile: 'basalt' },
 });
 Object.assign(AIR, { petal: ['#f0a07a', 3.2, 18, 20], note: ['#ffd1ec', 2.4, 10, -18, 1], puff: ['#fff0dc', 7, 4, -14, 1], candle: ['#ffd98a', 3, 2, 0, 1], streak: ['#cfe0ff', 2, -420, 0, 1], twinkle: ['#ffffff', 1.8, 1, 0, 1] });
 const city = (w, h, cols, glass, seed) => () => {                 // 불 켜진 도시. 창문 수는 seed로 고정
@@ -6697,7 +6697,7 @@ const ui = {
     capFor = null; $cap.classList.remove('on');
     const found = loadSave(), has = found && !isFresh(found) ? found : null;   // 갓 시작한 저장은 이어 할 것이 없는 것으로 본다
     $hud?.remove(); $hud = null; $title?.remove();
-    $title = el('div', { className: 'layer title' }, el('h1', { textContent: '등대까지 천천히' }), el('p', { textContent: '느린 거북이와 친구들의 밤 산책' }),
+    $title = el('div', { className: 'layer title' }, el('h1', { textContent: '등대까지 천천히' }), el('p', { textContent: '느려도 괜찮아. 가고 싶은 쪽으로, 한 걸음씩.' }),
       el('div', { className: 'menu' },
         (() => { const end = has?.finished, b = btn('이어하기', () => { if (!end) return startGame(has); save = has; ui.stages(chapterOf(Math.max(0, stepOf(has.stage)))); }, { disabled: !has }); if (has) b.append(el('small', { textContent: end ? '등대에 불이 켜졌다 · 걷고 싶은 길을 고르기' : saveInfo(has).replace('\n', ' · ') })); return b; })(),
         btn('새로하기', () => has ? ui.ask('새로 시작할까요?', '지금까지 만난 친구와 모은 아이템이 모두 사라집니다.' + (cloud.user ? '\n클라우드의 저장도 함께 바뀝니다.' : ''), [['취소'], ['새로하기', () => startGame(newSave())]]) : startGame(newSave())),
@@ -6865,7 +6865,7 @@ function ending() {                                             // 걸어 본 �
       ['turtle', '다 왔다! …어라, 등대가 잠들어 있네.'], ['octopus', '안녕, 등대야! 켜는 순서는 전부 외워 뒀어. 손잡이, 유리, 불씨.'],
       ['bear', '손잡이는 내가 돌릴게. 으랏… 으악! 도, 돌아갔다! 내가 한 거야?'], ['crow', '유리는 이 몸이 닦았지! 자, 세상에서 제일 큰 반짝이야!', () => { setSig('lit'); sfx('clear'); }],
       ...walked.map(k => [k, extra[k], () => { setSig(k); sfx('lamp'); }]),
-      ['turtle', '늦었지만 약속대로 왔어. 그때 기다려 줘서 고마워. 이번엔 우리가 기다려 줄게.'],
+      ['turtle', '늦었지만 약속대로 왔어. 그때 이쪽이라고 알려 줘서 고마워. 이번엔 우리가 알려 줄게.'],
       ['octopus', '걸음은 넷 다 달랐어. 그런데 방향은 내내 하나였어. 계산에 없던 답이야.'], ['turtle', '느려도 괜찮았어. 이쪽이 맞았으니까. 등대는… 그 방향이 낳은 기적인가 봐.'],
     ], () => ui.ask('등대의 밤', walked.length < 4 ? `걸어 본 샛길 ${walked.length} / 4\n샛길을 더 걸으면 이 밤에 찾아오는 손님이 늘어난다.` : '모두가 불빛을 보고 찾아왔다.\n함께 걸어 줘서 고마워.', [['메인 화면으로', toTitle]]), 'top');
   });

@@ -9,6 +9,7 @@
 | 위치 | 내용 |
 |---|---|
 | `index.html` `privacy.html` | 게임과 개인정보 처리방침. 웹에 올라가는 것은 이 둘뿐 |
+| `README.md` | 저장소 첫 화면의 소개. 길·스킨 수, 친구, 조작이 바뀌면 함께 고친다. 사진은 `docs/images/` |
 | `CONCEPT.md` `STAGES.md` | 정해진 것과 분위기 기준 / 스테이지별 풀이와 장치 |
 | `docs/` | 기획서와 개발 계획. 03~05의 표는 `bash Tools/make-docs.sh`로 다시 채운다 |
 | `Tools/` | 검사(`test-html.sh`), 스테이지 테스트(`stage-report.sh`), 한 판 이어 하기(`playthrough.sh`), 로컬 서버(`serve.ps1`), 게시(`publish.sh`) |
