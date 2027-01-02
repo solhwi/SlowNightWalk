@@ -44,18 +44,18 @@ const PLAY = {
     street('turtle_berry', () => fly(18.5)); to(S(5) + 5); to(S(5) + 7);
   },
   s2() {
-    to(S(1) + 1); fly(S(1) + 4.5); on('g1'); to(S(2) + 2); dive(S(2) + 6.5); on('key'); swim(S(3) - 2.5); to(S(3) + 1);
-    fly(S(3) + 9); to(S(3) + 11.5); fly(S(3) + 17, true); to(S(3) + 19.3); fly(S(3) + 13.5, true); street('crow_snow', () => { to(5.5); fly(9, true); to(11.3); fly(15, true); to(17.3); fly(23, true); to(27.5); });
-    to(S(3) + 18.5); until('땅', () => P.ground, {}); fly(S(4) + 1); to(S(4) + 5); use('bear'); to(S(5) + .5);
-    to(S(5) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); smash(S(5) + 8.5); to(S(5) + 9.4); street('crow_pinwheel', () => smash(27.5));
-    to(S(5) + 2); tick({}, 30); to(S(6) + 2); smash(S(6) + 8);
+    to(S(1) + 1); fly(S(1) + 4.5); down(); on('a'); to(S(1) + 7.5); land(); smash(S(1) + 14.5); down(); on('b'); smash(S(1) + 18); dive(S(1) + 21.5); down(); on('c'); swim(S(1) + 25); on('go'); to(S(2) + 1);
+    fly(S(2) + 9); to(S(2) + 11.5); fly(S(2) + 17, true); to(S(2) + 19.3); fly(S(2) + 13.5, true); street('crow_snow', () => { to(5.5); fly(9, true); to(11.3); fly(15, true); to(17.3); fly(23, true); to(27.5); });
+    to(S(2) + 18.5); until('땅', () => P.ground, {}); fly(S(3) + 1); to(S(3) + 5); use('bear'); to(S(4) + .5);
+    to(S(4) + 2.6); tick({ jump: true, right: true }, 30); until('턱 위', () => P.ground, { right: true }); smash(S(4) + 8.5); to(S(4) + 9.4); street('crow_pinwheel', () => smash(27.5));
+    to(S(4) + 2); tick({}, 30); to(S(5) + 2); smash(S(5) + 8);
   },
   s3() {
     to(1.5); street('bear_helmet', () => { use('bear'); to(8); until('상자', () => sig('a'), { right: true }); hop(20); to(27.5); });
     use('bear'); to(S(1) + 4); until('상자', () => sig('g1'), { right: true }); tick({ left: true }, 15); hop(S(1) + 12); to(S(2) + .5);
     acorns(S(2) + 14); smash(S(3) + 1); use('turtle'); dive(S(3) + 6.5); use('octopus'); swim(S(4) + 1); 
     climb(S(4) + 11); climb(S(4) + 7.9); street('bear_honey', () => { dive(12.5); on('key'); until('나오기', () => !P.water && X() > 17.5, { right: true, jump: true }); tick({}, 30); to(27.5); });
-    to(S(4) + 11); to(S(5) + 3);
+    to(S(4) + 11); to(S(4) + 13); land(); ride(0, S(5) + 3, S(5) + 18); to(S(6) + 2); flag();
   },
   s4() {
     to(S(1) + 3); use('octopus'); act(); tick({}, 60); on('g1'); fly(S(2) + 1); 
@@ -403,6 +403,10 @@ check('걸은 샛길만 결말에 나옴', sig('lit') && sig('crow') && sig('tur
   check('문어는 과녁을 알아봄', at('octopus', 'target').includes('먹물'));
   check('모든 친구에게 대사가 있음', ORDER.every(k => FORMS[k].says && FORMS[k].story.length === 2)); Math.random = rnd; }
 
+{ while ($modal) ui.close(); save = newSave(); save.forms = ['turtle', 'crow', 'bear']; startStage('s2'); const g = W.pieces.find(p => p.id === 'gate' && p.args[1]), step2 = () => { for (let i = 0; i < 3; i++) advance(); return g.shut; };   // S-11
+  const shut = [step2(), ...['a', 'b', 'c'].map(k => { setSig(k); return step2(); })]; render(); setSig('b', false); const back = step2(); check('정낭은 나무 셋이 모두 내려가야 열림 (S-11)', shut.join() === 'true,true,true,false' && back);
+  check('결말과 첫 기억이 같은 방향을 말함 (K-06)', /방향이 낳은 기적/.test(ending.toString()) && /이쪽이라고만/.test(LEVELS.r_turtle)); }
+
 // ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
 // 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
 function can(kind, gap, fill, h = 0) {
@@ -663,7 +667,7 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   save = newSave(); save.forms = [...ORDER]; save.items = ['bear_helmet']; startStage('g_lake'); mode = 'play'; for (let i = 0; i < 30; i++) step(); P.say = null; key('KeyC'); if (!P.say?.chat) bad.push('C 키'); P.say = null; pad.read(g(3)); pad.read([]); if (!P.say?.chat) bad.push('패드 Y'); P.say = null; pad.read(g(1)); pad.read([]); if (P.say?.chat) bad.push('패드 B가 말을 걺');
   for (const k in pressed) pressed[k] = false;
   const b = W.pieces.find(p => p.id === 'bench'), words = []; placeFeet(b.x + 16, b.y + 32); step(); b.on = true; W.rest = 0; for (let i = 0; i < 60 * 4; i++) step(); if (!benchLine()) bad.push('벤치 말 없음'); const f = ctx.fillText; ctx.fillText = t => words.push(t); try { chat(); drawWorld(); if (!words.includes(P.say.text)) bad.push('벤치에서 누른 말이 안 보임'); P.say = null; words.length = 0; drawWorld(); if (!words.includes(benchLine()?.text)) bad.push('벤치 대화가 안 돌아옴'); } finally { ctx.fillText = f; }
-  startStage('h5'); mode = 'play'; const c = W.pieces.find(p => p.id === 'item'); placeFeet(c.x + 16, c.y + 32); for (let i = 0; i < 4; i++) step(); if (P.memo !== c.tale || !$cap.textContent.includes('광부들이')) bad.push('다시 온 상자에 서사 없음');
+  startStage('h5'); mode = 'play'; const c = W.pieces.find(p => p.id === 'item'); placeFeet(c.x + 16, c.y + 32); for (let i = 0; i < 4; i++) step(); if (P.memo !== c.tale || !$cap.textContent.includes('굴지기가')) bad.push('다시 온 상자에 서사 없음');
   persist(); showTitle(); W.greet = null; key('KeyC'); const a = W.greet?.i; key('KeyC'); if (a !== 0 || W.greet?.i !== 1) bad.push('메인 C 키 ' + a);
   save = newSave(); persist(); touch.on = wt; mode = was; check('키보드와 패드로도 말을 걸고, 벤치와 다시 온 상자에서도 글이 보임 (P-14 I-07 U-30) ' + bad.join(' / '), !bad.length); }
 { const bad = [], was = mode; while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; const put = (k, x, act, n = 40) => { P.morph = 0; if (P.kind !== k) { placeFeet(x * TS, W.L.floor * TS); morph(k); } placeFeet(x * TS, W.L.floor * TS); for (let i = 0; i < n; i++) { keys.act = act; if (!i) pressed.act = act; advance(); } keys.act = false; };   // S-10, I-08

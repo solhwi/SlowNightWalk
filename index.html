@@ -116,7 +116,7 @@ const FORMS = {
     calm: ['무서우면 쉬고 있어. 물은 내가 건널게.', '괜찮아. 여기는 내 길이야.'],                          // 물가에서 겁먹은 친구와 바꿨을 때
     pal: { skin: '#86c06a', shell: '#4c9a4f', rim: '#b6a06a', scarf: '#d98a4a' }, step: 8, poses: { idle: 8, walk: 4, shell: 1, nod: 4 }, enter: 'nod', head: [14, -21],
     story: ['어릴 때 길을 알려 준 등대 불빛에게 고맙다고 말하러 가는 길이다.', '꼴찌로 태어났지만 불빛이 끝까지 기다려 주었다. 그래서 거북이도 누구든 기다려 주고, 한 번 한 약속은 꼭 지킨다.'],
-    says: ['등대에 고맙다고 말하러 가는 길이야.', '막히면 팻말을 다시 읽어 보자.', '가기로 했으니까, 끝까지 가자.', '물은 나한테 맡겨. 헤엄은 자신 있어.', '늦어도 괜찮아. 길은 안 도망가.', '길이 안 보이면 다른 친구로 바꿔 볼까?', '가끔 반짝이는 벽이 있지? 그 안으로 걸어갈 수 있어.', '위에서 뭐가 떨어지면 웅크리면 돼. (X)'],
+    says: ['등대에 고맙다고 말하러 가는 길이야.', '막히면 팻말을 다시 읽어 보자.', '가기로 했으니까, 끝까지 가자.', '물은 나한테 맡겨. 헤엄은 자신 있어.', '느려도 괜찮아. 이쪽이 맞으니까.', '길이 안 보이면 다른 친구로 바꿔 볼까?', '가끔 반짝이는 벽이 있지? 그 안으로 걸어갈 수 있어.', '위에서 뭐가 떨어지면 웅크리면 돼. (X)'],
     notice: { hole: ['둥근 구멍이네. 웅크리면 내 등이 꼭 맞겠어.'], ocarina: ['악보의 까만 동그라미만 막으면 되나 봐.'], song: ['노래를 끝까지 듣고 나서 울려도 늦지 않아.'], tide: p => sig(p.args[0]) ? ['손잡이를 당기면 물이 빠져. 그러면 바닥을 걸을 수 있어.'] : ['물이 빠졌네. 손잡이로 다시 채우면 헤엄칠 수 있어.'], pulley: ['저 밧줄은 묵직한 걸 기다리나 봐. 나로는 모자라겠어.'], mirror: ['거울을 돌리면 달빛이 꺾여. 꽃까지 이어 보자. (Z)'], lift: p => asleep(p) ? ['지금은 쉬고 있네. 부르는 방법이 있을 거야.'] : ['기다리면 이쪽으로 와. 오면 올라타자.'], wind: () => save.forms.includes('bear') ? ['나는 웅크려야 안 밀려. 바람 속은 곰돌이가 잘 걸어.'] : ['웅크리고 있으면 바람에 안 밀려. (X)'], flow: ['물살이 한쪽으로 밀어. 흐르는 쪽을 보고 헤엄치자.'], ice: ['달리다가 웅크리면 그대로 미끄러져. (X)'], acorns: ['떨어질 때 웅크리면 괜찮아. (X)'], door: ['잠긴 문이네. 이 길 어딘가에 열쇠가 있을 거야.'] } },
   crow: { name: '까마귀', desc: '이중 점프 · 활공 · 물은 무서움', w: 22, h: 22, speed: 180, jump: 470, traits: [], skills: ['airjump', 'glide'],
     pal: { body: '#2a2c3c', wing: '#4a4e6b', beak: '#f0a030', gem: '#ffd84a' }, step: 18, poses: { idle: 8, walk: 4, air: 4, glide: 1, flash: 2, wary: 4, sneak: 4, panic: 4 }, head: [7, -22.5],
@@ -156,7 +156,7 @@ const SKINS = {
   crow_headphone: { form: 'crow', name: '헤드폰', desc: '노래를 들으면 가사가 번뜩 떠오른다.', deco: 'headphone' },
   crow_wizard: { form: 'crow', name: '마법 학교 망토', desc: '길 잃기 과목 만점 기념.', pal: { gem: '#bfe6ee' }, deco: 'wizard', back: 'cape' },
   crow_pinwheel: { form: 'crow', name: '바람개비 깃', desc: '바람보다 먼저 도는 건 내 기분이다.', deco: 'pinwheel' },
-  bear_helmet: { form: 'bear', name: '광부의 안전모', desc: '앞이 환하면 깜깜한 곳도 절반만 무섭다.', deco: 'helmet' },
+  bear_helmet: { form: 'bear', name: '굴지기의 안전모', desc: '앞이 환하면 깜깜한 곳도 절반만 무섭다.', deco: 'helmet' },
   bear_ski: { form: 'bear', name: '털모자와 고글', desc: '귀까지 따뜻하면 덜 무섭다.', deco: 'ski' },
   bear_towel: { form: 'bear', name: '양 머리 수건', desc: '겨울잠보다 좋은 것을 찾았다.', pal: { belly: '#e8b48a' }, deco: 'towel' },
   bear_conductor: { form: 'bear', name: '차장 모자', desc: '표, 표 좀 보여 주실래요…?', deco: 'conductor' },
@@ -1134,15 +1134,15 @@ E = exit
 I = item turtle_swim`,
 
 g_ranch: `
-name 바람개비 목장
+name 조랑말 오름 목장
 theme ranch
 --- 시작
 #...............
 #...............
 #..S.m....J.....
 ################
-m = memory 양들은 바람이 불면 바람 쪽으로 눕는다. | 까마귀도 해 보더니 털이 부족하다고 했다.
-J = scene flock_sheep
+m = memory 조랑말은 길을 잃으면 뛰지 않는다. | 가만히 서서, 집이 어느 쪽인지 먼저 본다.
+J = scene pony
 --- 돌아서는 바람
 ....vvvvv......vvvvvvvvvvvvv.....
 ....vvvvv......vvvvvvvvvvvvv.....
@@ -1197,7 +1197,7 @@ s = sign 양이 등을 빌려준다 | 폭신, 하고 높이
 ..m..J....G..#
 ##############
 m = memory 바람은 어디서 오는지 말해 주지 않는다. | 양들은 그냥 와 줘서 고맙다고 한다.
-J = scene mill
+J = scene flock_sheep
 G = goal`,
 
 h30: `
@@ -2080,7 +2080,7 @@ theme cave
 #...............
 #..S.m....J.....
 ################
-m = memory 광부들도 몰랐던 깊은 곳에 빛나는 호수가 있다. | 문어가 안녕, 하자 안녕, 안녕, 안녕, 하고 돌아왔다.
+m = memory 용암이 멈춘 굴 끝에 바다와 이어진 호수가 있다. | 문어가 안녕, 하자 안녕, 안녕, 안녕, 하고 돌아왔다.
 J = scene crystals
 --- 메아리 수정
 ...................##
@@ -2112,7 +2112,7 @@ s = sign 작은 수정부터 큰 수정까지 | 울리면 오래 대답한다
 A = bridge t
 t = target t
 s = sign 수정을 깨우면 | 빛이 다리가 된다
---- 광부의 벽
+--- 굴 끝의 벽
 ....###############
 ....###############
 ....###############
@@ -2129,7 +2129,7 @@ s = sign 벽 너머에서도 | 안녕, 하고 들린다
 ..m..J....G..#
 ##############
 m = memory 수정 하나하나가 오래된 메아리를 품고 있다. | 우리 인사도 이제 여기에 산다.
-J = scene minelamp
+J = scene seamouth
 G = goal`,
 
 h41: `
@@ -2672,7 +2672,7 @@ theme station
 #...............
 #..S.m....J.....
 ################
-m = memory 기차가 잠깐 쉬어 가는 작은 역. | 역 이름은 비바람에 지워져 아무도 모른다.
+m = memory 바다에서 제일 가까운 작은 역. | 역 이름은 바닷바람에 지워져 아무도 모른다.
 J = scene stationsign
 --- 선로 바꾸기
 ..................................
@@ -2741,7 +2741,7 @@ E = exit
 I = item crow_traveler`,
 
 g_meteor: `
-name 유성우 들판
+name 억새 들판의 유성우
 theme meteor
 --- 시작
 #...............
@@ -2803,7 +2803,7 @@ s = sign 하나가 지면 | 하나가 뜬다
 ..............
 ..m..J....G..#
 ##############
-m = memory 떨어진 별은 따뜻한 돌이 되어 쉬고 있었다. | 넷의 소원이 모두 같다는 건 나중에 알았다.
+m = memory 떨어진 별은 따뜻한 돌이 되어 쉬고 있었다. | 넷의 소원이 모두 같은 쪽을 보고 있었다는 건 나중에 알았다.
 J = scene meteorstone
 G = goal`,
 
@@ -2881,19 +2881,21 @@ q = memory 까마귀가 조용했다. 곰돌이가 떨지 않았다. | 문어가
 J = scene piercat
 D % = secret h50
 --- 쉬는 자리
-..................
-..................
-..................
-.s.......N........
-##################
+..........................
+..........................
+..........................
+.m..L.........N.....s.....
+##########################
 N = bench
+L = scene stonelamp
+m = memory 등대가 없던 때, 어부들은 돌을 하나씩 쌓아 작은 불을 올렸다. | 돌아올 이에게 이쪽이라고 말해 주려고.
 s = sign 마지막 벤치다 | 나란히 앉아 바다를 보자
 --- 깃발
 ..............
 ..............
 ..m..J....G..#
 ##############
-m = memory 거북이가 말했다. 늦어도 괜찮아, 간다고 했으니까. | 멀리서 꺼진 유리가 달빛에 한 번 반짝였다.
+m = memory 거북이가 말했다. 느려도 괜찮아, 같은 쪽을 보고 있으니까. | 멀리서 꺼진 유리가 달빛에 한 번 반짝였다.
 J = scene farlight_off
 G = goal`,
 
@@ -2979,36 +2981,33 @@ D % = secret h2
 G = goal`,
 
 s2: `
-name 바람 부는 절벽
+name 바람이 지나는 돌담길
 theme cliff
 --- 시작
-#........
-#.WS..m..
-#########
-m = memory 바람 마을 사람들은 오늘 바닷가 잔치에 갔다. | 풍차는 혼자 남아 지나가는 이에게 손을 흔든다.
-W = scene mill
---- 높은 발판
-.............##
-....p........##
-...###.......##
-.............BB
-.............BB
-..s..........BB
-###############
-s = sign 발판을 밟으면 문이 열린다
-p = plate g1
-B = gate g1
---- 물속 열쇠
-............##
-............LL
-............LL
-..s.........LL
-####~~~~######<
-####~~k~######
-##############
-s = sign 필요한 친구로 바꿔 가며
-k ~ = key
-L = door
+#...........
+#...........
+#.S..m..W...
+############
+m = memory 구멍 숭숭한 돌담은 바람을 막지 않는다. | 지나갈 길을 내주어서 여태 무너지지 않았다.
+W = scene stonegrandpa
+--- 정낭 (나무 셋을 친구 셋이 하나씩 내린다)
+..............................
+..........................g...
+............................##
+....a.......................##
+...###.....#######..........##
+...........x.....x..........BB
+...........x.....x..........BB
+.s.........x..b..x..........BB
+###################~~~~~######<
+###################~~c~~######
+##############################
+s = sign 나무 셋이 모두 내려가면 | 들어와도 좋다는 뜻
+a = lever a
+b = lever b
+c ~ = lever c
+g = all go a b c
+B = gate go a b c
 --- 섬 건너기 (높은 섬의 뒤쪽이 가짜 벽)
 ...........######.........
 ...........##%%%%.........
@@ -3041,19 +3040,19 @@ D % = secret h4
 ....xx......#
 ....xx.mG...#
 #############
-m = memory 길가의 바람개비는 마을 아이들이 꽂아 둔 것. | 바람이 어디로 가는지 다음 사람에게 알려 준다.
+m = memory 마을 아이들이 돌담 틈마다 바람개비를 꽂아 두었다. | 바람이 어디로 가는지 다음 사람에게 알려 주려고.
 G = goal`,
 
 s3: `
-name 꽃 피는 갱도
+name 용암이 지나간 길
 theme mine
 --- 시작 (왼쪽 벽이 가짜)
 #######.........
 #%%%%%%.........
 #D%%%%%.S..m.C..
 ################
-m = memory 광부들은 어느 날 반짝이는 돌 대신 바다를 보러 떠났다. | 마지막 날, 빈 수레에 꽃씨를 심어 두고서.
-C = scene cart
+m = memory 아주 오래전, 용암이 이 굴을 지나 바다까지 갔다. | 느렸지만, 가는 방향은 한 번도 잊지 않았다.
+C = scene skylight
 D % = secret h5
 --- 상자 발판
 ..............##
@@ -3097,10 +3096,22 @@ m = memory 쉬어 가는 사람을 위한 찻상. | 주전자는 늘 따뜻하�
 ##############
 s = sign 문어는 벽을 탄다 | 벽 쪽으로 계속 걷기
 D % = secret h6
+--- 느린 돌배
+.....................
+.....................
+.....................
+.....................
+.s...................
+####TTT.........#####<
+####^^^^^^^^^^^^#####
+#####################
+T = lift 9 0 5 - rock
+s = sign 돌배는 느려도 방향을 안다 | 타고 있으면 건너편이다
 --- 깃발
-......#
-...G..#
-#######
+..........#
+..m....G..#
+###########
+m = memory 앞질러 간 용암은 얼마 못 가 굳어 버렸다. | 여기까지 온 것은 천천히 오래 흐른 쪽이었다.
 G = goal`,
 
 s4: `
@@ -3862,14 +3873,14 @@ m = memory 창밖으로 바다가 보이기 시작했다. | 곰돌이가 소곤�
 J = scene teacart
 G = goal`,
 g_star: `
-name 별 보는 언덕
+name 별이 앉는 오름
 theme star
 --- 시작
 #............
 #............
 #..S.m....J..
 #############
-m = memory 언덕 위 천문대는 누구에게나 열려 있다. | 별은 줄을 서지 않아도 볼 수 있으니까.
+m = memory 오름은 작은 돌이 쌓이고 쌓여 둥근 언덕이 되었다. | 서두른 적은 없는데 이제 별과 제일 가깝다.
 J = scene telescope
 --- 바람 기둥
 .............
@@ -3935,7 +3946,7 @@ s = sign 다람쥐도 별을 보느라 도토리를 놓친다 | 달리다가 등
 ..............
 ..m..J....G..#
 ##############
-m = memory 망원경을 바다 쪽으로 돌리자 등대가 보였다. | 불이 꺼져 있었다. 아무도 말하지 않았지만 다들 걸음이 빨라졌다.
+m = memory 망원경을 바다 쪽으로 돌리자 등대가 보였다. | 불이 꺼져 있었다. 그래도 넷은 그쪽으로, 걷던 대로 걸었다.
 J = scene observatory
 G = goal`,
 
@@ -4092,7 +4103,7 @@ R = acorns
 ..............
 ..m..L....G..#
 ##############
-m = memory 불빛은 거북이가 바다에 닿을 때까지 기다려 주었다. | 느려도 괜찮다고 말해 주는 것 같았다.
+m = memory 불빛은 서두르라고 하지 않았다. 이쪽이라고만 했다. | 그래서 꼴찌도 바다에 닿았다.
 L = scene farlight
 G = goal`,
 
@@ -4391,7 +4402,7 @@ E = exit
 R = acorns
 I = item crow_pinwheel`,
 h5: `
-name 광부의 쉼터 골목
+name 굴지기의 쉼터 골목
 theme street
 ---
 ##############################
@@ -4810,7 +4821,7 @@ const TALE = {
   bear_muff: '삐뚤고 큰 눈사람을 만든 아이가 귀마개를 벗어 주고 갔다. | 눈사람은 그걸 만든 이의 귀가 더 시려 보인다고 했다.',
   turtle_swim: '등껍질을 튜브로 착각한 손님이 미안하다며 두고 갔다. | 내일도 여름이니까, 내일도 같이 놀자는 쪽지와 함께.',
   crow_snow: '다친 친구가 나아서 떠날 때 둥지에 남긴 깃털. | 눈처럼 하얘서, 까마귀는 이것만은 어디 두었는지 잊지 않는다.',
-  crow_pinwheel: '잔치에 간 아이들이 혼자 남을 풍차가 심심할까 봐 만들었다. | 바람이 어디로 가는지, 이제 까마귀가 다음 사람에게 알려 준다.',
+  crow_pinwheel: '마을 아이들이 혼자 서 있는 돌 할아버지가 심심할까 봐 만들었다. | 바람이 어디로 가는지, 이제 까마귀가 다음 사람에게 알려 준다.',
   bear_sheep: '양들은 바람 쪽으로 눕다가 털을 조금씩 흘린다. | 추워 보이는 곰을 위해 한 계절 모았다. 양들은 처음부터 알고 있었다.',
   bear_towel: '처음 온 손님에게는 옆 사람이 수건을 접어 준다. | 곰돌이 머리는 너무 커서 셋이 함께 접었다.',
   bear_egg: '가마 할머니는 식는 불에 달걀을 묻어 둔다. 식는 것도 일이라서. | 천천히 익은 것은 떨어뜨리지 말라고, 머리에 얹어 주었다.',
@@ -4825,9 +4836,9 @@ const TALE = {
   octopus_festival: '간판 문어에게 백 번 인사한 손님은 처음이라고 했다. | 천막 집 주인이 똑같은 띠를 감아 주었다. 이제 둘이 닮았다.',
   octopus_mask: '가면 가게는 부끄러운 손님에게 여우를 빌려준다. | 문어는 인사를 못 하는 이를 대신해 쓰고 나가 여덟 번 인사했다.',
   octopus_whale: '청소부는 밤마다 자는 고래의 유리를 닦는다. | 잘 자, 하는 문어에게 고래가 꿈에서 쓰는 모자를 짜 주었다.',
-  bear_helmet: '광부들이 바다를 보러 떠나며 벗어 둔 안전모. | 등을 켜 둔 채였다. 다음에 오는 이가 깜깜하지 않도록.',
-  bear_honey: '빈 수레의 꽃씨가 피자 땅속까지 벌이 찾아왔다. | 벌들은 꽃을 안 밟고 지나간 곰에게 첫 꿀을 단지째 주었다.',
-  octopus_crystal: '이 방의 수정에는 오래된 안녕이 남아 있다. | 광부들이 서로를 부르던 소리다. 문어가 모두에게 답해 주었다.',
+  bear_helmet: '굴지기가 바다를 보러 가며 벗어 둔 안전모. | 등을 켜 둔 채였다. 다음에 오는 이가 바다 쪽을 찾도록.',
+  bear_honey: '굴 천장이 열린 자리에 꽃이 피자 땅속까지 벌이 찾아왔다. | 벌들은 꽃을 안 밟고 지나간 곰에게 첫 꿀을 단지째 주었다.',
+  octopus_crystal: '이 방의 수정에는 오래된 안녕이 남아 있다. | 길을 잃은 이들이 서로를 부르던 소리다. 문어가 모두에게 답해 주었다.',
   octopus_lantern: '소원을 적다 만 등 하나가 하늘로 가지 못했다. | 문어가 이어 적었다. 이 등을 보는 이가 모두 인사받기를.',
   octopus_tea: '야시장 할머니가 덤으로 준 찻잔. 멀리 가는 얼굴이라며. | 넷이 나눠 마시고 나니, 잔은 문어 머리에 꼭 맞았다.',
   bear_yuzu: '골짜기 사람들은 제일 추운 밤에 유자를 띄운다. | 무서운 밤도 향기로 기억하라고. 곰돌이는 하나를 안 놓았다.',
@@ -4917,7 +4928,7 @@ const CHAT = Object.fromEntries(Object.entries({
 약속을 잊었으면 지금 말하면 돼. 늦지 않았어.
 약속은 늦게 지켜도 약속이더라.
 나는 꼴찌로 태어났어. 그래도 여기까지 왔어.
-첫걸음이 제일 느려도 괜찮아.
+느려도 괜찮아. 가고 싶은 쪽만 잊지 마.
 서두르면 놓치는 게 많아. 이를테면, 너.
 네가 웃으면 좋겠다. 지금 말고, 웃고 싶을 때.
 울어도 돼. 등껍질은 물에 강하거든.
@@ -5494,10 +5505,14 @@ const PIECES = {
     tile: true, merge: true, solid: true, draw: () => art('cracked'),
     hit(p, kind) { if (kind !== 'smash') return; p.gone = true; setSig(p.args[0]); for (const c of p.cells) burst(c.x + 16, c.y + 16, 6, '#8a7a68', 220); return true; },
   },
-  gate: {                                                       // 신호 : 켜지면 열린다
+  gate: {                                                       // 신호 [나무마다의 신호 셋] : 켜지면 열린다. 신호를 더 적으면 정낭이 되어 나무가 하나씩 내려간다 (두 칸 너비, 세 칸 높이)
     tile: true, merge: true, grass: true, solid: p => p.shut,
     init(p) { p.shut = !sig(p.args[0]); }, update(p) { const w = !sig(p.args[0]); if (!w || !p.cells.some(c => overlap(c, P) || crates().some(k => overlap(c, k)))) p.shut = w; },
-    draw: p => { if (!isSolid(p)) ctx.globalAlpha = .18; art('gate'); },
+    draw(p, c) {
+      if (!p.args[1]) { if (!isSolid(p)) ctx.globalAlpha = .18; return art('gate'); }
+      const row = Math.round((c.y - p.y) / TS), left = c.x === p.x; art('jeong_post' + (left ? '' : '_r')); if (!sig(p.args[row + 1])) art('jeong_bar');
+      if (row === 2) for (let i = 1; i < 4; i++) if (sig(p.args[i])) { ctx.save(); ctx.translate(0, 14 - 5 * (i - 1)); art('jeong_bar'); ctx.restore(); }   // 내려놓은 나무
+    },
   },
   bridge: { tile: true, merge: true, solid: p => sig(p.args[0]), draw: p => art(isSolid(p) ? 'bridge' : 'bridge_ghost') },   // 신호
   // ── 불 뒤집기 · 바람 ──
@@ -6069,13 +6084,13 @@ const BODY = {
 const THEMES = {
   forest: { sky: 'sky', layers: [['tree_far', .25, 104], ['tree_near', .5, 76]], air: 'firefly' },
   street: { sky: 'sky_street', layers: [['tree_street', .3, 104]] },
-  cliff: { sky: 'sky_cliff', layers: [['hill_far', .2, 210], ['hill_near', .45, 190]], air: 'leaf' },
-  mine: { sky: 'sky_mine', layers: [['crystal', .25, 150], ['pillar', .5, 240]], air: 'dust' },
+  cliff: { sky: 'sky_cliff', layers: [['oreum', .15, 330], ['silvergrass', .4, 130], ['stonewall', .6, 200, 1]], air: 'leaf', tile: 'basalt' },
+  mine: { sky: 'sky_mine', layers: [['lavatube', .2, 300, 1], ['lavarock', .5, 260]], air: 'dust', tile: 'basalt' },
   light: { sky: 'sky_light', layers: [['sea', .12, 200, 1], ['dune', .45, 230]], air: 'firefly' },
   nest: { sky: 'sky_nest', layers: [['birch_far', .25, 90], ['birch', .5, 150]], air: 'feather' },
   winter: { sky: 'sky_winter', layers: [['pine_snow', .25, 110], ['drift', .5, 230]], air: 'snow', grass: 'grass_snow' },
   tide: { sky: 'sky_tide', layers: [['sea', .12, 200, 1], ['reed', .5, 120]], air: "bubble", grass: "grass_sand" },
-  shore: { sky: 'sky_shore', layers: [['sea', .12, 200, 1], ['dune', .45, 230]], air: 'firefly', grass: 'grass_sand' },
+  shore: { sky: 'sky_shore', layers: [['sea', .12, 200, 1], ['basaltcliff', .3, 420], ['dune', .45, 230]], air: 'firefly', grass: 'grass_sand' },
 };
 const AIR = { firefly: ['#ffe9a0', 2.4, 7, -5, 1], leaf: ['#9fd08a', 3.4, 62, 17], dust: ['#e8c98a', 1.8, 5, -4, 1], feather: ['#d9cfe6', 3.6, -22, 15], snow: ['#eef4f8', 2.6, -14, 30], bubble: ['#bfe6ee', 3, 3, -20] };   // 색, 크기, 속도 x y, 깜빡임
 function drawAir(kind, cx) {
@@ -6106,10 +6121,20 @@ Object.assign(ART, {
   sky_light: [VW, VH, sky(['#101d3a', '#274a6b', '#3d6f7d'], true)], sky_nest: [VW, VH, sky(['#251d3d', '#574463', '#8a6470'], true)],
   sky_winter: [VW, VH, sky(['#12203c', '#2d4a6b', '#6d8fa3'], true)], sky_tide: [VW, VH, sky(['#0e2436', '#1c4f5f', '#2f7a78'], true)],
   sky_shore: [VW, VH, sky(['#1a2145', '#4a4a72', '#9a7a80'], true)],
+  // 바람과 검은 돌의 섬 (제주를 참고): 오름, 억새, 현무암 돌담, 용암굴, 바닷가 돌기둥
+  oreum: [460, 130, () => { const rim = () => { ctx.moveTo(176, 24); ctx.quadraticCurveTo(222, 36, 272, 20); }; ctx.fillStyle = '#2f5557'; ctx.beginPath(); ctx.moveTo(0, 130); ctx.bezierCurveTo(80, 122, 118, 34, 176, 24); ctx.quadraticCurveTo(222, 36, 272, 20); ctx.bezierCurveTo(334, 26, 380, 122, 460, 130); ctx.fill(); ctx.fillStyle = 'rgba(190,220,180,.12)'; ctx.beginPath(); rim(); ctx.quadraticCurveTo(226, 62, 176, 24); ctx.fill(); }],
+  silvergrass: [110, 110, () => { for (const [x, h, k] of [[10, 74, 16], [26, 100, 20], [42, 82, 15], [60, 106, 22], [76, 78, 18], [90, 92, 16]]) { const b = Math.sin(clock * .7 + x) * 2; ctx.strokeStyle = '#5c6a58'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 110); ctx.quadraticCurveTo(x, 110 - h * .6, x + k * .6 + b, 112 - h); ctx.stroke(); disc('#b9ae9a', x + k * .8 + b, 110 - h, 11, 3.6, -.5); disc('#d8cfba', x + k * .9 + b, 108 - h, 7, 2, -.5); } }],
+  stonewall: [200, 52, () => { const c = ['#39404a', '#434b55', '#333a44', '#4a525c']; [[0, 34, 9], [1, 17, 8], [2, 2, 7]].forEach(([r, y, n]) => { for (let i = 0; i < n; i++) { const w = 200 / n; round(c[(i * 3 + r) % 4], i * w + 1.5, y + (r === 2 ? i % 3 * 3 : 0), w - 3, 17, 6); disc('rgba(0,0,0,.28)', i * w + w * .4, y + 9, 1.8, 1.3); disc('rgba(0,0,0,.28)', i * w + w * .68, y + 7, 1.2); } }); }],
+  lavatube: [300, 400, () => { for (let i = 0; i < 7; i++) line(i % 2 ? 'rgba(150,130,150,.13)' : 'rgba(0,0,0,.22)', 5, 0, 130 + i * 34, 75, 126 + i * 34, 150, 131 + i * 34, 225, 127 + i * 34, 300, 130 + i * 34); ctx.fillStyle = '#231d29'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(300, 0); ctx.lineTo(300, 70); ctx.quadraticCurveTo(225, 20, 150, 64); ctx.quadraticCurveTo(75, 20, 0, 70); ctx.fill(); }],
+  lavarock: [170, 120, () => { ctx.fillStyle = '#2b2430'; ctx.beginPath(); ctx.moveTo(0, 120); ctx.bezierCurveTo(20, 50, 50, 20, 84, 22); ctx.bezierCurveTo(122, 24, 150, 80, 170, 120); ctx.fill(); for (const [x, y, w] of [[48, 62, 60], [36, 82, 90], [26, 101, 116]]) { ctx.strokeStyle = 'rgba(190,160,170,.16)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + w / 2, y - 14, x + w, y); ctx.stroke(); } }],
+  basaltcliff: [200, 110, () => { for (let i = 0; i < 9; i++) { const h = [46, 64, 82, 98, 104, 92, 74, 52, 34][i], x = i * 22; box(i % 2 ? '#333c4a' : '#3b4555', x, 110 - h, 22, h); poly('#566172', x, 110 - h, x + 5, 105 - h, x + 17, 105 - h, x + 22, 110 - h); box('rgba(0,0,0,.2)', x + 15, 110 - h, 7, h); } }],
+  ...Object.fromEntries([0, 1, 2, 3].map(n => ['basalt_' + n, [32, 32, () => { box(['#3d434d', '#393f49', '#424852', '#363c46'][n], 0, 0, 32, 32); for (const [x, y, q] of [[6, 9, 2], [20, 6, 1.5], [13, 19, 1.6], [25, 21, 2.2], [5, 26, 1.3]]) disc('rgba(0,0,0,.3)', (x + n * 7) % 27 + 2, (y + n * 5) % 25 + 4, q, q * .8); }]])),
+  jeong_post: [32, 32, () => { round('#4a525c', 0, 0, 9, 32, 2); disc('#232830', 4.5, 15, 2.6); }], jeong_post_r: [32, 32, () => { round('#4a525c', 23, 0, 9, 32, 2); disc('#232830', 27.5, 15, 2.6); }],
+  jeong_bar: [32, 32, () => { box('#a97c4c', 0, 12, 32, 6); box('#cfa26a', 0, 12, 32, 2); }],
+  lift_rock: [96, 28, () => { round('#4a525c', 0, 0, 96, 12, 6); poly('#3b424c', 8, 10, 88, 10, 72, 25, 26, 25); for (const x of [18, 41, 66, 82]) disc('rgba(0,0,0,.3)', x, 7, 2.2, 1.6); line('#7f8a7c', 2, 6, 1, 90, 1); }],
   hill_far: [300, 190, bump(300, 190, '#2d5a5c')], hill_near: [250, 110, bump(250, 110, '#264c49', '#3a6a58')],
   dune: [290, 76, bump(290, 76, '#5d5a66', '#77707a')], drift: [280, 90, bump(280, 90, '#8fabbd', '#c4d6e0')],
   crystal: [120, 170, () => { for (const [x, h, c] of [[20, 90, '#3e4668'], [52, 160, '#4b5680'], [84, 110, '#3e4668']]) { poly(c, x - 13, 170, x - 13, 180 - h, x, 170 - h, x + 13, 180 - h, x + 13, 170); poly('rgba(190,215,255,.14)', x, 170, x, 170 - h, x + 13, 180 - h, x + 13, 170); } }],
-  pillar: [90, 470, () => { poly('#251f2b', 12, 0, 78, 0, 62, 240, 84, 470, 6, 470, 28, 240); box('#4a3626', 0, 150, 90, 12); box('#4a3626', 8, 150, 9, 320); box('#4a3626', 73, 150, 9, 320); }],
   sea: [200, 150, () => { box('#24506a', 0, 0, 200, 150); box('#4f8597', 0, 0, 200, 2); for (let i = 0; i < 12; i++) box('rgba(210,235,240,.2)', i * 67 % 170, 12 + i * 11, 30 - i, 2); }],
   birch_far: [94, 230, birch('#6d5f78', '#4a3c5c')], birch: [94, 230, birch('#b9adb8', '#63486a')],
   pine_snow: [99, 230, () => { tree(99, 230, '#36546a')(); for (let t = 0; t < 3; t++) { const w = 99 * (1 - t * .22) * .28, y = 230 - t * 66.7 - 96; poly('#c4d6e0', 49.5 - w / 2, y + 27, 49.5, y, 49.5 + w / 2, y + 27); } }],
@@ -6120,9 +6145,9 @@ Object.assign(ART, {
   // 이야기 장면 (레벨의 scene)
   sc_house: [110, 110, () => { box('#4a3424', 90, 50, 3, 60); poly('#54392b', 14, 110, 22, 48, 82, 48, 92, 110); disc('#8a6a4a', 52, 48, 31, 9); disc('#6b4f36', 52, 48, 19, 5); poly('#3f7a50', 12, 46, 52, 12, 94, 46); glow(70, 76, 24); disc('#ffd98a', 70, 76, 7); round('#33241a', 34, 78, 18, 32, [9, 9, 0, 0]); }],
   sc_owl: [90, 130, () => { box('#3a2a1e', 62, 0, 12, 130); box('#3a2a1e', 8, 56, 60, 7); for (const [x, c] of [[24, '#8a7560'], [44, '#a08a70']]) { disc(c, x, 44, 9, 12); disc('#d8c8a8', x, 48, 5, 7); line('#3a2a1e', 1.5, x - 5, 39, x - 1, 39); line('#3a2a1e', 1.5, x + 1, 39, x + 5, 39); } }],
-  sc_mill: [150, 200, () => { poly('#cfc4ae', 54, 200, 62, 78, 90, 78, 98, 200); poly('#8a5a4a', 56, 80, 76, 52, 96, 80); glow(76, 130, 20); round('#ffd98a', 71, 122, 10, 14, 4); for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(76, 76); ctx.rotate(clock * .5 + i * Math.PI / 2); box('#54392b', -1.5, 0, 3, 68); box('rgba(233,228,212,.85)', 2, 16, 13, 50); ctx.restore(); } disc('#54392b', 76, 76, 5); }],
+  sc_stonegrandpa: [170, 120, () => { box('#4a3a2c', 128, 70, 8, 50); disc('#2f6b47', 132, 56, 34, 30); disc('#3f8757', 126, 48, 24, 20); for (const [x, y] of [[112, 52], [128, 38], [146, 50], [122, 68], [144, 70]]) { disc('#f0a24a', x, y, 5.5); disc('#ffd08a', x - 1.5, y - 1.5, 1.6); } round('#59616b', 22, 52, 54, 68, [14, 14, 6, 6]); round('#626b76', 26, 20, 46, 44, 16); round('#4d555f', 24, 10, 50, 18, [14, 14, 4, 4]); for (const x of [39, 59]) { disc('#454c55', x, 38, 6.5); disc('#7a838d', x, 37, 3.4); } round('#6f7882', 45, 38, 8, 13, 4); arm('#454c55', 2.5, 41, 55, 49, 59, 57, 55); round('#6a737e', 24, 72, 28, 11, 5); round('#6a737e', 46, 88, 28, 11, 5); for (const [x, y] of [[30, 64], [66, 70], [36, 108], [62, 110]]) disc('rgba(0,0,0,.25)', x, y, 2, 1.5); }],
   sc_pinwheel: [100, 90, () => { for (const [x, h, c] of [[20, 66, '#d9667b'], [50, 80, '#e8c873'], [80, 58, '#7cc968']]) { box('#cbbfa6', x - 1, 90 - h, 2, h); for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(x, 92 - h); ctx.rotate(clock * 2 + i * Math.PI / 2); poly(c, 0, 0, 12, 0, 8, 9); ctx.restore(); } } }],
-  sc_cart: [110, 70, () => { line('#6b6470', 3, 0, 68, 110, 68); disc('#2b262e', 32, 61, 8); disc('#2b262e', 76, 61, 8); poly('#6b5140', 14, 26, 96, 26, 86, 56, 24, 56); for (const [x, y, c] of [[26, 16, '#f3b6bf'], [42, 9, '#f2ecc8'], [58, 15, '#e8c873'], [74, 8, '#f3b6bf'], [86, 17, '#f2ecc8']]) { box('#5aa66d', x - 1, y, 2, 14); for (let i = 0; i < 5; i++) disc(c, x + Math.cos(i * 1.257) * 4, y + Math.sin(i * 1.257) * 4, 3); disc('#b9854a', x, y, 2.2); } }],
+  sc_skylight: [150, 250, () => { const g = ctx.createLinearGradient(0, 0, 0, 250); g.addColorStop(0, 'rgba(230,234,214,0)'); g.addColorStop(.5, 'rgba(230,234,214,.14)'); g.addColorStop(1, 'rgba(230,234,214,.2)'); poly(g, 52, 0, 98, 0, 134, 250, 16, 250); poly(g, 64, 0, 86, 0, 108, 250, 42, 250); disc('#3f5a48', 75, 250, 60, 13); for (const [x, h, k] of [[34, 22, -12], [50, 30, 10], [96, 30, -9], [116, 22, 12]]) arm('#5aa66d', 3, x, 246, x, 246 - h, x + k, 244 - h); for (const [x, y, c] of [[44, 222, '#f3b6bf'], [62, 212, '#f2ecc8'], [78, 220, '#e8c873'], [92, 210, '#f3b6bf'], [106, 224, '#f2ecc8']]) { box('#5aa66d', x - 1, y, 2, 244 - y); for (let i = 0; i < 5; i++) disc(c, x + Math.cos(i * 1.257) * 4, y + Math.sin(i * 1.257) * 4, 3); disc('#b9854a', x, y, 2.2); } }],
   sc_tea: [100, 70, () => { glow(50, 20, 20); box('#54392b', 20, 40, 60, 5); box('#54392b', 26, 45, 4, 25); box('#54392b', 70, 45, 4, 25); disc('#7c9aa6', 46, 32, 10, 8); box('#7c9aa6', 54, 28, 8, 3); round('#e9e4d4', 66, 33, 8, 7, 2); round('#ffe2a0', 28, 28, 7, 12, 2); round('#54392b', 2, 54, 14, 16, 2); round('#54392b', 84, 54, 14, 16, 2); }],
   sc_rowboat: [110, 50, () => { poly('#7a5a44', 4, 20, 106, 20, 88, 46, 22, 46); box('#a07a5c', 4, 18, 102, 5); line('#cbb08a', 3, 70, 40, 104, 4); disc('#e9e4d4', 36, 16, 8, 5); }],
   sc_lighthouse: [170, 260, tower(false)], sc_lighthouse_on: [170, 260, tower(true)],
@@ -6154,7 +6179,7 @@ Object.assign(THEMES, {
   glass: { sky: 'sky_glass', layers: [['dome', .15, 480, 1], ['palm', .5, 170]], air: 'petal' },
   songdo: { sky: 'sky_songdo', layers: [['city_songdo', .12, 400, 1], ['reed', .5, 120]], air: 'firefly', tile: 'brick', grass: 'grass_sand' },
   train: { sky: 'sky_train', layers: [['hill_far', .25, 210], ['train_wall', 1, 192, 1]], air: 'streak', tile: 'wood', grass: 'top_wood' },
-  star: { sky: 'sky_star', layers: [['hill_far', .2, 220], ['hill_near', .45, 190]], air: 'twinkle' },
+  star: { sky: 'sky_star', layers: [['oreum', .15, 340], ['oreum', .35, 430]], air: 'twinkle' },
 });
 Object.assign(AIR, { petal: ['#f0a07a', 3.2, 18, 20], note: ['#ffd1ec', 2.4, 10, -18, 1], puff: ['#fff0dc', 7, 4, -14, 1], candle: ['#ffd98a', 3, 2, 0, 1], streak: ['#cfe0ff', 2, -420, 0, 1], twinkle: ['#ffffff', 1.8, 1, 0, 1] });
 const city = (w, h, cols, glass, seed) => () => {                 // 불 켜진 도시. 창문 수는 seed로 고정
@@ -6307,7 +6332,9 @@ Object.assign(ART, {
   sc_jelly: [140, 150, () => { for (const [x, y, c] of [[40, 50, '#f3a8c6'], [94, 34, '#8fd0ff'], [72, 96, '#c9b0f0']]) { const b = Math.sin(clock + x) * 5; glow(x, y + b, 34, '190,210,255'); ctx.globalAlpha = .75; for (const d of [-9, -3, 3, 9]) arm(c, 2, x + d, y + b, x + d + 6, y + b + 16, x + d - 2, y + b + 32); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y + b, 18, 17, 0, Math.PI, 0); ctx.fill(); ctx.globalAlpha = 1; } }],
   sc_whaletail: [230, 120, () => { disc('#2f5a7a', 92, 90, 90, 40); disc('#8fb4c8', 78, 106, 66, 18); const r = Math.sin(clock * .8) * .12; ctx.save(); ctx.translate(172, 76); ctx.rotate(r); poly('#2f5a7a', -14, 16, 34, -22, 22, -48, 48, -30, 58, -50, 52, -14, 8, 26); ctx.restore(); arm('#16324a', 2.5, 22, 84, 29, 90, 36, 84); }],
   sc_crystals: [150, 120, () => { for (const [x, h, c] of [[30, 64, '#7a9be0'], [62, 104, '#b9a0f0'], [92, 78, '#8fd0e0'], [120, 50, '#f3a8c6']]) { glow(x, 120 - h / 2, 34, '170,190,255'); poly(c, x - 13, 120, x - 13, 134 - h, x, 120 - h, x + 13, 134 - h, x + 13, 120); poly('rgba(255,255,255,.3)', x, 120, x, 120 - h, x + 13, 134 - h, x + 13, 120); } }],
-  sc_minelamp: [110, 90, () => { round('#e0a63a', 22, 52, 52, 26, [24, 24, 4, 4]); box('#c98a2a', 16, 74, 66, 6); glow(50, 56, 34); disc('#fff3c4', 50, 58, 7); line('#8a6548', 4, 74, 88, 100, 30); arm('#8a95a0', 5, 86, 30, 100, 20, 106, 42); }],
+  sc_seamouth: [170, 130, () => { round('#1b1a30', 0, 10, 170, 120, [85, 85, 0, 0]); ctx.save(); ctx.beginPath(); ctx.roundRect(22, 32, 126, 98, [63, 63, 0, 0]); ctx.clip(); box('#2c4470', 22, 32, 126, 98); disc('#f2ecc8', 92, 62, 11); box('#24506a', 22, 88, 126, 42); for (let i = 0; i < 5; i++) box('rgba(242,236,200,.5)', 92 - 14 + i * 2, 92 + i * 7, 28 - i * 4, 2); ctx.restore(); }],
+  sc_pony: [170, 110, () => { const c = '#9a6b45', d = '#5c3d2a'; for (const x of [48, 62, 96, 110]) { box(c, x, 74, 9, 32); box(d, x, 101, 9, 6); } disc(c, 82, 66, 40, 21); arm(d, 7, 44, 58, 28, 66, 32, 92); poly(c, 102, 62, 116, 26, 134, 34, 122, 74); ctx.save(); ctx.translate(134, 32); ctx.rotate(.35); disc(c, 0, 0, 18, 10); disc('#c09a74', 13, 1, 6, 7); ctx.restore(); poly(c, 118, 26, 120, 12, 128, 23); for (let i = 0; i < 6; i++) disc(d, 119 - i * 4, 25 + i * 7, 7, 6); disc(d, 126, 21, 6, 4); disc('#1b1418', 134, 30, 2); }],
+  sc_stonelamp: [110, 130, () => { const c = ['#434b55', '#39404a', '#4d555f']; for (let r = 0; r < 5; r++) for (let i = 0; i < 4; i++) { const w = (84 - r * 10) / 4; round(c[(i + r) % 3], 13 + r * 5 + i * w, 110 - r * 19, w - 1.5, 18, 5); disc('rgba(0,0,0,.28)', 13 + r * 5 + i * w + w / 2, 119 - r * 19, 1.6); } box('#54392b', 40, 12, 4, 24); box('#54392b', 66, 12, 4, 24); poly('#54392b', 34, 14, 55, 1, 76, 14); round('#56636f', 48, 19, 14, 16, 3); }],
   sc_heron: [110, 130, () => { line('#8a7a5a', 2.5, 56, 86, 56, 130); line('#8a7a5a', 2.5, 56, 104, 66, 94, 60, 86); disc('#cfd8e0', 54, 74, 25, 15, -.15); disc('#8a9cb0', 46, 72, 20, 9, -.1); arm('#cfd8e0', 7, 72, 66, 92, 52, 74, 34); disc('#cfd8e0', 75, 30, 8); poly('#e8b04a', 81, 28, 102, 33, 81, 34); line('#2b3546', 1.6, 74, 29, 79, 30); }],
   sc_seeddrawer: [140, 110, () => { box('#5f4632', 10, 20, 120, 90); for (let y = 26; y < 104; y += 27) for (let x = 16; x < 126; x += 38) { round('#8a6a48', x, y, 33, 22, 3); disc('#e8c873', x + 16, y + 15, 2.5); } for (const [x, c] of [[34, '#f3b6bf'], [70, '#e8c873'], [106, '#8fd0ff']]) { line('#5aa65a', 2.5, x, 20, x, 6); disc(c, x, 5, 6, 5); } }],
   sc_ledbridge: [220, 100, () => { ctx.strokeStyle = '#6a8aaa'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(110, 96, 100, 70, 0, Math.PI, 0); ctx.stroke(); for (let i = 0; i <= 12; i++) { const a = Math.PI * (1 + i / 12), c = ['#ffd98a', '#8fd0ff', '#f3a8c6'][(i + Math.floor(clock)) % 3]; disc(c, 110 + Math.cos(a) * 100, 96 + Math.sin(a) * 70, 4.5); } }],
@@ -6325,7 +6352,7 @@ vary('tower', 'hong', ['#0e1830', '#223a5e', '#4a6a8e'], { layers: [['city_tower
 vary('itae', 'hong', ['#2a1830', '#6a3a4a', '#c07a5a'], { layers: [['city_itae', .15, 400, 1], ['shop_itae', .5, 210, 1]], pad: 'pad_lantern' });
 vary('slope', 'ski', ['#1a1f44', '#45508a', '#a8a8c8'], { layers: [['mountain', .12, 330], ['drift', .5, 230]] });
 vary('pool', 'spa', ['#1a5a6a', '#2f8a94', '#6ac0b8'], { indoor: 1, layers: [['pool_wall', .3, 240, 1]], tile: 'stone', grass: 'top_tile', air: 'bubble' });
-vary('ranch', 'cliff', ['#1a2a4a', '#3a5a6a', '#7a9a78'], { layers: [['hill_far', .2, 210], ['hill_near', .4, 190], ['fence', .6, 200, 1]], spring: 'spring_sheep' });
+vary('ranch', 'cliff', ['#1a2a4a', '#3a5a6a', '#7a9a78'], { layers: [['oreum', .12, 290], ['oreum', .3, 380], ['stonewall', .6, 200, 1]], spring: 'spring_sheep' });
 vary('kiln', 'spa', ['#2a1a20', '#5a3028', '#a05a38'], { layers: [['steamhill', .2, 300], ['pine_round', .5, 150]], air: 'puff', pad: 'pad_wood' });
 vary('onsen', 'ski', ['#101a34', '#2a4060', '#6a88a0'], { layers: [['steamhill', .2, 300], ['pine_snow', .5, 130]], tile: 'stone' });
 vary('old', 'cliff', ['#1c2038', '#3f3f5c', '#8a6a6a'], { layers: [['city_old', .1, 400, 1], ['huts', .35, 320]], air: 'dust', tile: 'brick', grass: 'top_tile', pad: 'pad_wood' });
@@ -6345,8 +6372,8 @@ vary('marsh', 'park', ['#10283a', '#2a5a60', '#8a9a70'], { layers: [['hill_far',
 vary('seed', 'glass', ['#1f2a24', '#3f5040', '#6a7050'], { indoor: 1, layers: [['drawers', .3, 240, 1]], tile: 'wood', grass: 'top_wood' });
 vary('bridge', 'songdo', ['#0c1834', '#24406e', '#6a6a9a'], { layers: [['sea', .08, 200, 1], ['pylon', .2, 420, 1]] });
 vary('pier', 'songdo', ['#1a1a3c', '#4a4a7a', '#c08a8a'], { layers: [['sea', .1, 200, 1], ['fence', .5, 200, 1]], air: 'note', tile: 'wood', grass: 'top_wood', pad: 'pad_wood' });
-vary('station', 'cliff', ['#12182e', '#2a3a58', '#6a7080'], { layers: [['hill_far', .15, 210], ['fence', .5, 200, 1]], air: 'firefly' });
-vary('meteor', 'star', ['#0c0c2c', '#2a205a', '#6a4a88'], { layers: [['hill_far', .2, 220], ['dune', .45, 230]] });
+vary('station', 'cliff', ['#12182e', '#2a3a58', '#6a7080'], { layers: [['sea', .1, 200, 1], ['pine_round', .35, 260], ['fence', .5, 200, 1]], air: 'firefly', tile: 'solid', grass: 'grass_sand' });
+vary('meteor', 'star', ['#0c0c2c', '#2a205a', '#6a4a88'], { layers: [['oreum', .15, 340], ['silvergrass', .35, 120], ['silvergrass', .6, 100]] });
 vary('break', 'light', ['#0e1a34', '#2f4a6e', '#8a8a98'], { layers: [['sea', .1, 200, 1]], tile: 'stone', grass: 'top_tile' });
 for (const [name, set] of Object.entries({ glass: { pad: 'pad_lily', spring: 'spring_leaf' }, train: { pad: 'pad_wood' }, star: { bell: 'star' }, hong: { bell: 'drum' }, itae: { bell: 'drum' }, market: { bell: 'drum' }, meteor: { bell: 'star' } })) Object.assign(THEMES[name], set);
 
@@ -6479,17 +6506,19 @@ const TRACKS = {
     tune: ['9 . . . 7 9 . .', '12 . . . 9 . . .', '7 . 9 . 4 . . .', '2 . . . . . 4 .', '9 . . . 12 14 . .', '12 . . 9 7 . . .', '7 . 4 . 2 . . .', '4 . . . . . . .'] },
   box: { bpm: 78, key: 4, lead: 'sine', bass: false, arp: [3, 1, 2, 1, 3, 1, 2, 1], chords: ['0 4 7 12', '-5 -1 2 7', '-3 0 4 9', '-7 -3 0 5', '0 4 7 12', '-5 -1 2 7', '-7 -3 0 5', '0 4 7 12'],   // 눈 오는 운하: 태엽 오르골이 또박또박
     tune: ['16 . 12 . 7 . 12 .', '14 . 11 . 7 . . .', '12 . 9 . 4 . 9 .', '9 . 12 . . . . .', '16 . 19 . 16 . 12 .', '14 . . . 11 . 14 .', '12 . 9 . 5 . 9 .', '12 . . . . . . .'] },
-  breeze: { bpm: 84, key: 5, lead: 'triangle', bass: true, arp: [0, 1, 2, 3, 2, 3, 1, 2], chords: ['0 4 7 14', '-7 -3 0 7', '-3 0 4 7', '-5 -1 2 7', '0 4 7 14', '-7 -3 0 7', '-5 -1 2 7', '0 4 7 9'],   // 언덕과 바람: 오르내리며 가볍게
+  isle: { bpm: 72, key: 2, lead: 'triangle', bass: true, arp: [0, 2, 3, 2, 1, 2, 3, 1], chords: ['0 4 7 9', '-3 0 4 7', '-7 -3 0 4', '-5 -1 2 7', '0 4 7 9', '-3 0 4 7', '-7 -3 0 7', '0 4 7 9'],   // 돌담과 오름: 다섯 음으로, 바람처럼 길게 끌고 쉰다
+    tune: ['7 . 9 . 12 . . .', '9 . 7 . 4 . . .', '0 . 4 . 7 . 9 .', '7 . . . 2 . . .', '12 . 14 . 16 . . .', '12 . 9 . 7 . . .', '9 . 7 . 4 . 2 .', '0 . . . . . . .'] },
+  breeze: { bpm: 84, key: 5, lead: 'triangle', bass: true, arp: [0, 1, 2, 3, 2, 3, 1, 2], chords: ['0 4 7 14', '-7 -3 0 7', '-3 0 4 7', '-5 -1 2 7', '0 4 7 14', '-7 -3 0 7', '-5 -1 2 7', '0 4 7 9'],   // 높은 산책로와 팔각정: 오르내리며 가볍게
     tune: ['7 . . 9 . . 12 .', '9 . 7 . 5 . . .', '4 . . 7 . . 9 .', '7 . 2 . . . . .', '4 . . 7 . 9 . 12', '12 . . 14 9 . . .', '7 . 11 . 9 . 7 .', '4 . . . . . . .'] },
   home: { bpm: 70, key: -2, lead: 'sine', bass: true, arp: [0, 2, 3, 2, 1, 2, 3, 2], chords: ['0 4 7 11', '-8 -5 -1 4', '-7 -3 0 4', '-5 -1 2 7', '-3 0 4 7', '-8 -5 -1 4', '-7 -3 0 7', '0 4 7 9'],   // 옛 동네와 학교: 그리운 자장가처럼
     tune: ['4 . 5 . 7 . . .', '11 . . 7 . . 4 .', '9 . 12 . 9 . 7 .', '7 . . . 2 . 4 .', '12 . . 9 . 7 4 .', '7 . . 4 . . 2 .', '9 . 7 . 5 . 2 .', '0 . . . . . . .'] },
   magic: { bpm: 76, lead: 'sine', bass: true, arp: [0, 3, 1, 2, 3, 1, 2, 3], chords: ['-3 0 4 11', '-7 -3 0 7', '-10 -7 -3 0', '-8 -4 -1 2', '-3 0 4 11', '-7 -3 0 7', '-8 -4 -1 2', '-3 0 4 9'],   // 마법 학교: 조금 신비롭고 조용하게
     tune: ['9 . 12 . 11 . 9 .', '. . 9 . 5 . 7 .', '5 . 9 . 14 . 12 .', '11 . . . 8 . . .', '16 . . 14 . 12 11 .', '12 . 9 . . . 5 .', '8 . 11 . 14 . 11 .', '9 . . . . . . .'] },
-  crystal: { bpm: 66, key: 2, lead: 'sine', bass: false, arp: [3, 2, 1, 2, 3, 2, 1, 0], chords: ['0 4 7 14', '-10 -6 -3 2', '-8 -5 -1 2', '0 4 7 11', '0 4 7 14', '-10 -6 -3 2', '-8 -5 -1 4', '0 4 7 9'],   // 갱도와 동굴과 온실: 반짝이는 오르골
+  crystal: { bpm: 66, key: 2, lead: 'sine', bass: false, arp: [3, 2, 1, 2, 3, 2, 1, 0], chords: ['0 4 7 14', '-10 -6 -3 2', '-8 -5 -1 2', '0 4 7 11', '0 4 7 14', '-10 -6 -3 2', '-8 -5 -1 4', '0 4 7 9'],   // 용암굴과 온실: 반짝이는 오르골
     tune: ['19 . . 16 . . 14 .', '. . 18 . 14 . . .', '16 . . 11 . . 14 .', '11 . . . 7 . . .', '7 . 12 . 16 . 19 .', '18 . . 14 . . 9 .', '11 . . 7 . . . .', '12 . . . . . . .'] },
   rail: { bpm: 86, key: -3, lead: 'triangle', bass: true, pulse: [0, 3, 4, 7], chords: ['0 4 7 9', '-7 -3 0 4', '-3 0 4 7', '-5 -1 2 7'],   // 밤 기차: 덜컹, 덜컹 일정하게
     tune: ['7 . 7 9 . 7 4 .', '9 . 9 12 . 9 7 .', '4 . 4 7 . 9 7 .', '2 . . . 7 . . .', '12 . 9 7 . 4 7 .', '9 . 9 . 12 . 9 .', '7 . 4 . 0 . 4 .', '2 . . . . . . .'] },
-  sky: { bpm: 58, key: 3, lead: 'sine', bass: false, arp: [0, 1, 2, 3, 3, 2, 1, 2], chords: ['0 7 11 14', '-7 0 4 7', '-3 4 7 12', '-5 2 7 11'],   // 별 보는 언덕: 아주 넓고 느리게
+  sky: { bpm: 58, key: 3, lead: 'sine', bass: false, arp: [0, 1, 2, 3, 3, 2, 1, 2], chords: ['0 7 11 14', '-7 0 4 7', '-3 4 7 12', '-5 2 7 11'],   // 별이 앉는 오름: 아주 넓고 느리게
     tune: ['11 . . . 7 . . .', '. . 12 . . . 16 .', '16 . . . 12 . . .', '. . 14 . 7 . . .', '19 . . . 16 . . .', '12 . . . 9 . . .', '7 . . 9 . . 12 .', '7 . . . . . . .'] },
   warm: { bpm: 74, key: -4, lead: 'triangle', bass: true, arp: [0, 2, 1, 3, 0, 2, 1, 3], chords: ['0 4 7 9', '-10 -7 -3 0', '-5 -1 2 5', '0 4 7 11'],   // 찜질방과 온천: 포근하고 졸리게
     tune: ['4 . . 7 9 . 7 .', '5 . . 9 12 . 9 .', '11 . 9 . 7 . 5 .', '4 . . . . . 7 .', '9 . 7 . 4 . 0 .', '2 . 5 . 9 . . .', '7 . 5 . 2 . 5 .', '4 . . . . . . .'] },
@@ -6511,7 +6540,7 @@ const TRACKS = {
     tune: ['9 . 5 . 2 . 4 5', '. . 9 . 10 . 9 .', '7 . 5 . 2 . . .', '4 . 1 . 4 . 7 .', '14 . 12 . 9 . 5 .', '10 . 9 . 5 . . .', '7 . 10 . 9 . 7 .', '4 . . . 1 . . .'] },
 };
 // 장소의 갈래마다 곡 하나. 처음의 산책 곡(stage)은 숲길에 남긴다 (K-05)
-for (const [tune, where] of Object.entries({ stage: 'moss fern forest owl nest', water: 'park pond whale marsh', breeze: 'high pavil cliff ranch', snow: 'ski slope winter', warm: 'pool spa onsen kiln valley', home: 'old mural class yard',
+for (const [tune, where] of Object.entries({ stage: 'moss fern forest owl nest', water: 'park pond whale marsh', breeze: 'high pavil', isle: 'cliff ranch', snow: 'ski slope winter', warm: 'pool spa onsen kiln valley', home: 'old mural class yard',
   magic: 'school library broom', crystal: 'mine cave glass seed', rail: 'train station', clay: 'ocarina', box: 'orgel', sky: 'star meteor', sea: 'songdo bridge pier break tide shore light' })) for (const t of where.split(' ')) if (THEMES[t]) THEMES[t].music = tune;
 const hz = n => 261.63 * 2 ** (n / 12);
 function note(ac, out, type, n, t, len, vol, attack = .01) {
@@ -6538,7 +6567,7 @@ function musicBus(ac, dest) {                                   // 은은한 메
 const music = { name: '', master: null, bus: null, bar: 0, next: 0 };
 // 장소의 소리. 음악 밑에 아주 작게 깔린다: bugs 풀벌레, waves 파도, wind 바람, drip 물방울, town 먼 거리의 웅성임. 적지 않은 곳은 조용하다
 const AMBIENT = {
-  bugs: 'moss fern forest owl park high pond pavil old mural yard marsh nest', waves: 'songdo ocarina bridge pier light break canal tide shore', wind: 'winter orgel train ski slope onsen cliff ranch star meteor broom station valley',
+  bugs: 'moss fern forest owl park high pond pavil old mural yard marsh nest', waves: 'songdo ocarina bridge pier light break canal tide shore station', wind: 'winter orgel train ski slope onsen cliff ranch star meteor broom valley',
   drip: 'spa pool kiln mine cave whale glass seed', town: 'hong tower itae market taipei night street',
 };
 const ambientOf = (id, theme) => id === 'title' ? 'bugs' : Object.keys(AMBIENT).find(k => AMBIENT[k].split(' ').includes(theme)) || '';
@@ -6833,6 +6862,7 @@ function ending() {                                             // 걸어 본 �
       ['bear', '손잡이는 내가 돌릴게. 으랏… 으악! 도, 돌아갔다! 내가 한 거야?'], ['crow', '유리는 이 몸이 닦았지! 자, 세상에서 제일 큰 반짝이야!', () => { setSig('lit'); sfx('clear'); }],
       ...walked.map(k => [k, extra[k], () => { setSig(k); sfx('lamp'); }]),
       ['turtle', '늦었지만 약속대로 왔어. 그때 기다려 줘서 고마워. 이번엔 우리가 기다려 줄게.'],
+      ['octopus', '걸음은 넷 다 달랐어. 그런데 방향은 내내 하나였어. 계산에 없던 답이야.'], ['turtle', '느려도 괜찮았어. 이쪽이 맞았으니까. 등대는… 그 방향이 낳은 기적인가 봐.'],
     ], () => ui.ask('등대의 밤', walked.length < 4 ? `걸어 본 샛길 ${walked.length} / 4\n샛길을 더 걸으면 이 밤에 찾아오는 손님이 늘어난다.` : '모두가 불빛을 보고 찾아왔다.\n함께 걸어 줘서 고마워.', [['메인 화면으로', toTitle]]), 'top');
   });
 }
