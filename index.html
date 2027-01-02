@@ -5507,7 +5507,9 @@ const PIECES = {
   },
   gate: {                                                       // 신호 [나무마다의 신호 셋] : 켜지면 열린다. 신호를 더 적으면 정낭이 되어 나무가 하나씩 내려간다 (두 칸 너비, 세 칸 높이)
     tile: true, merge: true, grass: true, solid: p => p.shut,
-    init(p) { p.shut = !sig(p.args[0]); }, update(p) { const w = !sig(p.args[0]); if (!w || !p.cells.some(c => overlap(c, P) || crates().some(k => overlap(c, k)))) p.shut = w; },
+    init(p) { p.shut = !sig(p.args[0]); }, update(p) { const w = !sig(p.args[0]), bars = p.args.slice(1), down = bars.filter(s => sig(s)).length;
+      if (down !== (p.down ?? down)) toast(down < p.down ? '정낭의 나무가 도로 올라갔다' : down < bars.length ? `달그락, 정낭의 나무가 내려갔다. ${['', '하나', '둘'][bars.length - down]} 남았다` : '정낭의 나무가 모두 내려갔다. 들어와도 좋다는 뜻이다'); p.down = down;   // 손잡이에서는 정낭이 화면 밖이라 글로 알린다 (U-32)
+      if (!w || !p.cells.some(c => overlap(c, P) || crates().some(k => overlap(c, k)))) p.shut = w; },
     draw(p, c) {
       if (!p.args[1]) { if (!isSolid(p)) ctx.globalAlpha = .18; return art('gate'); }
       const row = Math.round((c.y - p.y) / TS), left = c.x === p.x; art('jeong_post' + (left ? '' : '_r')); if (!sig(p.args[row + 1])) art('jeong_bar');
