@@ -5083,7 +5083,7 @@ function lineOf(k) {                                             // 아직 안 �
   const t = pick(left); heard[k] = (heard[k]?.some(ok) ? heard[k] : CHAT[k]).filter(s => s !== t); poked = true; sfx('ui'); return t;
 }
 function chat() {                                                // 플레이어에게 한마디
-  const t = lineOf(P.kind); say(t); P.say.until = clock + 2.4 + t.length * .09; if (P.ground) react(HELLO[P.kind], .7);
+  const t = lineOf(P.kind); say(t); P.say.chat = true; P.say.until = clock + 2.4 + t.length * .09; if (P.ground) react(HELLO[P.kind], .7);
 }
 const HELLO = { turtle: 'nod', crow: 'flash', bear: 'startle', octopus: 'greet' }, LINEUP = i => 590 + i * 88;       // 말을 걸 때의 몸짓 / 메인 화면에 나란히 선 자리
 function chatTitle(i) { const t = lineOf(save.forms[i]); W.greet = { i, text: t, from: clock, until: clock + 2.4 + t.length * .09 }; }   // 메인 화면의 친구 (C-12)
@@ -5574,8 +5574,9 @@ const PIECES = {
       const id = p.args[0], s = SKINS[id];
       if (!p.way) { p.way = true; openWayBack(p); }              // 이미 가진 선물이어도 열린다
       if (!p.open) { p.open = p.fresh = true; burst(p.x + 16, p.y + 8, 26, '#ffe27a'); gainItem(id); p.tale = { x: p.x, y: p.y, args: [TALE[id]] }; }
-      if (p.tale) P.memo = p.tale;                               // 상자 앞에 있는 동안 서사가 보인다 (I-06)
-      if (p.tale && !p.told) { p.told = true; return; }
+      p.tale ||= { x: p.x, y: p.y, args: [TALE[id]] };           // 다시 찾아와도 읽을 수 있다 (I-07)
+      P.memo = p.tale;                               // 상자 앞에 있는 동안 서사가 보인다 (I-06)
+      if (!p.told) { p.told = true; return; }
       if (!p.fresh || !save.forms.includes(s.form) || skinOf(s.form) === id && P.kind === s.form) return;   // 방금 얻은 자리에서 바로 입어 본다
       near(p, 'Z 입어 보기');
       if (i.useP && (P.kind === s.form || P.morph <= .1)) {     // 다른 친구의 옷이면 그 친구로 바꿔 입힌다. 좁아서 못 바꾸면 까닭이 나온다 (U-27)
@@ -5623,7 +5624,7 @@ const ENTS = {
 function step() {
   clock += STEP; W.t += STEP;
   stepPlayer(); caption(P.memo);
-  W.still = mode === 'play' && P.ground && Math.abs(P.vx) < 5 && !P.near && P.dead <= 0 ? (W.still || 0) + STEP : 0; if (!poked && W.still > 6 && save.done.length < 3) { poked = true; toast(`${FORMS[P.kind].name}를 누르면 말을 건넨다`); }
+  W.still = mode === 'play' && P.ground && Math.abs(P.vx) < 5 && !P.near && P.dead <= 0 ? (W.still || 0) + STEP : 0; if (!poked && W.still > 6 && save.done.length < 3) { poked = true; toast(FORMS[P.kind].name + (touch.on ? '를 누르면 말을 건넨다' : pad.seen ? '와 이야기하기: Y 버튼' : '를 누르거나 C 키를 누르면 말을 건넨다')); }
   if (mode === 'play' && P.dead <= 0 && !(P.say?.until > clock) && (W.look = (W.look || 0) + 1) % 15 === 0) lookAround();
   if (mode !== 'play') return;
   for (const p of W.pieces) if (!p.gone) p.t.update?.(p);
@@ -6201,7 +6202,7 @@ function drawWorld() {
     const [w, dx] = balloonAt(wx - cx, words);
     poly('#f2ecc8', -5, -4, 5, -4, 0, 4); round('#f2ecc8', dx - w / 2, -30, w, 27, 11); ctx.fillStyle = '#1e160e'; ctx.fillText(words, dx, -16);
   });
-  const seat = W.rest > 3 && W.pieces.find(p => p.id === 'bench' && p.on), line = seat && benchLine();
+  const seat = W.rest > 3 && W.pieces.find(p => p.id === 'bench' && p.on), line = seat && !(P.say?.chat && P.say.until > clock) && benchLine();   // 벤치에서도 누르면 그 말이 먼저 (U-30)
   if (line) balloon(seat.x + line.x, seat.y + 1 - Math.max(...save.forms.map(k => FORMS[k].h)), line.text);
   else if (W.id === 'title' && W.greet?.until > clock) balloon(LINEUP(W.greet.i), g0 + cy - 2.2 * Math.max(...save.forms.map(k => FORMS[k].h)) - 26, W.greet.text);
   else if (!/^(title|ending)$/.test(W.id) && P?.say?.until > clock && P.dead <= 0) balloon(P.x + P.w / 2, sayY(P.say.text, cx), P.say.text);
@@ -6490,7 +6491,7 @@ const ui = {
       touch.on && el('div', { className: 'line' }, '버튼 자리', (() => { const label = () => options.lefty ? '왼손: 버튼이 왼쪽' : '오른손: 버튼이 오른쪽', b = btn(label(), () => { options.lefty = !options.lefty; store.write(OPT_KEY, options); b.textContent = label(); touch.show(); }); return b; })()),
       el('div', { className: 'line' }, '저장', cloud.note(), cloud.button()),
       ingame && el('div', { className: 'line' }, '스테이지', el('span', {}, btn('고르기', () => ui.stages()), ' ', btn('산책 수첩', () => ui.notes()))),
-      el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' + (pad.seen ? '<br>게임패드: A 점프 · B 들어가기, 장치 · X 능력 · LB RB 친구 교체 · Start 설정' : '') }),
+      el('div', { className: 'controls', innerHTML: touch.on ? '이동 왼쪽 스틱 &nbsp;·&nbsp; 점프 버튼 &nbsp;·&nbsp; 친구 교체 왼쪽 위 얼굴<br>Z 들어가기 · 장치 누르기 &nbsp;·&nbsp; X 능력 · 친구를 누르면 말 걸기<br>물속에서는 스틱을 위아래로' : '이동 ← → / A D &nbsp;·&nbsp; 점프 ↑ / W / Space &nbsp;·&nbsp; 잠수 ↓ / S<br>들어가기 · 장치 누르기 Z / J &nbsp;·&nbsp; 능력 X / K &nbsp;·&nbsp; 친구 교체 1~4 / Q E<br>말 걸기 C &nbsp;·&nbsp; 가방 I &nbsp;·&nbsp; 스테이지 다시 시작 R &nbsp;·&nbsp; 설정 Esc' + (pad.seen ? '<br>게임패드: A 점프 · B 들어가기, 장치 · X 능력 · Y 말 걸기 · LB RB 친구 교체 · Start 설정' : '') }),
       ingame && el('div', { className: 'acts' }, btn('다시 시작', leave(restart)), btn('메인 화면으로', leave(toTitle)))));
   },
 
@@ -6596,6 +6597,7 @@ addEventListener('keydown', e => {
     if (e.code === 'Enter' && e.repeat) return e.preventDefault();   // 길게 누른 Enter가 새로 열린 창의 단추까지 누르지 않게
     if (e.code === 'Escape' && $modal && !$modal.e.querySelector('.ask')) return ui.close();
     if (e.code === 'KeyI' && $modal?.e.querySelector('.bag')) return ui.close();
+    if (e.code === 'KeyC' && !$modal && !e.repeat) return chatTitle(((W.greet?.i ?? -1) + 1) % save.forms.length);
     if (/^Key[XZ]$/.test(e.code) && $modal?.e.matches('.talk') && !e.repeat) return $modal.e.querySelector('button').click();
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.code];
     if (!d || document.activeElement?.type === 'range' && /Left|Right/.test(e.code)) return;
@@ -6618,6 +6620,7 @@ addEventListener('keydown', e => {
   if (n && save.forms.includes(ORDER[n - 1])) morph(ORDER[n - 1]);
   else if (e.code === 'KeyQ' || e.code === 'KeyE') morph(nextForm(e.code === 'KeyE' ? 1 : -1));
   else if (e.code === 'KeyI') ui.bag();
+  else if (e.code === 'KeyC') { if (P.dead <= 0) chat(); }           // 키보드와 패드(Y)로 말 걸기 (P-14)
   else if (e.code === 'Escape') ui.settings();
   else if (e.code === 'KeyR') restart();
 });
@@ -6712,7 +6715,7 @@ addEventListener('contextmenu', e => { if (touch.on) e.preventDefault(); });
 document.querySelector('#turn button').onclick = e => { e.target.parentNode.hidden = true; };
 
 // 게임패드(표준 배치): 누른 버튼을 키보드 키로 바꿔 보낸다. 메뉴에서는 A가 고르기, B가 닫기
-const PAD = { 0: 'Space', 1: 'KeyZ', 2: 'KeyX', 3: 'KeyZ', 4: 'KeyQ', 5: 'KeyE', 8: 'KeyI', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+const PAD = { 0: 'Space', 1: 'KeyZ', 2: 'KeyX', 3: 'KeyC', 4: 'KeyQ', 5: 'KeyE', 8: 'KeyI', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
 const pad = {
   held: new Map(),                                              // 누르고 있는 것 → 보낸 키
   read(list) {
