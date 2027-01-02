@@ -411,6 +411,9 @@ check('걸은 샛길만 결말에 나옴', sig('lit') && sig('crow') && sig('tur
     for (const s of [{ kind: 'turtle' }, { kind: 'bear' }, { kind: 'turtle', skin: 'turtle_berry' }]) { ui.bag(s); if (/null|undefined/.test($modal.e.textContent)) bad.push(JSON.stringify(s)); ui.close(); } }
   check('가방 설명에 빈 값이 글자로 나오지 않음 (U-31) ' + bad, !bad.length); }
 
+{ while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_train'); const sea = x => { W.camX = x; let n = 0; const f = ctx.fillRect; ctx.fillRect = (...a) => { n++; f.apply(ctx, a); }; ART.train_sea[2](); delete ctx.fillRect; return n; };   // S-12
+  check('밤 기차의 창밖에 바다가 나중에 차오름 (S-12)', !sea(0) && sea(W.w * TS - VW) > 5); }
+
 // ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
 // 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
 function can(kind, gap, fill, h = 0) {
