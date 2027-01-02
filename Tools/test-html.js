@@ -414,6 +414,8 @@ check('걸은 샛길만 결말에 나옴', sig('lit') && sig('crow') && sig('tur
 { while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; startStage('g_train'); const sea = x => { W.camX = x; let n = 0; const f = ctx.fillRect; ctx.fillRect = (...a) => { n++; f.apply(ctx, a); }; ART.train_sea[2](); delete ctx.fillRect; return n; };   // S-12
   check('밤 기차의 창밖에 바다가 나중에 차오름 (S-12)', !sea(0) && sea(W.w * TS - VW) > 5); }
 
+check('제주를 참고한 길의 골목은 그 장소의 배경 (S-13)', ['s2', 's3', 'g_ranch', 'g_cave', 'g_star', 'g_meteor', 'g_break'].every(g => words(g, 'secret').every(h => parseLevel(h).theme === parseLevel(g).theme)));
+
 // ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
 // 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
 function can(kind, gap, fill, h = 0) {
