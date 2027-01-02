@@ -119,6 +119,19 @@ Object.assign(PLAY, {
 // ── 변주 스테이지 30개 ──
 const land = () => until('착지', () => P.ground, {}), liftNo = (n, k) => { const all = W.pieces.filter(p => p.id === 'lift'); return all.indexOf(all.filter(p => p.chunk === n)[k]); };
 const ink = d => { use('octopus'); tick(d > 0 ? { right: true } : { left: true }, 2); act(); tick({}, 75); };
+const curl = () => { if (P.kind !== 'turtle') use('turtle'); tick({ act: true }, 50); tick({}, 6); }, ring = x => { to(x); down(); };
+Object.assign(PLAY, {
+  g_orgel() {
+    use('crow'); ring(S(1) + 17.5); ring(S(1) + 11.5); ring(S(1) + 14.5); on('g1'); to(S(2) + 3); climb(S(2) + 12.6); to(S(2) + 7.5); street('octopus_orgel', () => { use('crow'); ring(14.5); ring(18.5); ring(10.5); on('g'); to(26.3); }); to(S(2) + 14);
+    to(S(3) + 6.3); climb(S(3) + 10.3); tick({}, 60); ink(1); on('wound'); dive(S(3) + 13.5); down(); swim(S(3) + 10.6); climb(S(3) + 8.5); down(); to(S(3) + 5.5); land(); down(); climb(S(3) + 10.3); use('octopus'); swim(S(3) + 16.5); fly(S(3) + 23.5); down(); on('g2'); to(S(3) + 27);
+    use('crow'); to(S(4) + 3); fly(S(4) + 12); flag();
+  },
+  g_ocarina() {
+    to(S(1) + 10.5); curl(); on('g1'); to(S(2) + 2); use('bear'); until('상자', () => sig('c'), { right: true }); tick({ left: true }, 15); to(S(2) + 11.5); curl(); on('g2'); use('bear'); to(S(2) + 18); hop(S(2) + 22); to(S(3) + 1);
+    use('crow'); hop(S(3) + 8); to(S(3) + 18); to(S(3) + 7.5); street('turtle_ocarina', () => { use('bear'); until('상자', () => sig('b'), { right: true }); tick({ left: true }, 15); to(8.5); curl(); on('g'); use('bear'); to(15); hop(19.5); to(25.5); }); to(S(3) + 18); to(S(4) + 2);
+    use('bear'); hop(S(4) + 8.3); until('상자', () => sig('x'), { left: true }); tick({ right: true }, 15); climb(S(4) + 11); acorns(S(4) + 13.4); curl(); on('g3'); to(S(4) + 15); land(); flag();
+  },
+});
 const crateTo = (n, x) => { until('상자 ' + x, () => W.pieces.find(p => p.id === 'crate' && p.chunk === n).x / TS >= x - .1, { right: true }); tick({ left: true }, 20); tick({}, 8); };
 function swimTo(x, row) { const h = -(row + .87); until(`헤엄 ${x},${row}`, () => Math.abs(X() - x) < .3 && Math.abs(H() - h) < .35, () => ({ right: X() < x - .15, left: X() > x + .15, jump: H() < h - .15, down: H() > h + .15 }), 30); }
 const sec0 = s => tick({}, s * 60);
@@ -611,7 +624,7 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
 { const bad = [], was = mode; while ($modal) ui.close(); let n = 0;   // U-27
   for (const h of Object.keys(LEVELS).filter(k => /^h\d/.test(k))) for (const from of ORDER) { save = newSave(); save.forms = [...ORDER]; loadWorld(h); makePlayer(); mode = 'play'; const g = W.pieces.find(p => p.id === 'item'), id = g.args[0], f = SKINS[id].form; if (from === f) continue; n++;
     placeFeet(g.x + 16, g.y + TS); morph(from); for (let i = 0; i < 40; i++) step(); pressed.use = true; step(); pressed.use = false; for (let i = 0; i < 3; i++) step(); if (P.kind !== f || skinOf(f) !== id) bad.push(h + ' ' + from + '→' + P.kind); }
-  mode = was; check('입어 보기를 누르면 그 친구로 바뀌어 입음 (U-27) ' + n + ' ' + bad.slice(0, 5), n === 150 && !bad.length); }
+  mode = was; check('입어 보기를 누르면 그 친구로 바뀌어 입음 (U-27) ' + n + ' ' + bad.slice(0, 5), n === Object.keys(SKINS).length * 3 && !bad.length); }
 { const was = mode; while ($modal) ui.close(); let hit = 0, n = 0, hurt = 0;   // U-28
   for (const id of STAGES) { save = newSave(); save.forms = [...ORDER]; loadWorld(id); const r = W.pieces.find(p => p.id === 'acorns'); if (!r) continue; makePlayer(); mode = 'play'; let y = r.y / TS + 1; while (!solidTile(r.x / TS, y)) y++; if (wetTile(r.x / TS, y - 1)) continue; n++;
     placeFeet(r.x + 16, y * TS); for (let i = 0; i < 90; i++) { keys.act = true; placeFeet(r.x + 16, y * TS); const e = W.ents.length; step(); if (P.dead > 0) { hurt++; break; } if (W.ents.length < e || W.ents.length > e) hit = Math.max(hit, 1); } keys.act = false; P.dead = 0; let t = 0; for (; t < 200 && !(P.dead > 0); t++) { placeFeet(r.x + 16, y * TS); step(); } if (t > 110) hurt += 100; }
@@ -653,6 +666,11 @@ check('첫 등 퍼즐이 이어진 등을 알려 줌 (U-02)', /스위치 앞에 
   startStage('h5'); mode = 'play'; const c = W.pieces.find(p => p.id === 'item'); placeFeet(c.x + 16, c.y + 32); for (let i = 0; i < 4; i++) step(); if (P.memo !== c.tale || !$cap.textContent.includes('광부들이')) bad.push('다시 온 상자에 서사 없음');
   persist(); showTitle(); W.greet = null; key('KeyC'); const a = W.greet?.i; key('KeyC'); if (a !== 0 || W.greet?.i !== 1) bad.push('메인 C 키 ' + a);
   save = newSave(); persist(); touch.on = wt; mode = was; check('키보드와 패드로도 말을 걸고, 벤치와 다시 온 상자에서도 글이 보임 (P-14 I-07 U-30) ' + bad.join(' / '), !bad.length); }
+{ const bad = [], was = mode; while ($modal) ui.close(); save = newSave(); save.forms = [...ORDER]; const put = (k, x, act, n = 40) => { P.morph = 0; if (P.kind !== k) { placeFeet(x * TS, W.L.floor * TS); morph(k); } placeFeet(x * TS, W.L.floor * TS); for (let i = 0; i < n; i++) { keys.act = act; if (!i) pressed.act = act; advance(); } keys.act = false; };   // S-10, I-08
+  startStage('g_ocarina'); mode = 'play'; const h = W.pieces.find(p => p.id === 'hole'), x = h.x / TS + .5; for (const k of ORDER) { put(k, x, false); if (sig('p')) bad.push(k + ' 서서 막힘'); } put('bear', x, true); if (sig('p')) bad.push('곰돌이가 막음'); if (sig('g1')) bad.push('문이 벌써 열림'); put('turtle', x, true); if (!sig('p') || !sig('g1')) bad.push('거북이로 안 막힘'); put('turtle', x + 3, false); if (sig('p') || !sig('g1')) bad.push('떠난 뒤 문이 닫힘');
+  const before = P.mem.song || 0; put('turtle', x + 3, true); if (P.mem.song) bad.push('기본 모습이 노래함'); save.items = ['turtle_ocarina']; equip('turtle', 'turtle_ocarina'); put('turtle', x + 3, false); for (let k = 0; k < 2; k++) { pressed.act = keys.act = true; advance(); for (let i = 0; i < 20; i++) advance(); keys.act = false; advance(); } if (P.mem.song !== 2) bad.push('오카리나 음 ' + P.mem.song);
+  startStage('g_orgel'); mode = 'play'; for (const o of W.pieces.filter(p => p.id === 'orgel')) { const s = o.t.song(o); if (new Set(s).size !== s.length || s.some(n => !(n >= 1 && n <= 4))) bad.push('오르골 점 ' + s); } const o2 = W.pieces.filter(p => p.id === 'orgel')[1]; for (let i = 0; i < 90; i++) advance(); if (o2.time) bad.push('태엽 없이 움직임'); setSig('wound'); for (let i = 0; i < 90; i++) advance(); if (!o2.time) bad.push('태엽을 감아도 멈춤'); render();
+  save = newSave(); startStage('g_moss'); mode = was; check('바람 구멍은 웅크린 거북이만 막고 오르골은 태엽이 감겨야 돎 (S-10 I-08) ' + bad.join(' / '), !bad.length); }
 // ── 클라우드 저장: 가짜 서버로 두 기기를 흉내 낸다 (모두 마이크로태스크라 run-html이 결과를 받는다) ──
 (async () => {
   const docs = {}; let say, down = false, count = 0; const A = { id: 'a', uid: 'ua', name: '가' }, B = { id: 'b', uid: 'ub', name: '나' };
