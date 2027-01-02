@@ -407,6 +407,10 @@ check('걸은 샛길만 결말에 나옴', sig('lit') && sig('crow') && sig('tur
   const shut = [step2(), ...['a', 'b', 'c'].map(k => { setSig(k); return step2(); })]; render(); setSig('b', false); const back = step2(); check('정낭은 나무 셋이 모두 내려가야 열림 (S-11)', shut.join() === 'true,true,true,false' && back);
   check('결말과 첫 기억이 같은 방향을 말함 (K-06)', /방향이 낳은 기적/.test(ending.toString()) && /이쪽이라고만/.test(LEVELS.r_turtle)); }
 
+{ while ($modal) ui.close(); const bad = []; for (const forms of [['turtle'], [...ORDER]]) for (const items of [[], Object.keys(SKINS)]) { save = newSave(); save.forms = forms; save.items = items; startStage('g_moss');   // U-31
+    for (const s of [{ kind: 'turtle' }, { kind: 'bear' }, { kind: 'turtle', skin: 'turtle_berry' }]) { ui.bag(s); if (/null|undefined/.test($modal.e.textContent)) bad.push(JSON.stringify(s)); ui.close(); } }
+  check('가방 설명에 빈 값이 글자로 나오지 않음 (U-31) ' + bad, !bad.length); }
+
 // ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
 // 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
 function can(kind, gap, fill, h = 0) {
