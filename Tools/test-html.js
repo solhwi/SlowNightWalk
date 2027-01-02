@@ -419,6 +419,9 @@ check('제주를 참고한 길의 골목은 그 장소의 배경 (S-13)', ['s2',
 { while ($modal) ui.close(); save = newSave(); save.forms = ['turtle', 'crow', 'bear']; startStage('s2'); const heard = [], go3 = () => { for (let i = 0; i < 3; i++) advance(); heard.push($toast.textContent); }; $toast.textContent = ''; go3(); for (const [k, v] of [['a', true], ['b', true], ['b', false], ['b', true], ['c', true]]) { setSig(k, v); go3(); }   // U-32
   check('손잡이를 당기면 정낭이 안 보여도 몇이 남았는지 알려 줌 (U-32) ' + heard, !heard[0] && ['둘 남', '하나 남', '도로', '하나 남', '모두'].every((t, i) => heard[i + 1].includes(t))); }
 
+{ while ($modal) ui.close(); const r0 = Math.random; Math.random = () => .1; save = newSave(); save.forms = [...ORDER]; startStage('s2'); const g = W.pieces.find(p => noticeKey(p) === 'jeong'), hear = k => { P.morph = 0; morph(k); P.morph = 0; P.say = null; P.wary = false; for (const q of W.pieces) q.seen = { [k]: q !== g }; P.x = g.x - TS; P.y = g.y; lookAround(); return P.say?.text || ''; };   // C-13
+  const shut = ORDER.map(hear); if (new Set(shut).size !== 4) print('실패 네 친구의 말이 서로 다르지 않음'); setSig('go'); const open = ORDER.map(hear); Math.random = r0; check('친구들이 정낭을 알아보고, 열린 뒤에는 말이 달라짐 (C-13) ' + shut.map(t => t.length), shut.every(Boolean) && !open[0] && open[1] !== shut[1] && open[2] !== shut[2]); }
+
 // ── 밸런스 규칙 (.claude/skills/make-stage/SKILL.md와 같은 숫자) ──
 // 구멍 너비별로 건널 수 있는지 시험 (평지 또는 h칸 높은 곳에서 출발)
 function can(kind, gap, fill, h = 0) {
